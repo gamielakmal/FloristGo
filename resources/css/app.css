@@ -1,0 +1,125 @@
+:root {
+    --color-primary: #E91E63;
+    --color-primary-dark: #2d1724;
+    --color-primary-light: #FCE4EC;
+    --color-text: #2c2a2e;
+    --color-text-muted: #757179;
+    --color-bg: #ffffff;
+    --color-bg-soft: #fafafa;
+    --color-border: #f5c4d6;
+    --color-footer-bg: #2d1724;
+    --color-footer-text: #d8d7dc;
+    --color-scrollbar-thumb: #5a2e49;
+    --color-scrollbar-thumb-hover: #950e45;
+
+    --font-heading: 'Poppins', 'Segoe UI', sans-serif;
+    --font-body: 'Inter', 'Segoe UI', sans-serif;
+
+    --radius-md: 12px;
+    --radius-lg: 24px;
+    --shadow-card: 0 6px 20px #2c142014;
+
+    --container-width: 1260px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-bg-soft);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+    margin: 0;
+    color: var(--color-text);
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* Scroll bar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-footer-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--color-footer-bg);
+    transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-scrollbar-thumb-hover);
+}
+
+/* Firefox */
+html,
+body,
+* {
+    scrollbar-color: var(--color-primary) var(--color-footer-bg);
+}
