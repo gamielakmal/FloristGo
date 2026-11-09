@@ -1,0 +1,883 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Head, usePage } from '@inertiajs/react';
+import Navbar from '../../Components/Template/Navbar';
+import Footer from '../../Components/Template/Footer';
+import QrisCountdownTimer from '../../Components/Common/QrisCountdownTimer';
+import '../../../css/common/app.css';
+import '../../../css/common/navbar.css';
+import '../../../css/common/footer.css';
+import '../../../css/user/track-order.css';
+
+// Helper periksa apakah waktu pembayaran pesanan sudah habis (> 24 jam)
+function isOrderExpired(ord) {
+    if (!ord) return false;
+    if (ord.status === 'cancelled') return ord.isExpired || false;
+    if (ord.status !== 'pending') return false;
+    if (ord.created_at) {
+        const expiry = new Date(ord.created_at).getTime() + 24 * 60 * 60 * 1000;
+        return Date.now() >= expiry;
+    }
+    const storageKey = `floristgo_qris_expiry_${ord.order_number || 'temp'}`;
+    const stored = localStorage.getItem(storageKey);
+    if (stored && !isNaN(parseInt(stored, 10))) {
+        return Date.now() >= parseInt(stored, 10);
+    }
+    return false;
+}
+
+const STATUS_MAP = {
+    pending: { label: 'Menunggu Pembayaran', step: 1, class: 'status-pill--pending' },
+    paid: { label: 'Pembayaran Dikonfirmasi', step: 2, class: 'status-pill--paid' },
+    processing: { label: 'Bunga Sedang Dirangkai', step: 3, class: 'status-pill--processing' },
+    shipped: { label: 'Dalam Pengiriman Kurir', step: 4, class: 'status-pill--shipped' },
+    completed: { label: 'Pesanan Selesai', step: 5, class: 'status-pill--completed' },
+    cancelled: { label: 'Pesanan Dibatalkan', step: 0, class: 'status-pill--cancelled' },
+};
+
+const STEP_LABELS = [
+    { num: 1, title: 'Pesanan Dibuat', desc: 'Menunggu pembayaran' },
+    { num: 2, title: 'Pembayaran Diterima', desc: 'Terverifikasi' },
+    { num: 3, title: 'Sedang Dirangkai', desc: 'Oleh Tim Sari Florist' },
+    { num: 4, title: 'Pengiriman Kurir', desc: 'Menuju Lokasi' },
+    { num: 5, title: 'Pesanan Tiba', desc: 'Selesai & Diterima' },
+];
+
+function formatRupiah(amount) {
+    return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }) + ' WIB';
+}
+
+export default function TrackOrder({ userOrders = [], initialSearchedOrder = null, initialCode = '' }) {
+    const { auth } = usePage().props;
+    const isAuth = !!auth?.user;
+    const currentUser = auth?.user;
+
+    const [orderCode, setOrderCode] = useState(initialCode);
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [searchedOrder, setSearchedOrder] = useState(initialSearchedOrder);
+    const [ordersList, setOrdersList] = useState(userOrders);
+    const [loading, setLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
+    const [activeTab, setActiveTab] = useState('all');
+    const [payingOrderNumber, setPayingOrderNumber] = useState(null);
+    const [cancellingOrderNumber, setCancellingOrderNumber] = useState(null);
+    const [paySuccessMsg, setPaySuccessMsg] = useState(null);
+
+    // Auto-dismiss notifikasi 3 detik
+    useEffect(() => {
+        if (paySuccessMsg) {
+            const timer = setTimeout(() => setPaySuccessMsg(null), 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [paySuccessMsg]);
+
+    useEffect(() => {
+        if (errorMessage) {
+            const timer = setTimeout(() => setErrorMessage(''), 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [errorMessage]);
+
+    const handleSearch = async (e) => {
+        if (e) e.preventDefault();
+        const codeToSearch = orderCode.trim();
+        if (!codeToSearch) return;
+
+        setLoading(true);
+        setErrorMessage('');
+
+        try {
+            const res = await fetch(`/api/track-order?code=${encodeURIComponent(codeToSearch)}`, {
+                method: 'GET',
+                headers: { 'Accept': 'application/json' },
+            });
+
+            const data = await res.json();
+            if (data.success && data.order) {
+                setSearchedOrder(data.order);
+                setErrorMessage('');
+            } else {
+                setSearchedOrder(null);
+                setErrorMessage(data.message || 'Pesanan tidak ditemukan.');
+            }
+        } catch (err) {
+            setSearchedOrder(null);
+            setErrorMessage('Terjadi kesalahan saat mencari pesanan. Silakan coba beberapa saat lagi.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handlePayOrder = async (targetOrderNumber) => {
+        if (!targetOrderNumber || payingOrderNumber) return;
+        setPayingOrderNumber(targetOrderNumber);
+        setPaySuccessMsg(null);
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch('/api/orders/pay', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({ order_number: targetOrderNumber }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success && data.order) {
+                const updated = data.order;
+                // Perbarui daftar pesanan lokal
+                setOrdersList((prev) =>
+                    prev.map((ord) => (ord.order_number === updated.order_number ? updated : ord))
+                );
+                // Perbarui data pesanan yang dicari
+                if (searchedOrder && searchedOrder.order_number === updated.order_number) {
+                    setSearchedOrder(updated);
+                }
+                setPaySuccessMsg(`Pembayaran untuk pesanan ${updated.order_number} berhasil diverifikasi! Pesanan langsung masuk ke tahap perangkaian.`);
+            } else {
+                alert(data.message || 'Gagal memproses verifikasi pembayaran. Silakan coba lagi.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan koneksi saat memproses pembayaran.');
+        } finally {
+            setPayingOrderNumber(null);
+        }
+    };
+
+    const handleCancelOrder = async (targetOrderNumber) => {
+        if (!targetOrderNumber || cancellingOrderNumber) return;
+
+        const confirmCancel = window.confirm(
+            `Apakah Anda yakin ingin membatalkan pesanan ${targetOrderNumber}?\n\nPesanan yang dibatalkan tidak akan diproses lebih lanjut.`
+        );
+        if (!confirmCancel) return;
+
+        setCancellingOrderNumber(targetOrderNumber);
+        setPaySuccessMsg(null);
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch('/api/orders/cancel', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({ order_number: targetOrderNumber }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success && data.order) {
+                const updated = data.order;
+                setOrdersList((prev) =>
+                    prev.map((ord) => (ord.order_number === updated.order_number ? updated : ord))
+                );
+                if (searchedOrder && searchedOrder.order_number === updated.order_number) {
+                    setSearchedOrder(updated);
+                }
+                setPaySuccessMsg(`Pesanan ${updated.order_number} telah berhasil dibatalkan.`);
+            } else {
+                alert(data.message || 'Gagal membatalkan pesanan.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan saat membatalkan pesanan.');
+        } finally {
+            setCancellingOrderNumber(null);
+        }
+    };
+
+    // Pembatalan otomatis ketika batas waktu 24 jam terlewati
+    const autoCancelledRef = useRef(new Set());
+    const handleAutoCancelExpired = async (targetOrderNumber) => {
+        if (!targetOrderNumber || autoCancelledRef.current.has(targetOrderNumber)) return;
+        autoCancelledRef.current.add(targetOrderNumber);
+
+        // Update state lokal seketika agar UI langsung berubah menjadi Dibatalkan
+        setOrdersList((prev) =>
+            prev.map((ord) => (ord.order_number === targetOrderNumber ? { ...ord, status: 'cancelled', isExpired: true } : ord))
+        );
+        if (searchedOrder && searchedOrder.order_number === targetOrderNumber) {
+            setSearchedOrder((prev) => ({ ...prev, status: 'cancelled', isExpired: true }));
+        }
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch('/api/orders/cancel', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({ order_number: targetOrderNumber }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success && data.order) {
+                const updated = { ...data.order, isExpired: true };
+                setOrdersList((prev) =>
+                    prev.map((ord) => (ord.order_number === updated.order_number ? updated : ord))
+                );
+                if (searchedOrder && searchedOrder.order_number === updated.order_number) {
+                    setSearchedOrder(updated);
+                }
+            }
+        } catch (err) {
+            console.error('Gagal membatalkan pesanan kedaluwarsa secara otomatis:', err);
+        }
+    };
+
+    // Auto-cancel pesanan yang kedaluwarsa saat dimuat
+    useEffect(() => {
+        ordersList.forEach((ord) => {
+            if (isOrderExpired(ord)) {
+                handleAutoCancelExpired(ord.order_number);
+            }
+        });
+        if (searchedOrder && isOrderExpired(searchedOrder)) {
+            handleAutoCancelExpired(searchedOrder.order_number);
+        }
+    }, [ordersList, searchedOrder]);
+
+    // Hitung tab dengan memperhitungkan status kedaluwarsa
+    const allCount = ordersList.length;
+    const unpaidCount = ordersList.filter((ord) => ord.status === 'pending' && !isOrderExpired(ord)).length;
+    const processingCount = ordersList.filter((ord) => ['paid', 'processing', 'shipped'].includes(ord.status)).length;
+    const completedCount = ordersList.filter((ord) => ord.status === 'completed').length;
+    const cancelledCount = ordersList.filter((ord) => ord.status === 'cancelled' || isOrderExpired(ord)).length;
+
+    const filteredOrders = ordersList.filter((ord) => {
+        const expired = isOrderExpired(ord);
+        const effectiveStatus = expired ? 'cancelled' : ord.status;
+        if (activeTab === 'unpaid') return effectiveStatus === 'pending';
+        if (activeTab === 'processing') return ['paid', 'processing', 'shipped'].includes(effectiveStatus);
+        if (activeTab === 'completed') return effectiveStatus === 'completed';
+        if (activeTab === 'cancelled') return effectiveStatus === 'cancelled';
+        return true;
+    });
+
+    return (
+        <div className="track-page">
+            <Head title="Track Order & Pesanan - FloristGo" />
+            <Navbar isAuth={isAuth} user={currentUser} />
+
+            {/* Header halaman */}
+            <section className="track-hero">
+                <div className="container">
+                    <h1 className="track-title">
+                        {isAuth ? `Track Order` : 'Track Order'}
+                    </h1>
+                    <p className="track-subtitle">
+                        {isAuth
+                            ? `Pantau pesanan, lanjutkan pembayaran, atau batalkan pesanan Anda, ${currentUser?.name || 'Pelanggan'}`
+                            : 'Masukkan ID pesanan dan nomor telepon Anda'}
+                    </p>
+                </div>
+            </section>
+
+            {/* Konten utama */}
+            <main className="track-main">
+                <div className="container">
+
+                    {/* Form pelacakan */}
+                    <div className="track-form-card">
+                        <form onSubmit={handleSearch}>
+                            <div className="track-form-field">
+                                <label className="track-form-label">ID PESANAN</label>
+                                <div className="track-form-input-wrap">
+                                    <img src="/images/icons/order-id.png" alt="ID Pesanan" className="track-form-icon" />
+                                    <input
+                                        type="text"
+                                        className="track-form-input"
+                                        placeholder="FLG-2026-..."
+                                        value={orderCode}
+                                        onChange={(e) => setOrderCode(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="track-form-field">
+                                <label className="track-form-label">NOMOR TELEPON</label>
+                                <div className="track-form-input-wrap">
+                                    <img src="/images/icons/phone.png" alt="Nomor Telepon" className="track-form-icon" />
+                                    <input
+                                        type="tel"
+                                        className="track-form-input"
+                                        placeholder="08123456789"
+                                        value={phoneNumber}
+                                        onChange={(e) => setPhoneNumber(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
+                            <button type="submit" className="track-find-btn" disabled={loading}>
+                                <img src="/images/icons/search.png" alt="Cari" className="track-find-btn-icon" />
+                                {loading ? 'Mencari...' : 'Cari Pesanan'}
+                            </button>
+                        </form>
+                    </div>
+
+                    {/* Notifikasi error */}
+                    {errorMessage && (
+                        <div className="track-alert-error">
+                            <span className="track-alert-icon">⚠️</span>
+                            <div>
+                                <p className="track-alert-title">{errorMessage}</p>
+                                <p className="track-alert-sub">
+                                    Pastikan kode pesanan sudah sesuai, atau hubungi admin via WhatsApp FloristGo.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Notifikasi status */}
+                    {paySuccessMsg && (
+                        <div className="track-alert-success">
+                            <div className="track-alert-success-icon">🔔</div>
+                            <div className="track-alert-success-text">
+                                <strong>Pemberitahuan Status Pesanan</strong>
+                                <p>{paySuccessMsg}</p>
+                            </div>
+                            <button
+                                type="button"
+                                className="track-alert-close-btn"
+                                onClick={() => setPaySuccessMsg(null)}
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Hasil pencarian */}
+                    {searchedOrder && (
+                        <div className="track-search-result-box">
+                            <div className="track-search-result-header">
+                                <div className="track-search-result-tag">
+                                    <img src="/images/icons/order-id.png" alt="ID Pesanan" className="track-tag-icon" />
+                                    <span>Hasil Pelacakan: <strong>{searchedOrder.order_number}</strong></span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="track-close-result-btn"
+                                    onClick={() => setSearchedOrder(null)}
+                                >
+                                    ✕ Tutup
+                                </button>
+                            </div>
+                            <OrderCard
+                                order={searchedOrder}
+                                onPayOrder={handlePayOrder}
+                                isPaying={payingOrderNumber === searchedOrder.order_number}
+                                onCancelOrder={handleCancelOrder}
+                                isCancelling={cancellingOrderNumber === searchedOrder.order_number}
+                                onAutoCancelExpired={handleAutoCancelExpired}
+                            />
+                        </div>
+                    )}
+
+                    {/* Riwayat pesanan */}
+                    {isAuth ? (
+                        <div className="track-history-section">
+                            <div className="track-history-header">
+                                <div className="track-history-title-wrap">
+                                    <div className="track-history-icon-badge">
+                                        <img src="/images/icons/order-history.png" alt="Riwayat Pesanan" className="track-history-badge-img" />
+                                    </div>
+                                    <div>
+                                        <h2 className="track-history-title">Riwayat Pesanan Anda</h2>
+                                        <p className="track-history-sub">
+                                            Pesanan yang terhubung ke akun <strong>{currentUser?.name || currentUser?.email}</strong>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="track-tabs">
+                                    <button
+                                        type="button"
+                                        className={`track-tab-btn ${activeTab === 'all' ? 'track-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('all')}
+                                    >
+                                        Semua <span className="track-tab-count">{allCount}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`track-tab-btn ${activeTab === 'unpaid' ? 'track-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('unpaid')}
+                                    >
+                                        Belum Bayar <span className="track-tab-count track-tab-count--unpaid">{unpaidCount}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`track-tab-btn ${activeTab === 'processing' ? 'track-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('processing')}
+                                    >
+                                        Diproses <span className="track-tab-count">{processingCount}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`track-tab-btn ${activeTab === 'completed' ? 'track-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('completed')}
+                                    >
+                                        Selesai <span className="track-tab-count">{completedCount}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`track-tab-btn ${activeTab === 'cancelled' ? 'track-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('cancelled')}
+                                    >
+                                        Dibatalkan <span className="track-tab-count track-tab-count--cancelled">{cancelledCount}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {filteredOrders.length > 0 ? (
+                                filteredOrders.map((ord) => (
+                                    <OrderCard
+                                        key={ord.id}
+                                        order={ord}
+                                        onPayOrder={handlePayOrder}
+                                        isPaying={payingOrderNumber === ord.order_number}
+                                        onCancelOrder={handleCancelOrder}
+                                        isCancelling={cancellingOrderNumber === ord.order_number}
+                                        onAutoCancelExpired={handleAutoCancelExpired}
+                                    />
+                                ))
+                            ) : (
+                                <div className="track-empty-state">
+                                    <div className="track-empty-icon-wrap">
+                                        <img src="/images/icons/empty-order.png" alt="Pesanan Kosong" className="track-empty-img" />
+                                    </div>
+                                    <h3 className="track-empty-title">
+                                        {activeTab === 'all'
+                                            ? 'Belum Ada Riwayat Pesanan'
+                                            : activeTab === 'unpaid'
+                                                ? 'Tidak Ada Tagihan Belum Dibayar'
+                                                : activeTab === 'processing'
+                                                    ? 'Tidak Ada Pesanan yang Sedang Diproses'
+                                                    : activeTab === 'completed'
+                                                        ? 'Belum Ada Pesanan yang Selesai'
+                                                        : 'Tidak Ada Pesanan yang Dibatalkan'}
+                                    </h3>
+                                    <p className="track-empty-desc">
+                                        {activeTab === 'all'
+                                            ? 'Anda belum memiliki riwayat pesanan di akun ini.'
+                                            : activeTab === 'unpaid'
+                                                ? 'Semua pesanan Anda telah dibayar atau diproses oleh tim Sari Florist.'
+                                                : activeTab === 'cancelled'
+                                                    ? 'Tidak ada pesanan yang dibatalkan pada akun Anda.'
+                                                    : 'Tidak ada pesanan pada status ini saat ini.'}
+                                    </p>
+                                    <div className="track-empty-actions">
+                                        <a href="/shop" className="track-btn-primary">Jelajahi Shop Bunga</a>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        /* Tampilan jika belum ada pesanan dicari */
+                        !searchedOrder && (
+                            <div className="track-empty-state">
+                                <div className="track-empty-icon-wrap">
+                                    <img src="/images/icons/empty-order.png" alt="Lacak Pesanan" className="track-empty-img" />
+                                </div>
+                                <h3 className="track-empty-title">Lacak Pesanan Anda</h3>
+                                <p className="track-empty-desc">
+                                    Masukkan kode pesanan dan nomor telepon di atas untuk melihat status pengiriman bunga Anda.
+                                </p>
+                                <div className="track-empty-actions">
+                                    <a href="/shop" className="track-btn-primary">Lihat Shop Bunga</a>
+                                </div>
+
+                                {/* Ajakan login */}
+                                <div className="track-login-banner">
+                                    <div>
+                                        <h3>Sudah punya akun FloristGo?</h3>
+                                        <p>Masuk untuk langsung melihat semua riwayat pesanan Anda tanpa perlu kode.</p>
+                                    </div>
+                                    <a href="/login" className="track-login-btn">
+                                        <img src="/images/icons/login.png" alt="Masuk" className="track-login-btn-icon" />
+                                        <span>Masuk ke Akun</span>
+                                    </a>
+                                </div>
+                            </div>
+                        )
+                    )}
+                </div>
+            </main>
+
+            <Footer />
+        </div>
+    );
+}
+
+// Komponen Kartu Pesanan
+function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired }) {
+    const [copied, setCopied] = useState(false);
+
+    const expired = isOrderExpired(order);
+    const effectiveStatus = expired ? 'cancelled' : order.status;
+
+    const statusInfo = STATUS_MAP[effectiveStatus] || {
+        label: effectiveStatus,
+        step: 1,
+        class: 'status-pill--pending',
+    };
+
+    const currentStep = statusInfo.step;
+
+    useEffect(() => {
+        if (order.status === 'pending' && expired) {
+            onAutoCancelExpired?.(order.order_number);
+        }
+    }, [order.status, expired, order.order_number]);
+
+    const handleCopyAmount = () => {
+        const rawAmount = String(order.total_price || 0);
+        navigator.clipboard.writeText(rawAmount);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+        <div className="track-order-card">
+            {/* Header */}
+            <div className="track-order-header">
+                <div className="track-order-title-group">
+                    <h2>
+                        <span>Kode Pesanan:</span>
+                        <strong style={{ color: '#e91e63' }}>{order.order_number}</strong>
+                    </h2>
+                    <p className="track-order-date">
+                        Waktu Pemesanan: {formatDate(order.created_at)}
+                    </p>
+                </div>
+
+                <div className={`status-pill ${effectiveStatus === 'cancelled' ? 'status-pill--cancelled' : statusInfo.class}`}>
+                    <span className="status-dot" />
+                    <span>{effectiveStatus === 'cancelled' ? 'Pesanan Dibatalkan' : statusInfo.label}</span>
+                </div>
+            </div>
+
+            {/* Status pesanan */}
+            {effectiveStatus !== 'cancelled' && (
+                <div className="track-stepper-wrap">
+                    <div className="track-stepper">
+                        <div className="track-stepper-line">
+                            <div
+                                className="track-stepper-line-fill"
+                                style={{
+                                    width: `${Math.max(0, Math.min(100, ((currentStep - 1) / (STEP_LABELS.length - 1)) * 100))}%`
+                                }}
+                            />
+                        </div>
+
+                        {STEP_LABELS.map((step) => {
+                            const isDone = currentStep > step.num;
+                            const isActive = currentStep === step.num;
+                            const itemClass = isDone
+                                ? 'track-step-item track-step-item--done'
+                                : isActive
+                                    ? 'track-step-item track-step-item--active'
+                                    : 'track-step-item';
+
+                            return (
+                                <div key={step.num} className={itemClass}>
+                                    <div className="track-step-icon">
+                                        {isDone ? (
+                                            <img src="/images/icons/check.png" alt="Selesai" className="track-step-check-img" />
+                                        ) : (
+                                            step.num
+                                        )}
+                                    </div>
+                                    <span className="track-step-label">{step.title}</span>
+                                    <span className="track-step-desc">{step.desc}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
+            {/* Info pembatalan */}
+            {effectiveStatus === 'cancelled' && (
+                <div className="track-cancelled-callout track-cancelled-callout--expired">
+                    <div className="track-cancelled-icon" style={{ background: '#fee2e2', color: '#dc2626' }}>✕</div>
+                    <div className="track-cancelled-content">
+                        <h4 style={{ color: '#991b1b', margin: '0 0 6px 0', fontSize: '1.05rem', fontWeight: 800 }}>
+                            {expired ? 'Pesanan Dibatalkan Otomatis (Batas Waktu Pembayaran Habis)' : 'Pesanan Dibatalkan'}
+                        </h4>
+                        <p style={{ margin: 0, color: '#4b5563', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                            {expired
+                                ? `Batas waktu pembayaran 24 jam untuk pesanan ${order.order_number} telah berakhir. Pesanan otomatis dibatalkan oleh sistem dan kode QRIS sudah kedaluwarsa.`
+                                : `Pesanan ${order.order_number} telah dibatalkan. Jika Anda memiliki pertanyaan atau ingin memesan kembali, silakan hubungi tim CS kami.`
+                            }
+                        </p>
+                        <div style={{ marginTop: '14px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                            <a
+                                href="/shop"
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    background: '#e91e63',
+                                    color: '#ffffff',
+                                    padding: '9px 18px',
+                                    borderRadius: '10px',
+                                    textDecoration: 'none',
+                                    fontWeight: 700,
+                                    fontSize: '0.85rem',
+                                    boxShadow: '0 4px 12px rgba(233, 30, 99, 0.25)'
+                                }}
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                                <span>Pesan Kembali / Belanja Koleksi Baru</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Info sedang diproses */}
+            {order.status === 'processing' && (
+                <div className="track-paid-success-callout">
+                    <div className="track-paid-success-icon">✓</div>
+                    <div className="track-paid-success-content">
+                        <h4>Pembayaran Diterima & Terverifikasi</h4>
+                        <p>
+                            Rangkaian bunga pesanan <strong>{order.order_number}</strong> kini sedang dirangkai segar oleh Tim Sari Florist.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {/* Pembayaran QRIS */}
+            {effectiveStatus === 'pending' && (
+                <div className="track-order-pay-section">
+                    <div className="track-pay-box">
+                        <div className="track-pay-header">
+                            <QrisCountdownTimer
+                                createdAt={order.created_at}
+                                orderNumber={order.order_number}
+                                variant="track"
+                                onExpire={() => onAutoCancelExpired?.(order.order_number)}
+                            />
+                            <h3 className="track-pay-title">Selesaikan Pembayaran Pesanan</h3>
+                            <p className="track-pay-desc">
+                                Scan kode QRIS resmi di bawah ini menggunakan aplikasi m-Banking atau e-Wallet apa saja untuk menyelesaikan transaksi Anda.
+                            </p>
+                        </div>
+
+                        <div className="track-pay-grid">
+                            {/* Kartu barcode QRIS */}
+                            <div className="track-qris-card">
+                                <div className="track-qris-card-top">
+                                    <span className="track-qris-logo-text">QRIS</span>
+                                    <span className="track-qris-standard">Pembayaran Nasional</span>
+                                </div>
+
+                                <div className="track-qris-img-wrap">
+                                    <img
+                                        src="/images/icons/qris.jpg"
+                                        alt="Scan QRIS FloristGo"
+                                        className="track-qris-image"
+                                    />
+                                </div>
+
+                                <div className="track-qris-card-meta">
+                                    <span className="track-qris-merchant-name">FLORISTGO INDONESIA</span>
+                                    <span className="track-qris-nmid">NMID: ID1020304050607</span>
+                                </div>
+
+                                <div className="track-qris-amount-box">
+                                    <span className="track-qris-amount-label">Jumlah Pembayaran Pas:</span>
+                                    <div className="track-qris-amount-row">
+                                        <span className="track-qris-amount-val">{formatRupiah(order.total_price)}</span>
+                                        <button
+                                            type="button"
+                                            className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
+                                            onClick={handleCopyAmount}
+                                        >
+                                            {copied ? 'Tersalin ✓' : 'Salin'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Langkah bayar */}
+                            <div className="track-pay-info-wrap">
+                                <div className="track-pay-steps-title">Langkah Pembayaran Cepat:</div>
+                                <div className="track-pay-steps">
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">1</span>
+                                        <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, OVO, DANA, ShopeePay).</span>
+                                    </div>
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">2</span>
+                                        <span>Pilih menu <strong>Scan / Bayar QRIS</strong>, lalu arahkan kamera ke barcode di samping.</span>
+                                    </div>
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">3</span>
+                                        <span>Pastikan nama merchant <strong>FLORISTGO INDONESIA</strong> dan nominal <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai.</span>
+                                    </div>
+                                </div>
+
+                                <div className="track-pay-actions">
+                                    <button
+                                        type="button"
+                                        className="track-pay-submit-btn"
+                                        disabled={isPaying}
+                                        onClick={() => onPayOrder && onPayOrder(order.order_number)}
+                                    >
+                                        {isPaying ? (
+                                            <>
+                                                <span className="track-pay-spinner" />
+                                                <span>Memverifikasi Pembayaran...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span>⚡</span>
+                                                <span>Saya Sudah Bayar / Konfirmasi Pembayaran</span>
+                                            </>
+                                        )}
+                                    </button>
+
+                                    <a
+                                        href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20sudah%20membayar%20pesanan%20dengan%20kode%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="track-pay-wa-btn"
+                                    >
+                                        <img src="/images/icons/logowa.jpg" alt="WhatsApp" className="track-pay-wa-icon" />
+                                        <span>Kirim Bukti Bayar via WhatsApp CS</span>
+                                    </a>
+
+                                    <div style={{ textAlign: 'center', marginTop: '4px' }}>
+                                        <button
+                                            type="button"
+                                            className="track-cancel-btn--text"
+                                            disabled={isCancelling}
+                                            onClick={() => onCancelOrder && onCancelOrder(order.order_number)}
+                                        >
+                                            {isCancelling ? 'Membatalkan pesanan...' : '✕ Batalkan pesanan ini sebelum dibayar'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="track-pay-auto-note">
+                                    💡 Setelah menekan tombol <strong>Konfirmasi Pembayaran</strong>, status pesanan akan langsung otomatis diperbarui ke <strong>Diproses & Dirangkai</strong>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Rincian pesanan */}
+            <div className="track-order-details">
+                {/* Kolom produk */}
+                <div className="track-items-col">
+                    <h3 className="track-items-title">
+                        Daftar Produk Bunga ({order.items?.length || 0} Item)
+                    </h3>
+                    <div className="track-items-list">
+                        {order.items && order.items.length > 0 ? (
+                            order.items.map((item) => (
+                                <div key={item.id} className="track-item-row">
+                                    <img
+                                        src={item.product?.img || '/images/products/classic-mawar.jpg'}
+                                        alt={item.product?.name || 'Produk Florist'}
+                                        className="track-item-img"
+                                        onError={(e) => { e.currentTarget.src = '/images/products/classic-mawar.jpg'; }}
+                                    />
+                                    <div className="track-item-info">
+                                        <div className="track-item-name">{item.product?.name || 'Rangkaian Bunga Segar'}</div>
+                                        <div className="track-item-meta">{item.quantity} x {formatRupiah(item.price)}</div>
+                                    </div>
+                                    <div className="track-item-price">{formatRupiah(item.subtotal)}</div>
+                                </div>
+                            ))
+                        ) : (
+                            <p style={{ color: '#9ca3af', fontSize: '0.88rem' }}>Detail produk tidak tersedia.</p>
+                        )}
+                    </div>
+                </div>
+
+                {/* Info penerima & pengiriman */}
+                <div className="track-info-side">
+                    <div className="track-info-block">
+                        <h4>Informasi Penerima</h4>
+                        <p><strong>{order.customer_name}</strong></p>
+                        <p>{order.customer_phone}</p>
+                        <p style={{ color: '#6b7280', fontSize: '0.82rem' }}>{order.customer_email}</p>
+                    </div>
+
+                    <div className="track-info-block">
+                        <h4>Alamat Pengiriman</h4>
+                        <p>{order.shipping_address}</p>
+                    </div>
+
+                    {order.notes && (
+                        <div className="track-info-block">
+                            <h4>Catatan Pesanan / Kartu Ucapan</h4>
+                            <p style={{ fontStyle: 'italic', color: '#be185d' }}>"{order.notes}"</p>
+                        </div>
+                    )}
+
+                    <div className="track-total-box">
+                        <span className="track-total-label">Total Pembayaran:</span>
+                        <span className="track-total-val">{formatRupiah(order.total_price)}</span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Tombol aksi */}
+            <div className="track-order-footer">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.82rem', color: '#6b7280' }}>
+                        Butuh perubahan jadwal atau ucapan? Hubungi tim kami langsung.
+                    </span>
+                    {(order.status === 'pending' || order.status === 'processing' || order.status === 'paid') && (
+                        <button
+                            type="button"
+                            className="track-cancel-btn"
+                            disabled={isCancelling}
+                            onClick={() => onCancelOrder && onCancelOrder(order.order_number)}
+                            title="Batalkan pesanan ini"
+                        >
+                            {isCancelling ? 'Membatalkan...' : '✕ Batalkan Pesanan'}
+                        </button>
+                    )}
+                </div>
+
+                <a
+                    href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20ingin%20menanyakan%20status%20pesanan%20dengan%20kode%20${order.order_number}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="track-contact-btn"
+                >
+                    <img src="/images/icons/logowa.jpg" alt="WhatsApp" className="track-contact-wa-icon" />
+                    <span>Hubungi CS WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    );
+}

@@ -9,11 +9,12 @@ use Inertia\Response;
 
 class OrderController extends Controller
 {
-    /**
-     * Render the Track Order / Lihat Pesanan page.
-     */
+    // Halaman lacak pesanan
     public function trackView(Request $request): Response
     {
+        // Otomatis batalkan pesanan pending yang sudah melewati batas waktu 24 jam
+        Order::cancelExpiredPendingOrders();
+
         $code = trim($request->query('code', ''));
         $searchedOrder = null;
 
@@ -26,23 +27,27 @@ class OrderController extends Controller
         $userOrders = [];
         if ($request->user()) {
             $userOrders = Order::with('items.product')
-                ->where('user_id', $request->user()->id)
+                ->where(function ($q) use ($request) {
+                    $q->where('user_id', $request->user()->id)
+                      ->orWhere('customer_email', $request->user()->email);
+                })
                 ->latest()
                 ->get();
         }
 
-        return Inertia::render('TrackOrder', [
+        return Inertia::render('User/TrackOrderUser', [
             'userOrders' => $userOrders,
             'initialSearchedOrder' => $searchedOrder,
             'initialCode' => $code,
         ]);
     }
 
-    /**
-     * API to search and track an order by order_number.
-     */
+    // API lacak pesanan
     public function apiTrack(Request $request)
     {
+        // Otomatis batalkan pesanan pending yang sudah melewati batas waktu 24 jam
+        Order::cancelExpiredPendingOrders();
+
         $code = strtoupper(trim($request->input('code', $request->query('code', ''))));
 
         if (empty($code)) {
@@ -69,9 +74,109 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * API to create a new order from checkout.
-     */
+    // API konfirmasi pembayaran
+    public function apiPayOrder(Request $request)
+    {
+        // Otomatis batalkan pesanan pending yang sudah melewati batas waktu 24 jam
+        Order::cancelExpiredPendingOrders();
+
+        $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
+
+        if (empty($code)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan sertakan kode pesanan yang valid.',
+            ], 422);
+        }
+
+        $order = Order::with('items.product')
+            ->where('order_number', $code)
+            ->first();
+
+        if (!$order) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan dengan kode "' . $code . '" tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($order->status === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan ini sudah dibatalkan atau masa tenggat pembayaran 24 jam telah berakhir.',
+                'order' => $order,
+            ], 400);
+        }
+
+        // Update status ke processing
+        $order->status = 'processing';
+        $order->save();
+        $order->load('items.product');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pembayaran berhasil diverifikasi! Pesanan Anda kini sedang diproses dan dirangkai florist.',
+            'order' => $order,
+        ]);
+    }
+
+    // API batalkan pesanan
+    public function apiCancelOrder(Request $request)
+    {
+        $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
+
+        if (empty($code)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan sertakan kode pesanan yang valid.',
+            ], 422);
+        }
+
+        $order = Order::with('items.product')
+            ->where('order_number', $code)
+            ->first();
+
+        if (!$order) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan dengan kode "' . $code . '" tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($order->status === 'completed') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan yang sudah selesai tidak dapat dibatalkan.',
+            ], 400);
+        }
+
+        if ($order->status === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan ini sudah dibatalkan sebelumnya.',
+            ], 400);
+        }
+
+        // Update status ke cancelled
+        $order->status = 'cancelled';
+        $order->save();
+        $order->load('items.product');
+
+        // Kembalikan stok produk
+        foreach ($order->items as $item) {
+            if ($item->product) {
+                $item->product->increment('stock', $item->quantity);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pesanan ' . $order->order_number . ' berhasil dibatalkan dan stok dikembalikan.',
+            'order' => $order,
+        ]);
+    }
+
+    // API checkout pesanan baru
     public function apiCheckout(Request $request)
     {
         $validated = $request->validate([
@@ -113,6 +218,7 @@ class OrderController extends Controller
             'notes' => $notesWithPayment ?: null,
         ]);
 
+        // Simpan item & kurangi stok
         foreach ($validated['items'] as $item) {
             $order->items()->create([
                 'product_id' => $item['productId'],
@@ -120,6 +226,11 @@ class OrderController extends Controller
                 'quantity' => $item['quantity'],
                 'subtotal' => $item['subtotal'],
             ]);
+
+            $productModel = \App\Models\Product::find($item['productId']);
+            if ($productModel) {
+                $productModel->decrement('stock', $item['quantity']);
+            }
         }
 
         $order->load('items.product');
@@ -132,4 +243,3 @@ class OrderController extends Controller
         ], 201);
     }
 }
-

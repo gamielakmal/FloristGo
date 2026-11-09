@@ -24,6 +24,13 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        // Notifikasi keamanan ke email bahwa password telah diganti
+        try {
+            $request->user()->notify(new \App\Notifications\PasswordChangedNotification());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal mengirim notifikasi perubahan password: ' . $e->getMessage());
+        }
+
         return back()->with('status', 'password-updated');
     }
 }

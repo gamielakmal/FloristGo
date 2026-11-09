@@ -7,14 +7,23 @@
     <title>Shop Bunga - FloristGo | Sari Florist</title>
     <meta name="description" content="Temukan rangkaian bunga sempurna di FloristGo. Buket bunga, bunga wisuda, hampers, dan lebih banyak lagi dengan kualitas premium.">
 
-
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
     @viteReactRefresh
-    @vite(['resources/css/app.css', 'resources/js/shop.jsx'])
+    @vite(['frontend/css/app.css', 'frontend/js/entries/shop.jsx'])
 </head>
 
 <body>
-    <div id="shop-root" data-auth="{{ auth()->check() ? 'true' : 'false' }}" data-user="{{ auth()->check() ? json_encode(auth()->user()) : '' }}"></div>
+    <div id="shop-root"
+        data-auth="{{ auth()->check() ? 'true' : 'false' }}"
+        data-user="{{ auth()->check() ? json_encode(auth()->user()) : '' }}"
+        data-products="{{ json_encode($products ?? []) }}"
+        data-categories="{{ json_encode($categories ?? []) }}">
+    </div>
 </body>
 
 </html>

@@ -56,6 +56,10 @@ class GoogleController extends Controller
             Auth::login($user, true);
             request()->session()->regenerate();
 
+            if ($user->isAdmin()) {
+                return redirect()->route('admin.dashboard');
+            }
+
             return redirect()->intended('/');
         } catch (\Exception $e) {
             Log::error('Google Login Error: ' . $e->getMessage(), [

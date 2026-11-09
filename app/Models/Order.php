@@ -32,4 +32,26 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    /**
+     * Membatalkan seluruh pesanan pending yang telah melewati batas 24 jam dan mengembalikan stok.
+     */
+    public static function cancelExpiredPendingOrders(): void
+    {
+        $expiredOrders = static::with('items.product')
+            ->where('status', 'pending')
+            ->where('created_at', '<=', now()->subHours(24))
+            ->get();
+
+        foreach ($expiredOrders as $order) {
+            $order->status = 'cancelled';
+            $order->save();
+
+            foreach ($order->items as $item) {
+                if ($item->product) {
+                    $item->product->increment('stock', $item->quantity);
+                }
+            }
+        }
+    }
 }

@@ -1,0 +1,363 @@
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    /* Seamless background matching the hero section */
+    background-color: #2d1724;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    border-bottom: 1px solid #ffffff0f;
+}
+
+.navbar--scrolled {
+    background-color: #2d1724f0;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 20px #00000040;
+    border-bottom: 1px solid #ffffff14;
+}
+
+.navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    padding: 0 24px;
+}
+
+/* Brand / Logo */
+.navbar__brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.navbar__logo-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid #f5b6c566;
+    background: radial-gradient(circle, #e91e6326 0%, #ffffff0d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5b3c5;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.navbar__brand-wrap:hover .navbar__logo-circle {
+    border-color: #f5b3c5;
+    transform: scale(1.05);
+}
+
+.navbar__brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar__brand-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    line-height: 1.1;
+}
+
+.navbar__brand-sub {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #f5b6c5bf;
+    margin-top: 2px;
+}
+
+/* Middle Glass Capsule Navigation */
+.navbar__nav-pill {
+    background: #ffffff12;
+    border: 1px solid #ffffff1f;
+    border-radius: 9999px;
+    padding: 5px 8px;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: 0 4px 16px #0000001f, inset 0 1px 1px #ffffff1a;
+}
+
+.navbar__pill-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.navbar__pill-link {
+    display: inline-block;
+    color: #ffffffd1;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 7px 18px;
+    border-radius: 9999px;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+    position: relative;
+}
+
+.navbar__pill-link::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 18px;
+    width: 0%;
+    height: 2px;
+    background: #f5b3c5;
+    border-radius: 2px;
+    box-shadow: 0 0 8px #f5b3c599;
+    transition: width 0.22s ease;
+}
+
+.navbar__pill-link:hover {
+    color: #ffffff;
+    background-color: #ffffff14;
+}
+
+.navbar__pill-link:hover::after {
+    width: calc(100% - 36px);
+}
+
+.navbar__pill-link--active {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.navbar__pill-link--active::after {
+    width: calc(100% - 36px);
+}
+
+/* Right Actions */
+.navbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.navbar__signin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff1f;
+    border: 1px solid #ffffff2e;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.navbar__signin-btn:hover {
+    background: #ffffff33;
+    border-color: #ffffff59;
+    transform: translateY(-1px);
+}
+
+.navbar__profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #ffffff1a;
+    border: 1px solid #ffffff2e;
+    padding: 4px 14px 4px 5px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.navbar__profile-pill:hover {
+    background: #ffffff2e;
+    transform: scale(1.02);
+}
+
+.navbar__user-avatar-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #f5b3c5;
+}
+
+.navbar__user-avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e91e63, #f43f5e);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #ffffff4d;
+}
+
+.navbar__cart-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #ffffffe0;
+    background: transparent;
+    text-decoration: none;
+    position: relative;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+}
+
+.navbar__cart-btn:hover {
+    color: #ffffff;
+    background: #ffffff1a;
+    transform: scale(1.08);
+}
+
+.navbar__logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #ffffffe0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+    padding: 0;
+}
+
+.navbar__logout-btn:hover {
+    color: #ffffff;
+    background: #ffffff1a;
+    transform: scale(1.08);
+}
+
+.navbar__logout-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    display: block;
+    opacity: 0.88;
+    filter: brightness(0) invert(1);
+    transition: opacity 0.18s ease, transform 0.15s ease;
+}
+
+.navbar__logout-btn:hover .navbar__logout-icon {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+.navbar__cart-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    background: var(--color-primary, #e91e63);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    box-shadow: 0 2px 6px rgba(233, 30, 99, 0.45);
+    border: 2px solid #2d1724;
+    animation: cartBadgePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    line-height: 1;
+}
+
+@keyframes cartBadgePop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+}
+
+/* Mobile Hamburger Toggle */
+.navbar__mobile-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 38px;
+    height: 38px;
+    background: #ffffff14;
+    border: 1px solid #ffffff26;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.navbar__mobile-toggle span {
+    display: block;
+    height: 2px;
+    background-color: #ffffff;
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* Responsive Mobile Menu */
+@media (max-width: 860px) {
+    .navbar__mobile-toggle {
+        display: flex;
+    }
+
+    .navbar__nav-pill {
+        position: absolute;
+        top: 72px;
+        left: 16px;
+        right: 16px;
+        border-radius: 16px;
+        background: #2d1724fa;
+        border: 1px solid #ffffff26;
+        box-shadow: 0 16px 36px #00000059;
+        padding: 12px;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: max-height 0.3s ease, opacity 0.25s ease;
+    }
+
+    .navbar__nav-pill--open {
+        max-height: 320px;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .navbar__pill-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .navbar__pill-link {
+        display: block;
+        padding: 12px 16px;
+        border-radius: 10px;
+    }
+
+    .navbar__pill-link::after,
+    .navbar__pill-link--active::after {
+        display: none;
+    }
+}

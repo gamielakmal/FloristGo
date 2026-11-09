@@ -1,0 +1,53 @@
+/* Footer Admin */
+@import '../common/footer.css';
+
+.footer__quick-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+
+.footer__quick-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.86rem;
+    font-weight: 500;
+    padding: 3px 0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer__quick-link::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0%;
+    height: 1.5px;
+    background: #e91e63;
+    transition: width 0.22s ease;
+    border-radius: 1px;
+}
+
+.footer__quick-link:hover {
+    color: #ffffff;
+}
+
+.footer__quick-link:hover::after {
+    width: 100%;
+}
+
+.footer__quick-link--active {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.footer__quick-link--active::after {
+    width: 100%;
+}

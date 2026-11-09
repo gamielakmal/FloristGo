@@ -23,6 +23,7 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'error' => session('error'),
         ]);
     }
 
@@ -35,7 +36,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return Inertia::location(redirect()->intended('/'));
+        if ($request->user() && $request->user()->isAdmin()) {
+            return Inertia::location(route('admin.dashboard'));
+        }
+
+        return Inertia::location(redirect()->intended('/')->getTargetUrl());
     }
 
     /**
@@ -49,6 +54,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return Inertia::location('/');
+        $redirectUrl = $request->input('redirect', $request->query('redirect', '/'));
+
+        return Inertia::location($redirectUrl);
     }
 }

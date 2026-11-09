@@ -112,5 +112,55 @@ class OrderSeeder extends Seeder
                 'subtotal' => 250000,
             ]);
         }
+
+        // 5. Complete set of demo orders for Gamiel Akmal (id 5 or matching email)
+        $gamielUser = User::where('email', 'gamielakmal2024@gmail.com')->first() ?: $user;
+        if ($gamielUser) {
+            // Completed Order
+            if (!Order::where('order_number', 'FLG-20261015-88A1')->exists()) {
+                $completedOrd = Order::create([
+                    'order_number' => 'FLG-20261015-88A1',
+                    'user_id' => $gamielUser->id,
+                    'customer_name' => $gamielUser->name,
+                    'customer_email' => $gamielUser->email,
+                    'customer_phone' => '081383187998',
+                    'shipping_address' => 'Jalan Gajah III No 7 Komplek Suaka Indah, Cimahi Selatan, Kota Cimahi',
+                    'total_price' => 450000,
+                    'status' => 'completed',
+                    'notes' => 'Pesanan diterima tepat waktu, buket sangat cantik dan harum.',
+                ]);
+
+                OrderItem::create([
+                    'order_id' => $completedOrd->id,
+                    'product_id' => 11,
+                    'price' => 450000,
+                    'quantity' => 1,
+                    'subtotal' => 450000,
+                ]);
+            }
+
+            // Cancelled Order
+            if (!Order::where('order_number', 'FLG-20261014-11C3')->exists()) {
+                $cancelledOrd = Order::create([
+                    'order_number' => 'FLG-20261014-11C3',
+                    'user_id' => $gamielUser->id,
+                    'customer_name' => $gamielUser->name,
+                    'customer_email' => $gamielUser->email,
+                    'customer_phone' => '081383187998',
+                    'shipping_address' => 'Jalan Gajah III No 7 Komplek Suaka Indah, Cimahi Selatan, Kota Cimahi',
+                    'total_price' => 250000,
+                    'status' => 'cancelled',
+                    'notes' => 'Pesanan dibatalkan oleh pelanggan.',
+                ]);
+
+                OrderItem::create([
+                    'order_id' => $cancelledOrd->id,
+                    'product_id' => 1,
+                    'price' => 250000,
+                    'quantity' => 1,
+                    'subtotal' => 250000,
+                ]);
+            }
+        }
     }
 }

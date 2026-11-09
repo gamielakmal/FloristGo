@@ -8,8 +8,14 @@
     <meta name="description" content="Keranjang belanja pesanan bunga Anda di FloristGo. Cek pesanan, tambahkan kartu ucapan gratis, dan lanjutkan ke pembayaran.">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
     @viteReactRefresh
-    @vite(['resources/css/app.css', 'resources/js/cart.jsx'])
+    @vite(['frontend/css/app.css', 'frontend/js/entries/cart.jsx'])
 </head>
 
 <body>

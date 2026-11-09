@@ -2,7 +2,7 @@
     "compilerOptions": {
         "baseUrl": ".",
         "paths": {
-            "@/*": ["resources/js/*"],
+            "@/*": ["frontend/js/*"],
             "ziggy-js": ["./vendor/tightenco/ziggy"]
         }
     },

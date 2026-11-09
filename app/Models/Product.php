@@ -16,11 +16,19 @@ class Product extends Model
         'name',
         'slug',
         'description',
+        'care_instructions',
+        'spesifikasi',
         'harga',
         'stock',
         'img',
         'badge',
         'is_active',
+    ];
+
+    protected $casts = [
+        'care_instructions' => 'array',
+        'spesifikasi' => 'array',
+        'harga' => 'float',
     ];
 
     public function category(): BelongsTo

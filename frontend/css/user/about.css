@@ -1,0 +1,371 @@
+/* =========================================================
+   FloristGo - About Section
+   Clean, elegant, theme-aligned luxury florist aesthetic
+   ========================================================= */
+
+.about-section {
+    background-color: #faf5f8;
+    padding: 96px 0;
+    width: 100%;
+    position: relative;
+}
+
+.about-container {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 64px;
+    align-items: center;
+}
+
+/* Visual / Image Side */
+.about-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.about-card-frame {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 16px;
+    box-shadow: 0 14px 36px rgba(45, 23, 36, 0.06);
+    border: 1px solid #ede4e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.about-card-frame:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 42px rgba(45, 23, 36, 0.1);
+}
+
+.about-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 20px;
+    background: #ffffff;
+    transition: transform 0.4s ease;
+}
+
+.about-card-frame:hover .about-image {
+    transform: scale(1.02);
+}
+
+.about-image-placeholder {
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    background: radial-gradient(circle at center, #e91e6314, #ffffffe6);
+    border: 2px dashed #f5c4d6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #9c4b72;
+}
+
+/* Floating Experience / Brand Badge */
+.about-float-badge {
+    position: absolute;
+    bottom: -16px;
+    right: -16px;
+    background: #ffffff;
+    border: 1px solid #f1e1eb;
+    padding: 12px 20px;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px #2d17241a;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 5;
+    animation: float-gentle 4s ease-in-out infinite;
+}
+
+@keyframes float-gentle {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.about-float-star {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5c29b, #e2a677);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px #e2a67759;
+    flex-shrink: 0;
+}
+
+.about-float-title {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #2d1724;
+}
+
+.about-float-sub {
+    font-size: 0.75rem;
+    color: #716c73;
+}
+
+/* Content Side */
+.about-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* Badge */
+.about-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e91e6314;
+    border: 1px solid #e91e6333;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #be185d;
+    margin-bottom: 18px;
+}
+
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    background: #e91e63;
+    border-radius: 50%;
+    animation: badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.4;
+        transform: scale(1.3);
+    }
+}
+
+/* Title */
+.about-title {
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 3.2vw, 2.7rem);
+    font-weight: 800;
+    color: #2d1724;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+}
+
+.about-title .highlight-text {
+    color: #be185d;
+    position: relative;
+    display: inline-block;
+}
+
+.about-title .highlight-text::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 4px;
+    background: #fce4ec;
+    border-radius: 4px;
+    z-index: -1;
+}
+
+/* Description */
+.about-desc {
+    font-size: 0.98rem;
+    color: #5c585f;
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+.about-desc strong {
+    color: #2d1724;
+}
+
+/* Feature List (3 Simple items) */
+.about-features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 34px;
+}
+
+.about-feature-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #ffffff;
+    border: 1px solid #ede4e9;
+    padding: 16px 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(45, 23, 36, 0.03);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.about-feature-item:hover {
+    transform: translateX(4px);
+    border-color: #dacdd6;
+    box-shadow: 0 6px 18px rgba(45, 23, 36, 0.06);
+}
+
+.about-feature-text {
+    width: 100%;
+}
+
+.about-feature-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2d1724;
+    margin: 0 0 4px 0;
+}
+
+.about-feature-desc {
+    font-size: 0.84rem;
+    color: #64555d;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Actions Strip: Socials + WhatsApp */
+.about-actions-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 10px;
+    border-top: 1px dashed #eedce6;
+}
+
+.about-social-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.about-social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #2d1724;
+    border: 1px solid #2d1724;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.about-social-pill:hover {
+    background: #3d2234;
+    border-color: #3d2234;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.about-social-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+
+
+/* Responsive */
+@media (max-width: 960px) {
+    .about-section {
+        padding: 72px 0;
+    }
+
+    .about-container {
+        grid-template-columns: 1fr;
+        gap: 52px;
+    }
+
+    .about-visual {
+        order: 1;
+    }
+
+    .about-content {
+        order: 2;
+    }
+
+    .about-card-frame {
+        max-width: 340px;
+    }
+
+    .about-float-badge {
+        bottom: -12px;
+        right: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .about-section {
+        padding: 56px 0;
+    }
+
+    .about-title {
+        font-size: 1.75rem;
+    }
+
+    .about-card-frame {
+        max-width: 290px;
+        padding: 16px;
+    }
+
+    .about-float-badge {
+        position: relative;
+        bottom: auto;
+        right: auto;
+        margin-top: 14px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .about-actions-strip {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .about-social-group {
+        justify-content: center;
+    }
+}
