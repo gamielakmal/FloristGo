@@ -29,10 +29,11 @@ export default function Dashboard({ orders = [] }) {
         }
     }, [alertNotice]);
 
-    // Hitung pesanan
+    // Hitung pesanan 4 Tahap
     const allCount = ordersList.length;
     const pendingCount = ordersList.filter((o) => o.status === 'pending').length;
-    const processingCount = ordersList.filter((o) => ['paid', 'processing', 'shipped'].includes(o.status)).length;
+    const dirangkaiCount = ordersList.filter((o) => ['paid', 'processing'].includes(o.status)).length;
+    const shippedCount = ordersList.filter((o) => o.status === 'shipped').length;
     const completedCount = ordersList.filter((o) => o.status === 'completed').length;
     const cancelledCount = ordersList.filter((o) => o.status === 'cancelled').length;
 
@@ -45,7 +46,8 @@ export default function Dashboard({ orders = [] }) {
     const filteredOrders = ordersList.filter((o) => {
         let matchesTab = true;
         if (activeTab === 'pending') matchesTab = o.status === 'pending';
-        else if (activeTab === 'processing') matchesTab = ['paid', 'processing', 'shipped'].includes(o.status);
+        else if (activeTab === 'dirangkai') matchesTab = ['paid', 'processing'].includes(o.status);
+        else if (activeTab === 'shipped') matchesTab = o.status === 'shipped';
         else if (activeTab === 'completed') matchesTab = o.status === 'completed';
         else if (activeTab === 'cancelled') matchesTab = o.status === 'cancelled';
 
@@ -190,7 +192,7 @@ export default function Dashboard({ orders = [] }) {
                                 </div>
                             </div>
 
-                            {/* Filter Status */}
+                            {/* Filter Status 4 Tahap */}
                             <div className="admin-card__tabs-bar">
                                 <div className="admin-tabs">
                                     <button
@@ -205,21 +207,28 @@ export default function Dashboard({ orders = [] }) {
                                         className={`admin-tab-btn ${activeTab === 'pending' ? 'admin-tab-btn--active' : ''}`}
                                         onClick={() => setActiveTab('pending')}
                                     >
-                                        Belum Bayar <span className="admin-tab-count">{pendingCount}</span>
+                                        Pesanan Dibuat <span className="admin-tab-count">{pendingCount}</span>
                                     </button>
                                     <button
                                         type="button"
-                                        className={`admin-tab-btn ${activeTab === 'processing' ? 'admin-tab-btn--active' : ''}`}
-                                        onClick={() => setActiveTab('processing')}
+                                        className={`admin-tab-btn ${activeTab === 'dirangkai' ? 'admin-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('dirangkai')}
                                     >
-                                        Diproses <span className="admin-tab-count">{processingCount}</span>
+                                        Dirangkai <span className="admin-tab-count">{dirangkaiCount}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`admin-tab-btn ${activeTab === 'shipped' ? 'admin-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('shipped')}
+                                    >
+                                        Dikirim <span className="admin-tab-count">{shippedCount}</span>
                                     </button>
                                     <button
                                         type="button"
                                         className={`admin-tab-btn ${activeTab === 'completed' ? 'admin-tab-btn--active' : ''}`}
                                         onClick={() => setActiveTab('completed')}
                                     >
-                                        Selesai <span className="admin-tab-count">{completedCount}</span>
+                                        Diterima <span className="admin-tab-count">{completedCount}</span>
                                     </button>
                                     <button
                                         type="button"

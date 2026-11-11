@@ -120,6 +120,56 @@ class OrderController extends Controller
         ]);
     }
 
+    // API konfirmasi pesanan diterima oleh pelanggan
+    public function apiReceiveOrder(Request $request)
+    {
+        $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
+
+        if (empty($code)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan sertakan kode pesanan yang valid.',
+            ], 422);
+        }
+
+        $order = Order::with('items.product')
+            ->where('order_number', $code)
+            ->first();
+
+        if (!$order) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan dengan kode "' . $code . '" tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($order->status === 'completed') {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pesanan sudah berstatus diterima sebelumnya.',
+                'order' => $order,
+            ]);
+        }
+
+        if ($order->status === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan yang telah dibatalkan tidak dapat dikonfirmasi.',
+            ], 400);
+        }
+
+        // Update status ke completed (Diterima)
+        $order->status = 'completed';
+        $order->save();
+        $order->load('items.product');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Terima kasih! Pesanan ' . $order->order_number . ' telah berhasil dikonfirmasi diterima.',
+            'order' => $order,
+        ]);
+    }
+
     // API batalkan pesanan
     public function apiCancelOrder(Request $request)
     {

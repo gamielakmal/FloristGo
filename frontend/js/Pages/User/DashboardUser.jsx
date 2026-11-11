@@ -360,13 +360,13 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                             <div>
                                                 <span className={`db-order-badge db-order-badge--${ord.status}`}>
                                                     {ord.status === 'pending'
-                                                        ? 'Menunggu Pembayaran'
+                                                        ? 'Pesanan Dibuat'
                                                         : ord.status === 'processing'
-                                                        ? 'Sedang Dirangkai'
+                                                        ? 'Dirangkai'
                                                         : ord.status === 'shipped'
-                                                        ? 'Dalam Pengiriman'
+                                                        ? 'Dikirim'
                                                         : ord.status === 'completed'
-                                                        ? 'Selesai'
+                                                        ? 'Diterima'
                                                         : ord.status}
                                                 </span>
                                             </div>

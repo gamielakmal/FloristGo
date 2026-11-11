@@ -766,6 +766,12 @@
     border: 1px solid #fce7f3;
 }
 
+.admin-status-pill--shipped {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
 .admin-status-pill--completed {
     background: #f0fdf4;
     color: #15803d;
@@ -819,6 +825,15 @@
 
 .admin-action-btn--process:hover:not(:disabled) {
     background: #1a0c15;
+}
+
+.admin-action-btn--ship {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.admin-action-btn--ship:hover:not(:disabled) {
+    background: #1d4ed8;
 }
 
 .admin-action-btn--complete {

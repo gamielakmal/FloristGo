@@ -81,37 +81,29 @@ function isOrderExpired(ord) {
 }
 
 const STATUS_MAP = {
-    pending: { label: 'Menunggu Pembayaran', step: 1, class: 'status-pill--pending' },
-    paid: { label: 'Pembayaran Dikonfirmasi', step: 2, class: 'status-pill--paid' },
-    processing: { label: 'Bunga Sedang Dirangkai', step: 3, class: 'status-pill--processing' },
-    shipped: { label: 'Dalam Pengiriman Kurir', step: 4, class: 'status-pill--shipped' },
-    completed: { label: 'Pesanan Selesai', step: 5, class: 'status-pill--completed' },
+    pending: { label: 'Pesanan Dibuat', step: 1, class: 'status-pill--pending' },
+    paid: { label: 'Pesanan Dibuat', step: 1, class: 'status-pill--paid' },
+    processing: { label: 'Dirangkai', step: 2, class: 'status-pill--processing' },
+    shipped: { label: 'Dikirim', step: 3, class: 'status-pill--shipped' },
+    completed: { label: 'Diterima', step: 4, class: 'status-pill--completed' },
     cancelled: { label: 'Pesanan Dibatalkan', step: 0, class: 'status-pill--cancelled' },
 };
 
 const COD_STATUS_MAP = {
-    pending: { label: 'Pesanan COD (Bayar di Tempat)', step: 1, class: 'status-pill--cod' },
-    paid: { label: 'Pesanan Dikonfirmasi', step: 2, class: 'status-pill--paid' },
-    processing: { label: 'Bunga Sedang Dirangkai', step: 3, class: 'status-pill--processing' },
-    shipped: { label: 'Kurir Sedang Mengantar', step: 4, class: 'status-pill--shipped' },
-    completed: { label: 'Pesanan Tiba & Lunas', step: 5, class: 'status-pill--completed' },
+    pending: { label: 'Pesanan Dibuat (COD)', step: 1, class: 'status-pill--cod' },
+    paid: { label: 'Pesanan Dibuat (COD)', step: 1, class: 'status-pill--cod' },
+    processing: { label: 'Dirangkai', step: 2, class: 'status-pill--processing' },
+    shipped: { label: 'Dikirim', step: 3, class: 'status-pill--shipped' },
+    completed: { label: 'Diterima & Lunas', step: 4, class: 'status-pill--completed' },
     cancelled: { label: 'Pesanan Dibatalkan', step: 0, class: 'status-pill--cancelled' },
 };
 
-const STEP_LABELS = [
-    { num: 1, title: 'Pesanan Dibuat', desc: 'Menunggu pembayaran' },
-    { num: 2, title: 'Pembayaran Diterima', desc: 'Terverifikasi' },
-    { num: 3, title: 'Sedang Dirangkai', desc: 'Oleh Tim Sari Florist' },
-    { num: 4, title: 'Pengiriman Kurir', desc: 'Menuju Lokasi' },
-    { num: 5, title: 'Pesanan Tiba', desc: 'Selesai & Diterima' },
-];
-
-const COD_STEP_LABELS = [
-    { num: 1, title: 'Pesanan Dibuat', desc: 'Metode Bayar di Tempat' },
-    { num: 2, title: 'Dikonfirmasi Florist', desc: 'Pesanan siap dirangkai' },
-    { num: 3, title: 'Sedang Dirangkai', desc: 'Oleh Tim Sari Florist' },
-    { num: 4, title: 'Pengiriman Kurir', desc: 'Menuju ke Alamat' },
-    { num: 5, title: 'Tiba & Bayar Tunai', desc: 'Serahkan uang ke kurir' },
+// 4 Tahap Utama Pesanan FloristGo
+const ORDER_STEPS = [
+    { num: 1, title: 'Pesanan Dibuat', desc: 'Menunggu konfirmasi admin' },
+    { num: 2, title: 'Dirangkai', desc: 'Oleh Tim Sari Florist' },
+    { num: 3, title: 'Dikirim', desc: 'Dalam perjalanan kurir' },
+    { num: 4, title: 'Diterima', desc: 'Bunga tiba & selesai' },
 ];
 
 function formatRupiah(amount) {
@@ -144,6 +136,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
     const [activeTab, setActiveTab] = useState('all');
     const [payingOrderNumber, setPayingOrderNumber] = useState(null);
     const [cancellingOrderNumber, setCancellingOrderNumber] = useState(null);
+    const [receivingOrderNumber, setReceivingOrderNumber] = useState(null);
     const [paySuccessMsg, setPaySuccessMsg] = useState(null);
 
     // Auto-dismiss notifikasi 3 detik
@@ -270,6 +263,49 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
             alert('Terjadi kesalahan saat membatalkan pesanan.');
         } finally {
             setCancellingOrderNumber(null);
+        }
+    };
+
+    const handleReceiveOrder = async (targetOrderNumber) => {
+        if (!targetOrderNumber || receivingOrderNumber) return;
+
+        const confirmReceive = window.confirm(
+            `Konfirmasi bahwa Anda telah menerima pesanan ${targetOrderNumber}?\n\nStatus pesanan akan diselesaikan.`
+        );
+        if (!confirmReceive) return;
+
+        setReceivingOrderNumber(targetOrderNumber);
+        setPaySuccessMsg(null);
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch('/api/orders/receive', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({ order_number: targetOrderNumber }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success && data.order) {
+                const updated = data.order;
+                setOrdersList((prev) =>
+                    prev.map((ord) => (ord.order_number === updated.order_number ? updated : ord))
+                );
+                if (searchedOrder && searchedOrder.order_number === updated.order_number) {
+                    setSearchedOrder(updated);
+                }
+                setPaySuccessMsg(`Terima kasih! Pesanan ${updated.order_number} telah Anda konfirmasi diterima.`);
+            } else {
+                alert(data.message || 'Gagal mengonfirmasi pesanan diterima.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan koneksi saat mengonfirmasi pesanan.');
+        } finally {
+            setReceivingOrderNumber(null);
         }
     };
 
@@ -458,6 +494,8 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                 onCancelOrder={handleCancelOrder}
                                 isCancelling={cancellingOrderNumber === searchedOrder.order_number}
                                 onAutoCancelExpired={handleAutoCancelExpired}
+                                onReceiveOrder={handleReceiveOrder}
+                                isReceiving={receivingOrderNumber === searchedOrder.order_number}
                             />
                         </div>
                     )}
@@ -491,21 +529,21 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                         className={`track-tab-btn ${activeTab === 'unpaid' ? 'track-tab-btn--active' : ''}`}
                                         onClick={() => setActiveTab('unpaid')}
                                     >
-                                        Belum Bayar <span className="track-tab-count track-tab-count--unpaid">{unpaidCount}</span>
+                                        Pesanan Dibuat <span className="track-tab-count track-tab-count--unpaid">{unpaidCount}</span>
                                     </button>
                                     <button
                                         type="button"
                                         className={`track-tab-btn ${activeTab === 'processing' ? 'track-tab-btn--active' : ''}`}
                                         onClick={() => setActiveTab('processing')}
                                     >
-                                        Diproses <span className="track-tab-count">{processingCount}</span>
+                                        Dirangkai &amp; Dikirim <span className="track-tab-count">{processingCount}</span>
                                     </button>
                                     <button
                                         type="button"
                                         className={`track-tab-btn ${activeTab === 'completed' ? 'track-tab-btn--active' : ''}`}
                                         onClick={() => setActiveTab('completed')}
                                     >
-                                        Selesai <span className="track-tab-count">{completedCount}</span>
+                                        Diterima <span className="track-tab-count">{completedCount}</span>
                                     </button>
                                     <button
                                         type="button"
@@ -527,6 +565,8 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                         onCancelOrder={handleCancelOrder}
                                         isCancelling={cancellingOrderNumber === ord.order_number}
                                         onAutoCancelExpired={handleAutoCancelExpired}
+                                        onReceiveOrder={handleReceiveOrder}
+                                        isReceiving={receivingOrderNumber === ord.order_number}
                                     />
                                 ))
                             ) : (
@@ -598,7 +638,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
 }
 
 // Komponen Kartu Pesanan
-function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired }) {
+function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired, onReceiveOrder, isReceiving }) {
     const [copied, setCopied] = useState(false);
 
     const expired = isOrderExpired(order);
@@ -608,7 +648,6 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
     const selectedBank = getOrderSelectedBank(order);
 
     const statusMapToUse = paymentMethod === 'cod' ? COD_STATUS_MAP : STATUS_MAP;
-    const stepLabelsToUse = paymentMethod === 'cod' ? COD_STEP_LABELS : STEP_LABELS;
 
     const statusInfo = statusMapToUse[effectiveStatus] || {
         label: effectiveStatus,
@@ -651,7 +690,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 </div>
             </div>
 
-            {/* Status pesanan */}
+            {/* Status pesanan 4 Tahap */}
             {effectiveStatus !== 'cancelled' && (
                 <div className="track-stepper-wrap">
                     <div className="track-stepper">
@@ -659,12 +698,12 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                             <div
                                 className="track-stepper-line-fill"
                                 style={{
-                                    width: `${Math.max(0, Math.min(100, ((currentStep - 1) / (stepLabelsToUse.length - 1)) * 100))}%`
+                                    width: `${Math.max(0, Math.min(100, ((currentStep - 1) / (ORDER_STEPS.length - 1)) * 100))}%`
                                 }}
                             />
                         </div>
 
-                        {stepLabelsToUse.map((step) => {
+                        {ORDER_STEPS.map((step) => {
                             const isDone = currentStep > step.num;
                             const isActive = currentStep === step.num;
                             const itemClass = isDone
@@ -734,14 +773,65 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 </div>
             )}
 
-            {/* Info sedang diproses */}
+            {/* Tahap 2: Sedang dirangkai */}
             {order.status === 'processing' && (
                 <div className="track-paid-success-callout">
-                    <div className="track-paid-success-icon">✓</div>
+                    <div className="track-paid-success-icon">💐</div>
                     <div className="track-paid-success-content">
-                        <h4>Pembayaran Diterima &amp; Terverifikasi</h4>
+                        <h4>Tahap 2: Bunga Sedang Dirangkai</h4>
                         <p>
-                            Rangkaian bunga pesanan <strong>{order.order_number}</strong> kini sedang dirangkai segar oleh Tim Sari Florist.
+                            Rangkaian bunga pesanan <strong>{order.order_number}</strong> telah dikonfirmasi dan sedang dirangkai segar oleh Tim Sari Florist.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {/* Tahap 3: Sedang dikirim (Dengan Tombol Konfirmasi Pesanan Diterima oleh User) */}
+            {order.status === 'shipped' && (
+                <div className="track-shipped-callout">
+                    <div className="track-shipped-icon">
+                        <img src="/images/icons/delivery.png" alt="Kurir" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+                    </div>
+                    <div className="track-shipped-content">
+                        <h4>Tahap 3: Buket Bunga Sedang Dikirim</h4>
+                        <p>
+                            Kurir FloristGo sedang dalam perjalanan menuju alamat pengiriman Anda. Jika buket bunga telah tiba dan Anda terima dalam kondisi segar, silakan tekan tombol konfirmasi di bawah ini:
+                        </p>
+                        <div style={{ marginTop: '14px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <button
+                                type="button"
+                                className="track-btn-received"
+                                disabled={isReceiving}
+                                onClick={() => onReceiveOrder && onReceiveOrder(order.order_number)}
+                            >
+                                {isReceiving ? (
+                                    <>
+                                        <span className="track-pay-spinner" />
+                                        <span>Mengonfirmasi...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span>✓</span>
+                                        <span>Pesanan Diterima</span>
+                                    </>
+                                )}
+                            </button>
+                            <span style={{ fontSize: '0.82rem', color: '#047857' }}>
+                                💡 Klik tombol ini saat buket bunga telah sampai di tangan Anda.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Tahap 4: Pesanan Selesai / Diterima */}
+            {order.status === 'completed' && (
+                <div className="track-paid-success-callout" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', borderLeftColor: '#10b981' }}>
+                    <div className="track-paid-success-icon" style={{ background: '#10b981' }}>✓</div>
+                    <div className="track-paid-success-content">
+                        <h4 style={{ color: '#15803d' }}>Tahap 4: Pesanan Selesai &amp; Diterima</h4>
+                        <p style={{ color: '#166534' }}>
+                            Buket bunga pesanan <strong>{order.order_number}</strong> telah berhasil diserahkan dan diterima. Terima kasih telah mempercayakan momen spesial Anda kepada FloristGo!
                         </p>
                     </div>
                 </div>

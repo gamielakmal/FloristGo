@@ -23,10 +23,12 @@ class AdminDashboardController extends Controller
             ->latest()
             ->get();
 
-        // Statistik operasional
+        // Statistik operasional 4 Tahap
         $totalOrdersCount = $orders->count();
         $pendingOrdersCount = $orders->where('status', 'pending')->count();
-        $processingOrdersCount = $orders->whereIn('status', ['paid', 'processing', 'shipped'])->count();
+        $dirangkaiOrdersCount = $orders->whereIn('status', ['paid', 'processing'])->count();
+        $shippedOrdersCount = $orders->where('status', 'shipped')->count();
+        $processingOrdersCount = $dirangkaiOrdersCount + $shippedOrdersCount;
         $completedOrdersCount = $orders->where('status', 'completed')->count();
         $cancelledOrdersCount = $orders->where('status', 'cancelled')->count();
 
@@ -41,6 +43,8 @@ class AdminDashboardController extends Controller
             'stats' => [
                 'totalOrders' => $totalOrdersCount,
                 'pendingOrders' => $pendingOrdersCount,
+                'dirangkaiOrders' => $dirangkaiOrdersCount,
+                'shippedOrders' => $shippedOrdersCount,
                 'processingOrders' => $processingOrdersCount,
                 'completedOrders' => $completedOrdersCount,
                 'cancelledOrders' => $cancelledOrdersCount,
