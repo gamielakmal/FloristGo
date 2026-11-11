@@ -131,11 +131,11 @@ export default function CheckoutForm({
                         </div>
 
                         <div className="cart-input-group">
-                            <label className="cart-input-label">Catatan Tambahan untuk Kurir (Opsional)</label>
+                            <label className="cart-input-label">Catatan Tambahan (Opsional)</label>
                             <input
                                 type="text"
                                 className="cart-input"
-                                placeholder="Contoh: Titip di pos satpam / Telepon sebelum sampai"
+                                placeholder="Contoh: Telepon sebelum sampai"
                                 value={shippingNotes}
                                 onChange={(e) => setShippingNotes(e.target.value)}
                             />
@@ -145,102 +145,29 @@ export default function CheckoutForm({
                     {/* Estimasi pengiriman */}
                     <div className="checkout-card">
                         <div className="checkout-card-header">
-                            <img src="/images/icons/shipping.png" alt="Pengiriman" className="checkout-card-icon" />
-                            <h3 className="checkout-card-title">Estimasi Pengiriman Bunga</h3>
+                            <img src="/images/icons/delivery.png" alt="Pengiriman" className="checkout-card-icon" />
+                            <h3 className="checkout-card-title">Informasi Pengiriman Bunga</h3>
                         </div>
 
                         <div className="checkout-shipping-info">
-                            <img src="/images/icons/shipping.png" alt="Kurir" className="checkout-shipping-img" />
+                            <img src="/images/icons/delivery1.png" alt="Kurir" className="checkout-shipping-img" />
                             <div className="checkout-shipping-text">
-                                <h4>Kurir Khusus FloristGo (Kendaraan Berpendingin)</h4>
+                                <h4>Pengiriman Langsung</h4>
                                 <p>
-                                    Bunga dirangkai fresh dan diantar langsung oleh kurir florist berpengalaman agar bentuk dan kesegaran buket terjaga sempurna.
+                                    Bunga dirangkai fresh dan diantar langsung oleh kami ke alamat tujuan setelah pesanan selesai dibuat.
                                 </p>
                                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                                    {greeting.deliveryDate ? (
-                                        <span className="checkout-shipping-badge checkout-shipping-badge--scheduled">
-                                            ✓ Estimasi Tiba: Sesuai Jadwal Permintaan ({greeting.deliveryDate})
-                                        </span>
-                                    ) : isSameDayDelivery ? (
-                                        <span className="checkout-shipping-badge checkout-shipping-badge--sameday">
-                                            ✓ Estimasi Tiba: Hari Ini (Same Day Delivery)
-                                        </span>
-                                    ) : (
-                                        <span className="checkout-shipping-badge checkout-shipping-badge--nextday">
-                                            ✓ Estimasi Tiba: Besok Pagi (Next Day Delivery)
-                                        </span>
-                                    )}
+                                    <span className="checkout-shipping-badge checkout-shipping-badge--sameday">
+                                        ✓ Langsung Diantar
+                                    </span>
                                     <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#16a34a' }}>
-                                        Ongkir: GRATIS (Promo Spesial)
+                                        Ongkir: GRATIS
                                     </span>
                                 </div>
                                 <p className="checkout-shipping-time-note">
-                                    {greeting.deliveryDate ? (
-                                        <>Pengiriman akan dilakukan tepat pada tanggal yang Anda jadwalkan (pukul 09:00 - 17:00 WIB).</>
-                                    ) : isSameDayDelivery ? (
-                                        <>⏰ <strong>Same Day Service:</strong> Pembelian antara jam <strong>05:00 subuh - 15:00 sore WIB</strong> dirangkai fresh dan diantar hari ini (estimasi tiba pukul 14:00 - 18:00 WIB).</>
-                                    ) : (
-                                        <>⏰ <strong>Next Day Service:</strong> Pembelian di atas jam <strong>15:00 sore WIB</strong> masuk antrean bunga segar besok pagi (mulai jam 05:00 subuh) dan dikirim mulai pukul 08:00 WIB.</>
-                                    )}
+                                    Pesanan akan langsung diproses dan dikirim ke lokasi Anda setelah pembayaran dikonfirmasi.
                                 </p>
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Kartu ucapan */}
-                    <div className="checkout-card">
-                        <div className="checkout-card-header">
-                            <img src="/images/icons/card-gift.png" alt="Kartu Ucapan" className="checkout-card-icon" />
-                            <h3 className="checkout-card-title">Kartu Ucapan Custom Gratis (Free Greeting Card)</h3>
-                        </div>
-
-                        <p style={{ fontSize: '0.88rem', color: '#6d6268', margin: '0 0 16px 0', lineHeight: 1.5 }}>
-                            Tuliskan pesan manis Anda untuk penerima buket bunga ini. Florist kami akan mencetaknya pada kartu ucapan eksklusif tanpa biaya tambahan.
-                        </p>
-
-                        <div className="cart-greeting-grid">
-                            <div className="cart-input-group">
-                                <label className="cart-input-label">Kepada (To / Nama Penerima)</label>
-                                <input
-                                    type="text"
-                                    className="cart-input"
-                                    placeholder="Contoh: John Doe"
-                                    value={greeting.to}
-                                    onChange={(e) => setGreeting({ ...greeting, to: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="cart-input-group">
-                                <label className="cart-input-label">Dari (From / Nama Pengirim)</label>
-                                <input
-                                    type="text"
-                                    className="cart-input"
-                                    placeholder="Contoh: John Doe / Pengagum Rahasia"
-                                    value={greeting.from}
-                                    onChange={(e) => setGreeting({ ...greeting, from: e.target.value })}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="cart-input-group" style={{ marginBottom: '14px' }}>
-                            <label className="cart-input-label">Isi Pesan Ucapan</label>
-                            <textarea
-                                className="cart-textarea"
-                                rows="3"
-                                placeholder="Tuliskan ucapan selamat ulang tahun, wisuda, anniversary, atau kata-kata doa spesial di sini..."
-                                value={greeting.message}
-                                onChange={(e) => setGreeting({ ...greeting, message: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="cart-input-group">
-                            <label className="cart-input-label">Permintaan Tanggal Pengiriman</label>
-                            <input
-                                type="date"
-                                className="cart-input"
-                                value={greeting.deliveryDate}
-                                onChange={(e) => setGreeting({ ...greeting, deliveryDate: e.target.value })}
-                            />
                         </div>
                     </div>
 
@@ -259,7 +186,7 @@ export default function CheckoutForm({
                             >
                                 <div className="checkout-method-top">
                                     <div className="checkout-method-icon-wrap">
-                                        <img src="/images/icons/qris.jpg" alt="QRIS" className="checkout-method-icon" style={{ borderRadius: '4px' }} />
+                                        <img src="/images/icons/logoqris.jpg" alt="QRIS" className="checkout-method-icon" style={{ borderRadius: '4px' }} />
                                     </div>
                                     <div className="checkout-method-radio">
                                         {paymentMethod === 'qris' && <span className="checkout-method-radio-dot" />}
@@ -286,7 +213,7 @@ export default function CheckoutForm({
                                 </div>
                                 <div className="checkout-method-info">
                                     <div className="checkout-method-title">Transfer Bank</div>
-                                    <div className="checkout-method-desc">BCA, Mandiri, BNI, BRI</div>
+                                    <div className="checkout-method-desc">BCA, Mandiri, BRI, SeaBank, CIMB Niaga</div>
                                 </div>
                             </div>
 
@@ -354,28 +281,19 @@ export default function CheckoutForm({
                         {/* Petunjuk sebelum bayar */}
                         <div className="checkout-method-pre-info">
                             {paymentMethod === 'qris' && (
-                                <>
-                                    <span>📱</span>
-                                    <span>
-                                        Kode barcode <strong>QRIS</strong> resmi akan langsung ditampilkan di layar setelah Anda menekan tombol <strong>Bayar Sekarang</strong>.
-                                    </span>
-                                </>
+                                <span>
+                                    Kode barcode <strong>QRIS</strong> resmi akan langsung ditampilkan di layar setelah Anda menekan tombol <strong>Bayar Sekarang</strong>.
+                                </span>
                             )}
                             {paymentMethod === 'bank_transfer' && (
-                                <>
-                                    <span>🏦</span>
-                                    <span>
-                                        Nomor rekening <strong>{currentBankName}</strong> dan panduan transfer akan ditampilkan di layar setelah Anda menekan tombol <strong>Bayar Sekarang</strong>.
-                                    </span>
-                                </>
+                                <span>
+                                    Nomor rekening <strong>{currentBankName}</strong> dan panduan transfer akan ditampilkan di layar setelah Anda menekan tombol <strong>Bayar Sekarang</strong>.
+                                </span>
                             )}
                             {paymentMethod === 'cod' && (
-                                <>
-                                    <span>💵</span>
-                                    <span>
-                                        Silakan siapkan uang pas sebesar <strong>{formatRupiah(grandTotal)}</strong> kepada kurir FloristGo saat pesanan bunga tiba di lokasi Anda.
-                                    </span>
-                                </>
+                                <span>
+                                    Silakan siapkan uang pas sebesar <strong>{formatRupiah(grandTotal)}</strong> kepada kurir FloristGo saat pesanan bunga tiba di lokasi Anda.
+                                </span>
                             )}
                         </div>
                     </div>
@@ -484,14 +402,14 @@ export default function CheckoutForm({
 
                     <div className="cart-trust-badges">
                         <div className="cart-trust-badge">
-                            <div className="cart-trust-badge__icon cart-trust-badge__icon--blue">
+                            <div className="cart-trust-badge__icon">
                                 <img src="/images/icons/check.png" alt="✓" />
                             </div>
                             <span>100% Aman &amp; Terpercaya</span>
                         </div>
                         <div className="cart-trust-badge">
-                            <div className="cart-trust-badge__icon cart-trust-badge__icon--wa">
-                                <img src="/images/icons/logowa.jpg" alt="WA" />
+                            <div className="cart-trust-badge__icon">
+                                <img src="/images/icons/whatsapp.png" alt="WA" />
                             </div>
                             <span>CS Siap Membantu 24/7 via WhatsApp</span>
                         </div>

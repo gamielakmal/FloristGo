@@ -430,7 +430,9 @@ export default function ProductDetail({
             {toast && (
                 <div className="prod-toast-overlay" role="status">
                     <div className={`prod-toast ${toast.type === 'success' ? 'prod-toast--success' : 'prod-toast--warning'}`}>
-                        <img src="/images/icons/check.png" alt="" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
                         <span>{toast.message}</span>
                     </div>
                 </div>
@@ -442,7 +444,9 @@ export default function ProductDetail({
                     <div className="prod-cart-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="prod-cart-modal__header">
                             <div className="prod-cart-modal__icon">
-                                <img src="/images/icons/check.png" alt="" style={{ width: '26px', height: '26px', objectFit: 'contain' }} />
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e91e63" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
                             </div>
                             <div>
                                 <h4 className="prod-cart-modal__title">Berhasil Ditambahkan!</h4>

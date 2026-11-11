@@ -23,6 +23,31 @@ class Order extends Model
         'notes',
     ];
 
+    protected $appends = [
+        'payment_method',
+        'selected_bank',
+    ];
+
+    public function getPaymentMethodAttribute(): string
+    {
+        if ($this->notes && preg_match('/\[Metode Pembayaran:\s*([A-Z0-9_]+)\]/i', $this->notes, $matches)) {
+            $val = strtolower($matches[1]);
+            if (str_starts_with($val, 'bank_')) {
+                return 'bank_transfer';
+            }
+            return $val;
+        }
+        return 'qris';
+    }
+
+    public function getSelectedBankAttribute(): ?string
+    {
+        if ($this->notes && preg_match('/\[Metode Pembayaran:\s*BANK_([A-Z0-9]+)\]/i', $this->notes, $matches)) {
+            return strtolower($matches[1]);
+        }
+        return null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -35,6 +60,7 @@ class Order extends Model
 
     /**
      * Membatalkan seluruh pesanan pending yang telah melewati batas 24 jam dan mengembalikan stok.
+     * Catatan: Pesanan COD tidak dibatalkan otomatis karena dibayar saat kurir tiba.
      */
     public static function cancelExpiredPendingOrders(): void
     {
@@ -44,6 +70,10 @@ class Order extends Model
             ->get();
 
         foreach ($expiredOrders as $order) {
+            if ($order->payment_method === 'cod') {
+                continue;
+            }
+
             $order->status = 'cancelled';
             $order->save();
 

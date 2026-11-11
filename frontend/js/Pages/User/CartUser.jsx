@@ -630,20 +630,20 @@ export default function Cart({ isAuth = false, user = null }) {
 
                                     <div className="cart-trust-badges">
                                         <div className="cart-trust-badge">
-                                            <div className="cart-trust-badge__icon cart-trust-badge__icon--blue">
+                                            <div className="cart-trust-badge__icon">
                                                 <img src="/images/icons/check.png" alt="✓" />
                                             </div>
                                             <span>Garansi 100% Bunga Segar &amp; Utuh</span>
                                         </div>
                                         <div className="cart-trust-badge">
-                                            <div className="cart-trust-badge__icon cart-trust-badge__icon--pink">
-                                                <img src="/images/icons/shipping.png" alt="Kurir" />
+                                            <div className="cart-trust-badge__icon">
+                                                <img src="/images/icons/kirim.png" alt="Pengiriman" />
                                             </div>
-                                            <span>Kurir Khusus Bunga Segar FloristGo</span>
+                                            <span>Pengiriman Cepat &amp; Tepat Waktu</span>
                                         </div>
                                         <div className="cart-trust-badge">
-                                            <div className="cart-trust-badge__icon cart-trust-badge__icon--wa">
-                                                <img src="/images/icons/logowa.jpg" alt="WA" />
+                                            <div className="cart-trust-badge__icon">
+                                                <img src="/images/icons/whatsapp.png" alt="WhatsApp" />
                                             </div>
                                             <span>Konfirmasi Foto Rangkaian Sebelum Kirim</span>
                                         </div>
@@ -709,7 +709,9 @@ export default function Cart({ isAuth = false, user = null }) {
                     {step === 'success' && createdOrder && (
                         <div className="checkout-success-wrap">
                             <div className="checkout-success-icon-badge">
-                                <img src="/images/icons/check.png" alt="Sukses" className="checkout-success-icon-img" style={{ background: '#16a34a', borderRadius: '50%', padding: '6px' }} />
+                                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
                             </div>
 
                             <h2 className="checkout-success-title">Pesanan Berhasil Dibuat!</h2>
@@ -719,7 +721,7 @@ export default function Cart({ isAuth = false, user = null }) {
 
                             <div className="checkout-success-order-box">
                                 <div>
-                                    <span style={{ fontSize: '0.82rem', color: '#7a6e76', display: 'block', marginBottom: '2px' }}>
+                                    <span style={{ fontSize: '0.8rem', color: '#6b7280', display: 'block', marginBottom: '2px', fontWeight: '600' }}>
                                         KODE PESANAN ANDA:
                                     </span>
                                     <strong className="checkout-success-order-code">
@@ -728,10 +730,10 @@ export default function Cart({ isAuth = false, user = null }) {
                                 </div>
 
                                 <div style={{ textAlign: 'right' }}>
-                                    <span style={{ fontSize: '0.82rem', color: '#7a6e76', display: 'block', marginBottom: '2px' }}>
+                                    <span style={{ fontSize: '0.8rem', color: '#6b7280', display: 'block', marginBottom: '2px', fontWeight: '600' }}>
                                         TOTAL PEMBAYARAN:
                                     </span>
-                                    <strong style={{ fontSize: '1.2rem', color: '#2d1724', fontWeight: '800' }}>
+                                    <strong style={{ fontSize: '1.2rem', color: '#111827', fontWeight: '800' }}>
                                         {formatRupiah(createdOrder.total_price || grandTotal)}
                                     </strong>
                                 </div>
@@ -923,7 +925,7 @@ export default function Cart({ isAuth = false, user = null }) {
                                         rel="noreferrer"
                                         className="checkout-success-wa-btn"
                                     >
-                                        <img src="/images/icons/logowa.jpg" alt="WhatsApp" style={{ width: '20px', height: '20px', borderRadius: '50%' }} />
+                                        <img src="/images/icons/logowa.jpg" alt="WhatsApp" style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover' }} />
                                         <span>Konfirmasi Pesanan ke WhatsApp CS</span>
                                     </a>
                                 )}

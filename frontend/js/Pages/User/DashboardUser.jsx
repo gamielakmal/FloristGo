@@ -262,7 +262,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                         <div className="db-stats-grid">
                             <div className="db-stat-box">
                                 <div className="db-stat-icon-wrap">
-                                    <img src="/images/icons/shipping.png" alt="Pesanan Berlangsung" className="db-stat-icon-img" />
+                                    <img src="/images/icons/kirim.png" alt="Pesanan Berlangsung" className="db-stat-icon-img" />
                                 </div>
                                 <div className="db-stat-content">
                                     <h4>{activeOrdersCount}</h4>

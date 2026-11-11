@@ -699,8 +699,8 @@ html:has(.prod-detail-page) {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: #e8f5e9;
-    color: #1dbf73;
+    background: #fdf2f8;
+    border: 1px solid #fce7f3;
     display: flex;
     align-items: center;
     justify-content: center;

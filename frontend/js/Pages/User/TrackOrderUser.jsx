@@ -8,11 +8,66 @@ import '../../../css/common/navbar.css';
 import '../../../css/common/footer.css';
 import '../../../css/user/track-order.css';
 
+// Data rekening resmi FloristGo
+const BANK_DETAILS = {
+    bca: { name: 'Bank BCA', accountNumber: '883019283491', holder: 'PT FloristGo Indonesia' },
+    mandiri: { name: 'Bank Mandiri', accountNumber: '1370029384712', holder: 'PT FloristGo Indonesia' },
+    bri: { name: 'Bank BRI', accountNumber: '034101002349501', holder: 'PT FloristGo Indonesia' },
+    seabank: { name: 'SeaBank', accountNumber: '901239847102', holder: 'PT FloristGo Indonesia' },
+    cimbniaga: { name: 'Bank CIMB Niaga', accountNumber: '708912345600', holder: 'PT FloristGo Indonesia' },
+};
+
+function getBankDetails(bankKey) {
+    const key = (bankKey || 'bca').toLowerCase().trim();
+    return BANK_DETAILS[key] || BANK_DETAILS.bca;
+}
+
+// Helper deteksi metode pembayaran pesanan (COD, Bank Transfer, QRIS)
+function getOrderPaymentMethod(ord) {
+    if (!ord) return 'qris';
+    const raw = (ord.payment_method || '').toLowerCase();
+    if (raw === 'cod' || raw.includes('cod')) return 'cod';
+    if (raw.startsWith('bank_') || raw === 'bank_transfer') return 'bank_transfer';
+    if (raw === 'qris') return 'qris';
+
+    // Fallback baca catatan internal jika kolom accessor belum terbaca
+    const notes = (ord.notes || '').toUpperCase();
+    if (notes.includes('[METODE PEMBAYARAN: COD]') || notes.includes('PEMBAYARAN: COD')) return 'cod';
+    if (notes.includes('[METODE PEMBAYARAN: BANK_') || notes.includes('BANK_TRANSFER')) return 'bank_transfer';
+    return 'qris';
+}
+
+function getOrderSelectedBank(ord) {
+    if (!ord) return 'bca';
+    if (ord.selected_bank) return ord.selected_bank.toLowerCase();
+    const rawMethod = (ord.payment_method || '').toLowerCase();
+    if (rawMethod.startsWith('bank_')) {
+        return rawMethod.replace('bank_', '');
+    }
+    const notes = ord.notes || '';
+    const match = notes.match(/\[Metode Pembayaran:\s*BANK_([A-Za-z0-9]+)\]/i);
+    return match ? match[1].toLowerCase() : 'bca';
+}
+
+function cleanCustomerNotes(notes) {
+    if (!notes) return '';
+    return notes
+        .replace(/\[Metode Pembayaran:[^\]]*\]/gi, '')
+        .replace(/\[Bank:[^\]]*\]/gi, '')
+        .replace(/\[Estimasi Pengiriman:[^\]]*\]/gi, '')
+        .replace(/\[Pengiriman:[^\]]*\]/gi, '')
+        .trim();
+}
+
 // Helper periksa apakah waktu pembayaran pesanan sudah habis (> 24 jam)
 function isOrderExpired(ord) {
     if (!ord) return false;
     if (ord.status === 'cancelled') return ord.isExpired || false;
     if (ord.status !== 'pending') return false;
+
+    // PENTING: Pesanan COD tidak dibatalkan otomatis oleh timer kedaluwarsa QRIS
+    if (getOrderPaymentMethod(ord) === 'cod') return false;
+
     if (ord.created_at) {
         const expiry = new Date(ord.created_at).getTime() + 24 * 60 * 60 * 1000;
         return Date.now() >= expiry;
@@ -34,12 +89,29 @@ const STATUS_MAP = {
     cancelled: { label: 'Pesanan Dibatalkan', step: 0, class: 'status-pill--cancelled' },
 };
 
+const COD_STATUS_MAP = {
+    pending: { label: 'Pesanan COD (Bayar di Tempat)', step: 1, class: 'status-pill--cod' },
+    paid: { label: 'Pesanan Dikonfirmasi', step: 2, class: 'status-pill--paid' },
+    processing: { label: 'Bunga Sedang Dirangkai', step: 3, class: 'status-pill--processing' },
+    shipped: { label: 'Kurir Sedang Mengantar', step: 4, class: 'status-pill--shipped' },
+    completed: { label: 'Pesanan Tiba & Lunas', step: 5, class: 'status-pill--completed' },
+    cancelled: { label: 'Pesanan Dibatalkan', step: 0, class: 'status-pill--cancelled' },
+};
+
 const STEP_LABELS = [
     { num: 1, title: 'Pesanan Dibuat', desc: 'Menunggu pembayaran' },
     { num: 2, title: 'Pembayaran Diterima', desc: 'Terverifikasi' },
     { num: 3, title: 'Sedang Dirangkai', desc: 'Oleh Tim Sari Florist' },
     { num: 4, title: 'Pengiriman Kurir', desc: 'Menuju Lokasi' },
     { num: 5, title: 'Pesanan Tiba', desc: 'Selesai & Diterima' },
+];
+
+const COD_STEP_LABELS = [
+    { num: 1, title: 'Pesanan Dibuat', desc: 'Metode Bayar di Tempat' },
+    { num: 2, title: 'Dikonfirmasi Florist', desc: 'Pesanan siap dirangkai' },
+    { num: 3, title: 'Sedang Dirangkai', desc: 'Oleh Tim Sari Florist' },
+    { num: 4, title: 'Pengiriman Kurir', desc: 'Menuju ke Alamat' },
+    { num: 5, title: 'Tiba & Bayar Tunai', desc: 'Serahkan uang ke kurir' },
 ];
 
 function formatRupiah(amount) {
@@ -532,7 +604,13 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
     const expired = isOrderExpired(order);
     const effectiveStatus = expired ? 'cancelled' : order.status;
 
-    const statusInfo = STATUS_MAP[effectiveStatus] || {
+    const paymentMethod = getOrderPaymentMethod(order);
+    const selectedBank = getOrderSelectedBank(order);
+
+    const statusMapToUse = paymentMethod === 'cod' ? COD_STATUS_MAP : STATUS_MAP;
+    const stepLabelsToUse = paymentMethod === 'cod' ? COD_STEP_LABELS : STEP_LABELS;
+
+    const statusInfo = statusMapToUse[effectiveStatus] || {
         label: effectiveStatus,
         step: 1,
         class: 'status-pill--pending',
@@ -581,12 +659,12 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                             <div
                                 className="track-stepper-line-fill"
                                 style={{
-                                    width: `${Math.max(0, Math.min(100, ((currentStep - 1) / (STEP_LABELS.length - 1)) * 100))}%`
+                                    width: `${Math.max(0, Math.min(100, ((currentStep - 1) / (stepLabelsToUse.length - 1)) * 100))}%`
                                 }}
                             />
                         </div>
 
-                        {STEP_LABELS.map((step) => {
+                        {stepLabelsToUse.map((step) => {
                             const isDone = currentStep > step.num;
                             const isActive = currentStep === step.num;
                             const itemClass = isDone
@@ -623,7 +701,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                         </h4>
                         <p style={{ margin: 0, color: '#4b5563', fontSize: '0.9rem', lineHeight: 1.5 }}>
                             {expired
-                                ? `Batas waktu pembayaran 24 jam untuk pesanan ${order.order_number} telah berakhir. Pesanan otomatis dibatalkan oleh sistem dan kode QRIS sudah kedaluwarsa.`
+                                ? `Batas waktu pembayaran 24 jam untuk pesanan ${order.order_number} telah berakhir. Pesanan otomatis dibatalkan oleh sistem dan kode pembayaran sudah kedaluwarsa.`
                                 : `Pesanan ${order.order_number} telah dibatalkan. Jika Anda memiliki pertanyaan atau ingin memesan kembali, silakan hubungi tim CS kami.`
                             }
                         </p>
@@ -661,7 +739,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 <div className="track-paid-success-callout">
                     <div className="track-paid-success-icon">✓</div>
                     <div className="track-paid-success-content">
-                        <h4>Pembayaran Diterima & Terverifikasi</h4>
+                        <h4>Pembayaran Diterima &amp; Terverifikasi</h4>
                         <p>
                             Rangkaian bunga pesanan <strong>{order.order_number}</strong> kini sedang dirangkai segar oleh Tim Sari Florist.
                         </p>
@@ -669,8 +747,221 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 </div>
             )}
 
-            {/* Pembayaran QRIS */}
-            {effectiveStatus === 'pending' && (
+            {/* KONTEN PEMBAYARAN KETIKA PENDING */}
+            {/* 1. Opsi COD (Bayar di Tempat) */}
+            {effectiveStatus === 'pending' && paymentMethod === 'cod' && (
+                <div className="track-order-pay-section track-order-pay-section--cod">
+                    <div className="track-cod-card">
+                        <div className="track-cod-header">
+                            <div className="track-cod-badge">
+                                <span className="track-cod-badge-text">COD</span>
+                                <span>Bayar Tunai di Tempat</span>
+                            </div>
+                            <h3 className="track-cod-title">Pesanan Berhasil Dicatat (Cash On Delivery)</h3>
+                            <p className="track-cod-desc">
+                                Pesanan bunga segar Anda segera kami persiapkan. Pembayaran dilakukan secara tunai langsung kepada kurir saat buket bunga tiba di alamat tujuan.
+                            </p>
+                        </div>
+
+                        <div className="track-cod-grid">
+                            {/* Nominal Tunai */}
+                            <div className="track-cod-amount-box">
+                                <span className="track-cod-amount-label">Total Tunai yang Harus Disiapkan:</span>
+                                <div className="track-cod-amount-row">
+                                    <span className="track-cod-amount-val">{formatRupiah(order.total_price)}</span>
+                                    <button
+                                        type="button"
+                                        className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
+                                        onClick={handleCopyAmount}
+                                    >
+                                        {copied ? 'Tersalin ✓' : 'Salin Nominal'}
+                                    </button>
+                                </div>
+                                <p className="track-cod-amount-hint">
+                                    Harap siapkan uang tunai pas untuk mempermudah serah terima pesanan bersama kurir FloristGo.
+                                </p>
+                            </div>
+
+                            {/* Tahapan Alur COD */}
+                            <div className="track-cod-steps-card">
+                                <h4 className="track-cod-steps-title">Alur Pengiriman Pesanan COD:</h4>
+                                <div className="track-cod-steps-list">
+                                    <div className="track-cod-step-item">
+                                        <div className="track-cod-step-num">1</div>
+                                        <div className="track-cod-step-body">
+                                            <strong>Bunga Dirangkai Segar</strong>
+                                            <span>Florist kami segera merangkai buket bunga pilihan Anda dalam kondisi paling segar.</span>
+                                        </div>
+                                    </div>
+                                    <div className="track-cod-step-item">
+                                        <div className="track-cod-step-num">2</div>
+                                        <div className="track-cod-step-body">
+                                            <strong>Kurir Mengantar ke Alamat</strong>
+                                            <span>Kurir FloristGo mengantar langsung dan menghubungi via WhatsApp sebelum tiba.</span>
+                                        </div>
+                                    </div>
+                                    <div className="track-cod-step-item">
+                                        <div className="track-cod-step-num">3</div>
+                                        <div className="track-cod-step-body">
+                                            <strong>Terima Bunga &amp; Bayar Tunai</strong>
+                                            <span>Periksa buket bunga saat tiba, lalu bayarkan nominal pas sebesar <strong>{formatRupiah(order.total_price)}</strong> kepada kurir.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Aksi COD */}
+                        <div className="track-cod-actions-wrap">
+                            <a
+                                href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20ingin%20konfirmasi%20pesanan%20COD%20dengan%20kode%20${order.order_number}%20total%20${formatRupiah(order.total_price)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="track-cod-wa-btn"
+                            >
+                                <img src="/images/icons/logowa.jpg" alt="WhatsApp" className="track-pay-wa-icon" />
+                                <span>Konfirmasi Pesanan ke WhatsApp CS</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                className="track-cancel-btn--text"
+                                disabled={isCancelling}
+                                onClick={() => onCancelOrder && onCancelOrder(order.order_number)}
+                            >
+                                {isCancelling ? 'Membatalkan pesanan...' : '✕ Batalkan pesanan ini'}
+                            </button>
+                        </div>
+
+                        <div className="track-cod-note-box">
+                            💡 <strong>Catatan:</strong> Anda tidak perlu melakukan scan QRIS atau transfer. Tim FloristGo akan memproses rangkaian pesanan Anda secara langsung.
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 2. Opsi Transfer Bank */}
+            {effectiveStatus === 'pending' && paymentMethod === 'bank_transfer' && (
+                <div className="track-order-pay-section track-order-pay-section--bank">
+                    <div className="track-pay-box">
+                        <div className="track-pay-header">
+                            <div className="track-bank-badge">
+                                <span>TRANSFER BANK MANUAL</span>
+                            </div>
+                            <h3 className="track-pay-title">Transfer Pembayaran ke Rekening FloristGo</h3>
+                            <p className="track-pay-desc">
+                                Silakan lakukan transfer sesuai nominal pas ke rekening bank resmi FloristGo berikut ini.
+                            </p>
+                        </div>
+
+                        <div className="track-pay-grid">
+                            {/* Kartu Rekening */}
+                            <div className="track-qris-card track-bank-account-card">
+                                <div className="track-qris-card-top">
+                                    <span className="track-qris-logo-text">{getBankDetails(selectedBank).name}</span>
+                                    <span className="track-qris-standard">Transfer Bank</span>
+                                </div>
+
+                                <div className="track-bank-num-box">
+                                    <span className="track-bank-num-label">Nomor Rekening Resmi:</span>
+                                    <div className="track-bank-num-val">{getBankDetails(selectedBank).accountNumber}</div>
+                                    <span className="track-bank-holder">a.n. {getBankDetails(selectedBank).holder}</span>
+                                    <button
+                                        type="button"
+                                        className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
+                                        style={{ marginTop: '8px' }}
+                                        onClick={() => {
+                                            navigator.clipboard.writeText(getBankDetails(selectedBank).accountNumber);
+                                            setCopied(true);
+                                            setTimeout(() => setCopied(false), 2000);
+                                        }}
+                                    >
+                                        {copied ? 'Tersalin ✓' : 'Salin Nomor Rekening'}
+                                    </button>
+                                </div>
+
+                                <div className="track-qris-amount-box">
+                                    <span className="track-qris-amount-label">Jumlah Transfer Pas:</span>
+                                    <div className="track-qris-amount-row">
+                                        <span className="track-qris-amount-val">{formatRupiah(order.total_price)}</span>
+                                        <button
+                                            type="button"
+                                            className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
+                                            onClick={handleCopyAmount}
+                                        >
+                                            {copied ? 'Tersalin ✓' : 'Salin'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Langkah & Tombol */}
+                            <div className="track-pay-info-wrap">
+                                <div className="track-pay-steps-title">Langkah Pembayaran Transfer:</div>
+                                <div className="track-pay-steps">
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">1</span>
+                                        <span>Buka aplikasi m-Banking atau kunjungi ATM terdekat.</span>
+                                    </div>
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">2</span>
+                                        <span>Transfer ke nomor rekening <strong>{getBankDetails(selectedBank).accountNumber}</strong> a.n. <strong>{getBankDetails(selectedBank).holder}</strong>.</span>
+                                    </div>
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">3</span>
+                                        <span>Pastikan nominal transfer pas sebesar <strong>{formatRupiah(order.total_price)}</strong>.</span>
+                                    </div>
+                                </div>
+
+                                <div className="track-pay-actions">
+                                    <button
+                                        type="button"
+                                        className="track-pay-submit-btn"
+                                        disabled={isPaying}
+                                        onClick={() => onPayOrder && onPayOrder(order.order_number)}
+                                    >
+                                        {isPaying ? (
+                                            <>
+                                                <span className="track-pay-spinner" />
+                                                <span>Memverifikasi Pembayaran...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span>⚡</span>
+                                                <span>Saya Sudah Transfer / Konfirmasi Pembayaran</span>
+                                            </>
+                                        )}
+                                    </button>
+
+                                    <a
+                                        href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20sudah%20transfer%20bank%20${getBankDetails(selectedBank).name}%20untuk%20pesanan%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="track-pay-wa-btn"
+                                    >
+                                        <img src="/images/icons/logowa.jpg" alt="WhatsApp" className="track-pay-wa-icon" />
+                                        <span>Kirim Bukti Transfer via WhatsApp CS</span>
+                                    </a>
+
+                                    <div style={{ textAlign: 'center', marginTop: '4px' }}>
+                                        <button
+                                            type="button"
+                                            className="track-cancel-btn--text"
+                                            disabled={isCancelling}
+                                            onClick={() => onCancelOrder && onCancelOrder(order.order_number)}
+                                        >
+                                            {isCancelling ? 'Membatalkan pesanan...' : '✕ Batalkan pesanan ini'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 3. Opsi QRIS (E-Wallet & QRIS Nasional) */}
+            {effectiveStatus === 'pending' && paymentMethod === 'qris' && (
                 <div className="track-order-pay-section">
                     <div className="track-pay-box">
                         <div className="track-pay-header">
@@ -783,7 +1074,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 </div>
 
                                 <div className="track-pay-auto-note">
-                                    💡 Setelah menekan tombol <strong>Konfirmasi Pembayaran</strong>, status pesanan akan langsung otomatis diperbarui ke <strong>Diproses & Dirangkai</strong>.
+                                    💡 Setelah menekan tombol <strong>Konfirmasi Pembayaran</strong>, status pesanan akan langsung otomatis diperbarui ke <strong>Diproses &amp; Dirangkai</strong>.
                                 </div>
                             </div>
                         </div>
@@ -823,6 +1114,20 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
 
                 {/* Info penerima & pengiriman */}
                 <div className="track-info-side">
+                    {/* Metode Pembayaran */}
+                    <div className="track-info-block">
+                        <h4>Metode Pembayaran</h4>
+                        <p>
+                            <strong>
+                                {paymentMethod === 'cod'
+                                    ? 'Bayar Tunai di Tempat (COD)'
+                                    : paymentMethod === 'bank_transfer'
+                                        ? `Transfer Bank (${getBankDetails(selectedBank).name})`
+                                        : 'QRIS (Semua E-Wallet & Bank)'}
+                            </strong>
+                        </p>
+                    </div>
+
                     <div className="track-info-block">
                         <h4>Informasi Penerima</h4>
                         <p><strong>{order.customer_name}</strong></p>
@@ -835,12 +1140,16 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                         <p>{order.shipping_address}</p>
                     </div>
 
-                    {order.notes && (
-                        <div className="track-info-block">
-                            <h4>Catatan Pesanan / Kartu Ucapan</h4>
-                            <p style={{ fontStyle: 'italic', color: '#be185d' }}>"{order.notes}"</p>
-                        </div>
-                    )}
+                    {(() => {
+                        const noteText = cleanCustomerNotes(order.notes);
+                        if (!noteText) return null;
+                        return (
+                            <div className="track-info-block">
+                                <h4>Catatan Pesanan / Kartu Ucapan</h4>
+                                <p style={{ fontStyle: 'italic', color: '#be185d' }}>"{noteText}"</p>
+                            </div>
+                        );
+                    })()}
 
                     <div className="track-total-box">
                         <span className="track-total-label">Total Pembayaran:</span>
