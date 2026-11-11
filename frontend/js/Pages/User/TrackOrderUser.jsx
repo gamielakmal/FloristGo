@@ -838,79 +838,48 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             )}
 
             {/* KONTEN PEMBAYARAN KETIKA PENDING */}
-            {/* 1. Opsi COD (Bayar di Tempat) */}
+            {/* 1. Opsi COD (Bayar di Tempat) - Tampilan Simpel & Bersih */}
             {effectiveStatus === 'pending' && paymentMethod === 'cod' && (
-                <div className="track-order-pay-section track-order-pay-section--cod">
-                    <div className="track-cod-card">
-                        <div className="track-cod-header">
-                            <div className="track-cod-badge">
-                                <span className="track-cod-badge-text">COD</span>
-                                <span>Bayar Tunai di Tempat</span>
+                <div className="track-order-pay-section">
+                    <div className="track-cod-simple">
+                        <div className="track-cod-simple__top">
+                            <div className="track-cod-simple__badge">
+                                <img src="/images/icons/cod.png" alt="COD" className="track-cod-simple__icon" />
+                                <span>Bayar Tunai di Tempat (COD)</span>
                             </div>
-                            <h3 className="track-cod-title">Pesanan Berhasil Dicatat (Cash On Delivery)</h3>
-                            <p className="track-cod-desc">
-                                Pesanan bunga segar Anda segera kami persiapkan. Pembayaran dilakukan secara tunai langsung kepada kurir saat buket bunga tiba di alamat tujuan.
+
+                            <div className="track-cod-simple__amount">
+                                <span className="track-cod-simple__amount-label">Siapkan Uang Pas:</span>
+                                <strong className="track-cod-simple__amount-val">{formatRupiah(order.total_price)}</strong>
+                                <button
+                                    type="button"
+                                    className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
+                                    onClick={handleCopyAmount}
+                                    style={{ marginLeft: '4px' }}
+                                >
+                                    {copied ? 'Tersalin ✓' : 'Salin'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="track-cod-simple__body">
+                            <p className="track-cod-simple__text">
+                                Pesanan bunga segar Anda segera diproses florist. Silakan siapkan uang tunai pas kepada kurir saat buket bunga tiba di alamat tujuan.
+                            </p>
+                            <p className="track-cod-simple__subtext">
+                                📞 Kurir FloristGo akan menghubungi WhatsApp <strong>{order.customer_phone}</strong> sebelum pengantaran ke lokasi.
                             </p>
                         </div>
 
-                        <div className="track-cod-grid">
-                            {/* Nominal Tunai */}
-                            <div className="track-cod-amount-box">
-                                <span className="track-cod-amount-label">Total Tunai yang Harus Disiapkan:</span>
-                                <div className="track-cod-amount-row">
-                                    <span className="track-cod-amount-val">{formatRupiah(order.total_price)}</span>
-                                    <button
-                                        type="button"
-                                        className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
-                                        onClick={handleCopyAmount}
-                                    >
-                                        {copied ? 'Tersalin ✓' : 'Salin Nominal'}
-                                    </button>
-                                </div>
-                                <p className="track-cod-amount-hint">
-                                    Harap siapkan uang tunai pas untuk mempermudah serah terima pesanan bersama kurir FloristGo.
-                                </p>
-                            </div>
-
-                            {/* Tahapan Alur COD */}
-                            <div className="track-cod-steps-card">
-                                <h4 className="track-cod-steps-title">Alur Pengiriman Pesanan COD:</h4>
-                                <div className="track-cod-steps-list">
-                                    <div className="track-cod-step-item">
-                                        <div className="track-cod-step-num">1</div>
-                                        <div className="track-cod-step-body">
-                                            <strong>Bunga Dirangkai Segar</strong>
-                                            <span>Florist kami segera merangkai buket bunga pilihan Anda dalam kondisi paling segar.</span>
-                                        </div>
-                                    </div>
-                                    <div className="track-cod-step-item">
-                                        <div className="track-cod-step-num">2</div>
-                                        <div className="track-cod-step-body">
-                                            <strong>Kurir Mengantar ke Alamat</strong>
-                                            <span>Kurir FloristGo mengantar langsung dan menghubungi via WhatsApp sebelum tiba.</span>
-                                        </div>
-                                    </div>
-                                    <div className="track-cod-step-item">
-                                        <div className="track-cod-step-num">3</div>
-                                        <div className="track-cod-step-body">
-                                            <strong>Terima Bunga &amp; Bayar Tunai</strong>
-                                            <span>Periksa buket bunga saat tiba, lalu bayarkan nominal pas sebesar <strong>{formatRupiah(order.total_price)}</strong> kepada kurir.</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Aksi COD */}
-                        <div className="track-cod-actions-wrap">
+                        <div className="track-cod-simple__actions">
                             <a
                                 href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20ingin%20konfirmasi%20pesanan%20COD%20dengan%20kode%20${order.order_number}%20total%20${formatRupiah(order.total_price)}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="track-cod-wa-btn"
+                                className="track-cod-simple__wa-btn"
                             >
                                 <img src="/images/icons/logowa.jpg" alt="WhatsApp" className="track-pay-wa-icon" />
-                                <span>Konfirmasi Pesanan ke WhatsApp CS</span>
+                                <span>Konfirmasi ke WhatsApp CS</span>
                             </a>
 
                             <button
@@ -919,12 +888,8 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 disabled={isCancelling}
                                 onClick={() => onCancelOrder && onCancelOrder(order.order_number)}
                             >
-                                {isCancelling ? 'Membatalkan pesanan...' : '✕ Batalkan pesanan ini'}
+                                {isCancelling ? 'Membatalkan...' : '✕ Batalkan pesanan ini'}
                             </button>
-                        </div>
-
-                        <div className="track-cod-note-box">
-                            💡 <strong>Catatan:</strong> Anda tidak perlu melakukan scan QRIS atau transfer. Tim FloristGo akan memproses rangkaian pesanan Anda secara langsung.
                         </div>
                     </div>
                 </div>

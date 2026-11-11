@@ -165,7 +165,7 @@ export default function CheckoutForm({
                                     </span>
                                 </div>
                                 <p className="checkout-shipping-time-note">
-                                    Pesanan akan langsung diproses dan dikirim ke lokasi Anda setelah pembayaran dikonfirmasi.
+                                    Pesanan akan langsung diproses dan dikirim ke lokasi Anda setelah pembayaran berhasil.
                                 </p>
                             </div>
                         </div>
