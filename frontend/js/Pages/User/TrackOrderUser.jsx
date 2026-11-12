@@ -3,6 +3,7 @@ import { Head, usePage } from '@inertiajs/react';
 import Navbar from '../../Components/Template/Navbar';
 import Footer from '../../Components/Template/Footer';
 import QrisCountdownTimer from '../../Components/Common/QrisCountdownTimer';
+import DynamicQrisCard from '../../Components/Common/DynamicQrisCard';
 import '../../../css/common/app.css';
 import '../../../css/common/navbar.css';
 import '../../../css/common/footer.css';
@@ -1146,40 +1147,14 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                         </div>
 
                         <div className="track-pay-grid">
-                            {/* Kartu barcode QRIS */}
-                            <div className="track-qris-card">
-                                <div className="track-qris-card-top">
-                                    <span className="track-qris-logo-text">QRIS</span>
-                                    <span className="track-qris-standard">Pembayaran Nasional</span>
-                                </div>
-
-                                <div className="track-qris-img-wrap">
-                                    <img
-                                        src="/images/icons/qris.jpg"
-                                        alt="Scan QRIS FloristGo"
-                                        className="track-qris-image"
-                                    />
-                                </div>
-
-                                <div className="track-qris-card-meta">
-                                    <span className="track-qris-merchant-name">FLORISTGO INDONESIA</span>
-                                    <span className="track-qris-nmid">NMID: ID1020304050607</span>
-                                </div>
-
-                                <div className="track-qris-amount-box">
-                                    <span className="track-qris-amount-label">Jumlah Pembayaran Pas:</span>
-                                    <div className="track-qris-amount-row">
-                                        <span className="track-qris-amount-val">{formatRupiah(order.total_price)}</span>
-                                        <button
-                                            type="button"
-                                            className={`track-copy-btn ${copied ? 'track-copy-btn--copied' : ''}`}
-                                            onClick={handleCopyAmount}
-                                        >
-                                            {copied ? 'Tersalin ✓' : 'Salin'}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                            {/* Kartu barcode QRIS Dinamis */}
+                            <DynamicQrisCard
+                                orderNumber={order.order_number}
+                                amount={order.total_price}
+                                danaNumber="083870694298"
+                                merchantName="FLORISTGO SARI FLORIST"
+                                variant="track"
+                            />
 
                             {/* Langkah bayar */}
                             <div className="track-pay-info-wrap">
@@ -1187,15 +1162,19 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 <div className="track-pay-steps">
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">1</span>
-                                        <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, OVO, DANA, ShopeePay).</span>
+                                        <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (DANA, GoPay, OVO, ShopeePay).</span>
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">2</span>
-                                        <span>Pilih menu <strong>Scan / Bayar QRIS</strong>, lalu arahkan kamera ke barcode di samping.</span>
+                                        <span>Pilih menu <strong>Scan QRIS</strong> lalu arahkan kamera ke barcode dinamis di samping, ATAU transfer langsung ke nomor DANA <strong>083870694298</strong>.</span>
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">3</span>
-                                        <span>Pastikan nama merchant <strong>FLORISTGO INDONESIA</strong> dan nominal <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai.</span>
+                                        <span>Pastikan nominal pembayaran <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai pas.</span>
+                                    </div>
+                                    <div className="track-pay-step-item">
+                                        <span className="track-pay-step-num">4</span>
+                                        <span>Setelah bayar, klik tombol <strong>Konfirmasi Pembayaran</strong> di bawah.</span>
                                     </div>
                                 </div>
 

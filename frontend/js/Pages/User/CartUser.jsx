@@ -3,6 +3,7 @@ import Navbar from '../../Components/Template/Navbar';
 import Footer from '../../Components/Template/Footer';
 import CheckoutForm from './CheckoutFormUser';
 import QrisCountdownTimer from '../../Components/Common/QrisCountdownTimer';
+import DynamicQrisCard from '../../Components/Common/DynamicQrisCard';
 import '../../../css/common/app.css';
 import '../../../css/common/navbar.css';
 import '../../../css/common/footer.css';
@@ -784,43 +785,28 @@ export default function Cart({ isAuth = false, user = null }) {
                                                 onExpire={handleCartOrderExpire}
                                             />
 
-                                            <div className="checkout-qris-card">
-                                                <div className="checkout-qris-card-top">
-                                                    <span className="checkout-qris-logo-text">QRIS</span>
-                                                    <span className="checkout-qris-standard">Pembayaran Nasional</span>
-                                                </div>
-
-                                                <div className="checkout-qris-img-wrap">
-                                                    <img
-                                                        src="/images/icons/qris.jpg"
-                                                        alt="Scan QRIS FloristGo"
-                                                        className="checkout-qris-image"
-                                                    />
-                                                </div>
-
-                                                <div className="checkout-qris-card-meta">
-                                                    <span className="checkout-qris-merchant-name">FLORISTGO INDONESIA</span>
-                                                    <span className="checkout-qris-nmid">NMID: ID1020304050607</span>
-                                                </div>
-                                            </div>
-
-                                            <div className="checkout-qris-amount-box">
-                                                <span className="checkout-qris-amount-label">Jumlah Pembayaran Pas:</span>
-                                                <span className="checkout-qris-amount-val">{formatRupiah(createdOrder.total_price || grandTotal)}</span>
+                                            <div style={{ margin: '14px 0' }}>
+                                                <DynamicQrisCard
+                                                    orderNumber={createdOrder.order_number}
+                                                    amount={createdOrder.total_price || grandTotal}
+                                                    danaNumber="083870694298"
+                                                    merchantName="FLORISTGO SARI FLORIST"
+                                                    variant="checkout"
+                                                />
                                             </div>
 
                                             <div className="checkout-qris-steps">
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">1</span>
-                                                    <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, OVO, DANA, ShopeePay).</span>
+                                                    <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (DANA, GoPay, OVO, ShopeePay).</span>
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">2</span>
-                                                    <span>Pilih menu <strong>Scan / Bayar QRIS</strong>, lalu scan barcode di atas.</span>
+                                                    <span>Pilih menu <strong>Scan QRIS</strong> lalu scan barcode dinamis di atas, ATAU transfer langsung ke nomor DANA <strong>083870694298</strong>.</span>
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">3</span>
-                                                    <span>Pastikan nama merchant <strong>FLORISTGO INDONESIA</strong> dan nominal bayar sudah sesuai.</span>
+                                                    <span>Pastikan nominal pembayaran pas, lalu selesaikan pembayaran dan lacak pesanan Anda.</span>
                                                 </div>
                                             </div>
                                         </div>
