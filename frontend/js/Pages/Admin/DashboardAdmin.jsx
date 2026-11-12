@@ -108,6 +108,45 @@ export default function Dashboard({ orders = [] }) {
         }
     };
 
+    const handleDeleteOrder = async (orderNumber) => {
+        if (!orderNumber || updatingOrderNumber) return;
+
+        const isConfirmed = window.confirm(
+            `Hapus data pesanan ${orderNumber} secara permanen?\n\nData pesanan yang telah dibatalkan ini akan dihapus dari sistem.`
+        );
+        if (!isConfirmed) return;
+
+        setUpdatingOrderNumber(orderNumber);
+        setAlertNotice(null);
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch(`/admin/orders/${encodeURIComponent(orderNumber)}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success) {
+                setOrdersList((prev) => prev.filter((ord) => ord.order_number !== orderNumber));
+                setAlertNotice({
+                    type: 'success',
+                    msg: data.message || `Data pesanan ${orderNumber} berhasil dihapus permanen.`
+                });
+            } else {
+                alert(data.message || 'Gagal menghapus data pesanan.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan koneksi saat menghapus pesanan.');
+        } finally {
+            setUpdatingOrderNumber(null);
+        }
+    };
+
     return (
         <div className="admin-page">
             <Head title="Admin Dashboard - FloristGo Sari Florist" />
@@ -250,6 +289,7 @@ export default function Dashboard({ orders = [] }) {
                                             order={ord}
                                             isUpdating={updatingOrderNumber === ord.order_number}
                                             onUpdateStatus={handleUpdateStatus}
+                                            onDeleteOrder={handleDeleteOrder}
                                         />
                                     ))
                                 ) : (

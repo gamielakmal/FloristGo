@@ -66,6 +66,14 @@ class AdminDashboardController extends Controller
             ->where('order_number', strtoupper($orderNumber))
             ->firstOrFail();
 
+        // Pesanan yang sudah selesai & diterima tidak dapat diubah statusnya lagi
+        if ($order->status === 'completed') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan ' . $order->order_number . ' sudah selesai & diterima. Status tidak dapat diubah lagi.',
+            ], 422);
+        }
+
         $order->status = $validated['status'];
         $order->save();
         $order->load('items.product.category');
@@ -74,6 +82,28 @@ class AdminDashboardController extends Controller
             'success' => true,
             'message' => 'Status pesanan ' . $order->order_number . ' berhasil diubah menjadi ' . $order->status . '.',
             'order' => $order,
+        ]);
+    }
+
+    // Hapus data pesanan (hanya untuk pesanan yang dibatalkan)
+    public function deleteOrder(string $orderNumber)
+    {
+        $order = Order::where('order_number', strtoupper($orderNumber))->firstOrFail();
+
+        if ($order->status !== 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pesanan dengan status dibatalkan yang dapat dihapus dari sistem.',
+            ], 422);
+        }
+
+        $orderNum = $order->order_number;
+        $order->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data pesanan ' . $orderNum . ' berhasil dihapus secara permanen.',
+            'order_number' => $orderNum,
         ]);
     }
 }

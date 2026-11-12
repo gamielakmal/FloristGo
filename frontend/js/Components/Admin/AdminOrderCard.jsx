@@ -77,7 +77,7 @@ function parseCustomerNotes(rawNotes) {
     return { greetingCard, addressNote, promoNote, generalNote };
 }
 
-export default function AdminOrderCard({ order, isUpdating, onUpdateStatus }) {
+export default function AdminOrderCard({ order, isUpdating, onUpdateStatus, onDeleteOrder }) {
     const isPending = order.status === 'pending';
     const isProcessing = ['paid', 'processing'].includes(order.status);
     const isShipped = order.status === 'shipped';
@@ -255,43 +255,84 @@ export default function AdminOrderCard({ order, isUpdating, onUpdateStatus }) {
                         </>
                     )}
 
-                    {/* Tahap 4: Selesai / Diterima */}
+                    {/* Tahap 4: Selesai / Diterima (Status Terkunci, tidak dapat diubah lagi) */}
                     {isCompleted && (
-                        <span style={{ fontSize: '0.82rem', color: '#16a34a', fontWeight: '700' }}>
-                            ✓ Pesanan Selesai &amp; Diterima
-                        </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                            <span style={{ fontSize: '0.82rem', color: '#16a34a', fontWeight: '700' }}>
+                                ✓ Pesanan Selesai &amp; Diterima
+                            </span>
+                            <span style={{ fontSize: '0.72rem', color: '#059669', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '2px 8px', borderRadius: '4px', display: 'inline-flex', alignItems: 'center', gap: '4px', width: 'fit-content' }}>
+                                🔒 Status Terkunci (Pesanan Selesai)
+                            </span>
+                        </div>
                     )}
 
+                    {/* Pesanan Dibatalkan - Tombol Hapus Data Permanen */}
                     {isCancelled && (
-                        <span style={{ fontSize: '0.82rem', color: '#991b1b', fontWeight: '700' }}>
-                            ✕ Pesanan Telah Dibatalkan
-                        </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
+                            <span style={{ fontSize: '0.82rem', color: '#991b1b', fontWeight: '700' }}>
+                                ✕ Pesanan Telah Dibatalkan
+                            </span>
+                            {onDeleteOrder && (
+                                <button
+                                    type="button"
+                                    className="admin-action-btn"
+                                    disabled={isUpdating}
+                                    onClick={() => onDeleteOrder(order.order_number)}
+                                    title="Hapus data pesanan ini secara permanen dari sistem"
+                                    style={{
+                                        background: '#fee2e2',
+                                        color: '#b91c1c',
+                                        border: '1px solid #fca5a5',
+                                        padding: '5px 12px',
+                                        borderRadius: '6px',
+                                        fontSize: '0.75rem',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '5px',
+                                        width: 'fit-content',
+                                    }}
+                                >
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                    </svg>
+                                    <span>Hapus Data Pesanan</span>
+                                </button>
+                            )}
+                        </div>
                     )}
 
-                    {/* Dropdown status fleksibel untuk admin */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', width: '100%' }}>
-                        <span style={{ fontSize: '0.72rem', color: '#6b7280' }}>Ubah status:</span>
-                        <select
-                            value={order.status}
-                            disabled={isUpdating}
-                            onChange={(e) => onUpdateStatus(order.order_number, e.target.value)}
-                            style={{
-                                fontSize: '0.74rem',
-                                padding: '3px 8px',
-                                borderRadius: '6px',
-                                border: '1px solid #d1d5db',
-                                background: '#ffffff',
-                                color: '#374151',
-                                cursor: 'pointer',
-                            }}
-                        >
-                            <option value="pending">1. Pesanan Dibuat</option>
-                            <option value="processing">2. Dirangkai</option>
-                            <option value="shipped">3. Dikirim</option>
-                            <option value="completed">4. Diterima</option>
-                            <option value="cancelled">✕ Dibatalkan</option>
-                        </select>
-                    </div>
+                    {/* Dropdown status fleksibel untuk admin (hanya jika pesanan masih aktif berjalan) */}
+                    {!isCompleted && !isCancelled && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', width: '100%' }}>
+                            <span style={{ fontSize: '0.72rem', color: '#6b7280' }}>Ubah status:</span>
+                            <select
+                                value={order.status}
+                                disabled={isUpdating}
+                                onChange={(e) => onUpdateStatus(order.order_number, e.target.value)}
+                                style={{
+                                    fontSize: '0.74rem',
+                                    padding: '3px 8px',
+                                    borderRadius: '6px',
+                                    border: '1px solid #d1d5db',
+                                    background: '#ffffff',
+                                    color: '#374151',
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                <option value="pending">1. Pesanan Dibuat</option>
+                                <option value="processing">2. Dirangkai</option>
+                                <option value="shipped">3. Dikirim</option>
+                                <option value="completed">4. Diterima</option>
+                                <option value="cancelled">✕ Dibatalkan</option>
+                            </select>
+                        </div>
+                    )}
 
                     <a
                         href={`/track-order?code=${encodeURIComponent(order.order_number)}`}

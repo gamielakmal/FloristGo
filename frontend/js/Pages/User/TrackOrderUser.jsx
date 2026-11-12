@@ -176,6 +176,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
     const [payingOrderNumber, setPayingOrderNumber] = useState(null);
     const [cancellingOrderNumber, setCancellingOrderNumber] = useState(null);
     const [receivingOrderNumber, setReceivingOrderNumber] = useState(null);
+    const [deletingOrderNumber, setDeletingOrderNumber] = useState(null);
     const [paySuccessMsg, setPaySuccessMsg] = useState(null);
 
     // Auto-dismiss notifikasi 3 detik
@@ -345,6 +346,46 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
             alert('Terjadi kesalahan koneksi saat mengonfirmasi pesanan.');
         } finally {
             setReceivingOrderNumber(null);
+        }
+    };
+
+    const handleDeleteOrder = async (targetOrderNumber) => {
+        if (!targetOrderNumber || deletingOrderNumber) return;
+
+        const confirmDelete = window.confirm(
+            `Apakah Anda yakin ingin menghapus data riwayat pesanan ${targetOrderNumber} yang dibatalkan ini?`
+        );
+        if (!confirmDelete) return;
+
+        setDeletingOrderNumber(targetOrderNumber);
+        setPaySuccessMsg(null);
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch('/api/orders/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({ order_number: targetOrderNumber }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success) {
+                setOrdersList((prev) => prev.filter((ord) => ord.order_number !== targetOrderNumber));
+                if (searchedOrder && searchedOrder.order_number === targetOrderNumber) {
+                    setSearchedOrder(null);
+                }
+                setPaySuccessMsg(`Data riwayat pesanan ${targetOrderNumber} berhasil dihapus.`);
+            } else {
+                alert(data.message || 'Gagal menghapus data pesanan.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan koneksi saat menghapus pesanan.');
+        } finally {
+            setDeletingOrderNumber(null);
         }
     };
 
@@ -535,6 +576,8 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                 onAutoCancelExpired={handleAutoCancelExpired}
                                 onReceiveOrder={handleReceiveOrder}
                                 isReceiving={receivingOrderNumber === searchedOrder.order_number}
+                                onDeleteOrder={handleDeleteOrder}
+                                isDeleting={deletingOrderNumber === searchedOrder.order_number}
                             />
                         </div>
                     )}
@@ -606,6 +649,8 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                         onAutoCancelExpired={handleAutoCancelExpired}
                                         onReceiveOrder={handleReceiveOrder}
                                         isReceiving={receivingOrderNumber === ord.order_number}
+                                        onDeleteOrder={handleDeleteOrder}
+                                        isDeleting={deletingOrderNumber === ord.order_number}
                                     />
                                 ))
                             ) : (
@@ -677,7 +722,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
 }
 
 // Komponen Kartu Pesanan
-function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired, onReceiveOrder, isReceiving }) {
+function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired, onReceiveOrder, isReceiving, onDeleteOrder, isDeleting }) {
     const [copied, setCopied] = useState(false);
 
     const expired = isOrderExpired(order);
@@ -755,7 +800,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 <div key={step.num} className={itemClass}>
                                     <div className="track-step-icon">
                                         {isDone ? (
-                                            <img src="/images/icons/check.png" alt="Selesai" className="track-step-check-img" />
+                                            <img src="/images/icons/check-removebg.png" alt="Selesai" className="track-step-check-img" />
                                         ) : (
                                             step.num
                                         )}
@@ -783,7 +828,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 : `Pesanan ${order.order_number} telah dibatalkan. Jika Anda memiliki pertanyaan atau ingin memesan kembali, silakan hubungi tim CS kami.`
                             }
                         </p>
-                        <div style={{ marginTop: '14px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                        <div style={{ marginTop: '14px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
                             <a
                                 href="/shop"
                                 style={{
@@ -807,6 +852,35 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 </svg>
                                 <span>Pesan Kembali / Belanja Koleksi Baru</span>
                             </a>
+                            {onDeleteOrder && (
+                                <button
+                                    type="button"
+                                    onClick={() => onDeleteOrder(order.order_number)}
+                                    disabled={isDeleting}
+                                    style={{
+                                        background: '#ffffff',
+                                        color: '#dc2626',
+                                        border: '1px solid #fca5a5',
+                                        padding: '9px 18px',
+                                        borderRadius: '10px',
+                                        fontWeight: 600,
+                                        fontSize: '0.85rem',
+                                        cursor: isDeleting ? 'not-allowed' : 'pointer',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        boxShadow: '0 2px 6px rgba(220, 38, 38, 0.08)',
+                                    }}
+                                >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                    </svg>
+                                    <span>{isDeleting ? 'Menghapus...' : 'Hapus Riwayat Pesanan'}</span>
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -834,7 +908,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                     <div className="track-shipped-content">
                         <h4>Tahap 3: Buket Bunga Sedang Dikirim</h4>
                         <p>
-                            Kurir FloristGo sedang dalam perjalanan menuju alamat pengiriman Anda. Jika buket bunga telah tiba dan Anda terima dalam kondisi segar, silakan tekan tombol konfirmasi di bawah ini:
+                            Tim Kami sedang dalam perjalanan menuju alamat pengiriman Anda. Jika buket bunga telah tiba dan Anda terima dalam kondisi segar, silakan tekan tombol konfirmasi di bawah ini:
                         </p>
                         <div style={{ marginTop: '14px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
                             <button

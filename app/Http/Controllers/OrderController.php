@@ -226,6 +226,45 @@ class OrderController extends Controller
         ]);
     }
 
+    // API hapus pesanan yang dibatalkan
+    public function apiDeleteOrder(Request $request)
+    {
+        $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
+
+        if (empty($code)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan sertakan kode pesanan yang valid.',
+            ], 422);
+        }
+
+        $order = Order::where('order_number', $code)->first();
+
+        if (!$order) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan dengan kode "' . $code . '" tidak ditemukan.',
+            ], 404);
+        }
+
+        // Hanya pesanan yang dibatalkan yang boleh dihapus
+        if ($order->status !== 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pesanan yang telah dibatalkan yang dapat dihapus.',
+            ], 422);
+        }
+
+        $orderNum = $order->order_number;
+        $order->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data pesanan ' . $orderNum . ' berhasil dihapus.',
+            'order_number' => $orderNum,
+        ]);
+    }
+
     // API checkout pesanan baru
     public function apiCheckout(Request $request)
     {

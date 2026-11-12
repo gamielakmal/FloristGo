@@ -63,6 +63,7 @@ Route::post('/api/checkout', [OrderController::class, 'apiCheckout'])->name('api
 Route::post('/api/orders/pay', [OrderController::class, 'apiPayOrder'])->name('api.orders.pay');
 Route::post('/api/orders/receive', [OrderController::class, 'apiReceiveOrder'])->name('api.orders.receive');
 Route::post('/api/orders/cancel', [OrderController::class, 'apiCancelOrder'])->name('api.orders.cancel');
+Route::post('/api/orders/delete', [OrderController::class, 'apiDeleteOrder'])->name('api.orders.delete');
 
 // Dashboard user
 Route::get('/dashboard', function () {
@@ -107,6 +108,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/dashboard', [AdminDashboardController::class, 'index']);
     Route::post('/orders/{orderNumber}/status', [AdminDashboardController::class, 'updateOrderStatus'])->name('admin.orders.status');
+    Route::delete('/orders/{orderNumber}', [AdminDashboardController::class, 'deleteOrder'])->name('admin.orders.delete');
+    Route::post('/orders/{orderNumber}/delete', [AdminDashboardController::class, 'deleteOrder']);
 
     // Katalog produk admin
     Route::get('/shop', [AdminProductController::class, 'index'])->name('admin.shop');
