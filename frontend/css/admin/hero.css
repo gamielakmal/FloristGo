@@ -1,7 +1,6 @@
 /* Hero Admin */
 .hero-showcase {
     background-color: #2d1724;
-    background-image: radial-gradient(circle at 50% 0%, rgba(233, 30, 99, 0.15) 0%, rgba(45, 23, 36, 0) 65%);
     color: #ffffff;
     min-height: calc(100vh - 72px);
     display: flex;
@@ -54,7 +53,6 @@
     height: 6px;
     border-radius: 50%;
     background-color: #f5b3c5;
-    box-shadow: 0 0 8px #f5b3c5;
 }
 
 /* Centered Headline */
@@ -105,14 +103,14 @@
     padding: 13px 28px;
     border-radius: 9999px;
     text-decoration: none;
-    box-shadow: 0 6px 22px rgba(233, 30, 99, 0.35);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    box-shadow: none;
+    transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
 .hero-showcase__btn-primary:hover {
     transform: translateY(-2px);
     background-color: #d81b60;
-    box-shadow: 0 10px 26px rgba(233, 30, 99, 0.45);
+    box-shadow: none;
 }
 
 .hero-showcase__btn-secondary {

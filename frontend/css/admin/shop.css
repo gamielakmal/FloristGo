@@ -64,7 +64,7 @@
     border-radius: 9999px;
     border: none;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(233, 30, 99, 0.35);
+    box-shadow: none;
     transition: all 0.18s ease;
     font-family: inherit;
 }
@@ -72,7 +72,7 @@
 .admin-btn-add:hover {
     background-color: #d81b60;
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(233, 30, 99, 0.45);
+    box-shadow: none;
 }
 
 /* ==========================================================================
