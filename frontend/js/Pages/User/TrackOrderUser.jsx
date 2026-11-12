@@ -788,8 +788,9 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                         </div>
 
                         {ORDER_STEPS.map((step) => {
-                            const isDone = currentStep > step.num;
-                            const isActive = currentStep === step.num;
+                            const isCompletedOrder = effectiveStatus === 'completed';
+                            const isDone = isCompletedOrder ? true : currentStep > step.num;
+                            const isActive = !isCompletedOrder && currentStep === step.num;
                             const itemClass = isDone
                                 ? 'track-step-item track-step-item--done'
                                 : isActive
