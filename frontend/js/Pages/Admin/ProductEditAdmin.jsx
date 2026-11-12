@@ -160,7 +160,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
                         <div>
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255, 193, 7, 0.2)', border: '1px solid rgba(255, 193, 7, 0.5)', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 700, color: '#ffd54f', letterSpacing: '0.04em', marginBottom: '8px' }}>
-                                ✎ MODE LANGSUNG EDIT HALAMAN
+                                ✎ EDIT HALAMAN
                             </div>
                             <h1 className="prod-detail-header__title" style={{ margin: 0 }}>
                                 Edit Produk: {formData.name || product.name}

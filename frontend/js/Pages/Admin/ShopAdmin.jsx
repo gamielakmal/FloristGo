@@ -218,7 +218,11 @@ export default function AdminShop({ products = [], categories = [], status }) {
                             {/* Kotak Pencarian */}
                             <div className="shop-search">
                                 <span className="shop-search__icon" aria-hidden="true">
-                                    <img src="/images/icons/search.png" alt="" style={{ width: '15px', height: '15px', objectFit: 'contain' }} />
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <circle cx="11" cy="11" r="8" />
+                                        <path d="m21 21-4.35-4.35" />
+                                    </svg>
                                 </span>
                                 <input
                                     id="shop-search-input"
