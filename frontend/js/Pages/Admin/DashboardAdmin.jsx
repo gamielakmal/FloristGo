@@ -34,6 +34,7 @@ export default function Dashboard({ orders = [] }) {
     const pendingCount = ordersList.filter((o) => o.status === 'pending').length;
     const dirangkaiCount = ordersList.filter((o) => ['paid', 'processing'].includes(o.status)).length;
     const shippedCount = ordersList.filter((o) => o.status === 'shipped').length;
+    const processingCount = dirangkaiCount + shippedCount;
     const completedCount = ordersList.filter((o) => o.status === 'completed').length;
     const cancelledCount = ordersList.filter((o) => o.status === 'cancelled').length;
 
