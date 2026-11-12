@@ -241,9 +241,10 @@ export default function Cart({ isAuth = false, user = null }) {
         if (shippingNotes.trim()) {
             combinedNotes.push(`Catatan Alamat: ${shippingNotes.trim()}`);
         }
-        if (greeting.to || greeting.from || greeting.message || greeting.deliveryDate) {
+        const hasGreetingMessage = Boolean(greeting.message && greeting.message.trim() && greeting.message.trim() !== '-');
+        if (hasGreetingMessage) {
             combinedNotes.push(
-                `Kartu Ucapan: To [${greeting.to || '-'}] From [${greeting.from || '-'}] Pesan: "${greeting.message || '-'}" (Tgl Kirim: ${greeting.deliveryDate || 'Segera'})`
+                `Kartu Ucapan: To [${greeting.to?.trim() || '-'}] From [${greeting.from?.trim() || '-'}] Pesan: "${greeting.message.trim()}" (Tgl Kirim: ${greeting.deliveryDate?.trim() || 'Segera'})`
             );
         }
         if (appliedDiscount > 0) {

@@ -28,14 +28,53 @@ function getOrderPaymentMethod(ord) {
     return 'qris';
 }
 
-function cleanNotes(notes) {
-    if (!notes) return '';
-    return notes
+function parseCustomerNotes(rawNotes) {
+    if (!rawNotes) return null;
+    let cleaned = rawNotes
         .replace(/\[Metode Pembayaran:[^\]]*\]/gi, '')
         .replace(/\[Bank:[^\]]*\]/gi, '')
         .replace(/\[Estimasi Pengiriman:[^\]]*\]/gi, '')
         .replace(/\[Pengiriman:[^\]]*\]/gi, '')
         .trim();
+    if (!cleaned) return null;
+
+    const greetingMatch = cleaned.match(/Kartu Ucapan:\s*To\s*\[(.*?)\]\s*From\s*\[(.*?)\]\s*Pesan:\s*"([^"]*)"(?:\s*\(Tgl Kirim:\s*([^)]*)\))?/i);
+    let greetingCard = null;
+    if (greetingMatch) {
+        const to = (greetingMatch[1] || '').trim();
+        const from = (greetingMatch[2] || '').trim();
+        const message = (greetingMatch[3] || '').trim();
+        const date = (greetingMatch[4] || '').trim();
+
+        if (message && message !== '-' && message !== '""') {
+            greetingCard = {
+                to: (to && to !== '-') ? to : '',
+                from: (from && from !== '-') ? from : '',
+                message,
+                date: (date && date !== 'Segera' && date !== '-') ? date : '',
+            };
+        }
+        cleaned = cleaned.replace(greetingMatch[0], '').replace(/\|\s*\|/g, '|').replace(/^\|\s*|\s*\|$/g, '').trim();
+    }
+
+    let addressNote = '';
+    const addressMatch = cleaned.match(/Catatan Alamat:\s*([^|]+)/i);
+    if (addressMatch) {
+        addressNote = addressMatch[1].trim();
+        cleaned = cleaned.replace(addressMatch[0], '').replace(/\|\s*\|/g, '|').replace(/^\|\s*|\s*\|$/g, '').trim();
+    }
+
+    let promoNote = '';
+    const promoMatch = cleaned.match(/Promo Digunakan:\s*([^|]+)/i);
+    if (promoMatch) {
+        promoNote = promoMatch[1].trim();
+        cleaned = cleaned.replace(promoMatch[0], '').replace(/\|\s*\|/g, '|').replace(/^\|\s*|\s*\|$/g, '').trim();
+    }
+
+    const generalNote = cleaned.replace(/^[| -]+|[| -]+$/g, '').trim();
+    if (!greetingCard && !addressNote && !promoNote && !generalNote) return null;
+
+    return { greetingCard, addressNote, promoNote, generalNote };
 }
 
 export default function AdminOrderCard({ order, isUpdating, onUpdateStatus }) {
@@ -46,7 +85,7 @@ export default function AdminOrderCard({ order, isUpdating, onUpdateStatus }) {
     const isCancelled = order.status === 'cancelled';
 
     const payMethod = getOrderPaymentMethod(order);
-    const cleanedNotes = cleanNotes(order.notes);
+    const parsedNotes = parseCustomerNotes(order.notes);
 
     return (
         <div className="admin-order-item">
@@ -108,9 +147,31 @@ export default function AdminOrderCard({ order, isUpdating, onUpdateStatus }) {
                         : 'Detail produk'}
                 </div>
 
-                {cleanedNotes && (
-                    <div className="admin-order-notes">
-                        "{cleanedNotes}"
+                {parsedNotes && (
+                    <div className="admin-order-notes" style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        {parsedNotes.greetingCard && (
+                            <div>
+                                💌 <strong>Ucapan:</strong> "{parsedNotes.greetingCard.message}"
+                                {(parsedNotes.greetingCard.to || parsedNotes.greetingCard.from || parsedNotes.greetingCard.date) && (
+                                    <span style={{ fontSize: '0.74rem', color: '#6b7280', marginLeft: '6px' }}>
+                                        ({[
+                                            parsedNotes.greetingCard.to ? `Untuk: ${parsedNotes.greetingCard.to}` : '',
+                                            parsedNotes.greetingCard.from ? `Dari: ${parsedNotes.greetingCard.from}` : '',
+                                            parsedNotes.greetingCard.date ? `Kirim: ${parsedNotes.greetingCard.date}` : '',
+                                        ].filter(Boolean).join(' • ')})
+                                    </span>
+                                )}
+                            </div>
+                        )}
+                        {parsedNotes.addressNote && (
+                            <div>📍 <strong>Catatan Alamat:</strong> {parsedNotes.addressNote}</div>
+                        )}
+                        {parsedNotes.promoNote && (
+                            <div>🏷️ <strong>Promo:</strong> {parsedNotes.promoNote}</div>
+                        )}
+                        {parsedNotes.generalNote && (
+                            <div>💬 {parsedNotes.generalNote}</div>
+                        )}
                     </div>
                 )}
             </div>
