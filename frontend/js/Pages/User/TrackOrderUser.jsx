@@ -883,7 +883,6 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                     <div className="track-cod-simple">
                         <div className="track-cod-simple__top">
                             <div className="track-cod-simple__badge">
-                                <img src="/images/icons/cod.png" alt="COD" className="track-cod-simple__icon" />
                                 <span>Bayar Tunai di Tempat (COD)</span>
                             </div>
 
