@@ -5,21 +5,21 @@ import Footer from '../../Components/Template/Footer';
 import '../../../css/common/app.css';
 import '../../../css/user/dashboard.css';
 
-export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrdersCount = 0, status }) {
+export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrdersCount = 0, heroProduct = null, status }) {
     const { auth, errors: serverErrors = {} } = usePage().props;
     const user = auth?.user || { name: 'Pelanggan', email: '', phone: '', address: '', avatar: '', google_id: null };
 
-    // Tab aktif
+    // Tab
     const [activeTab, setActiveTab] = useState('overview');
 
-    // Modal logout
+    // Modal
     const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-    // Preview avatar
+    // Avatar
     const [avatarPreview, setAvatarPreview] = useState(user.avatar || null);
     const [avatarFile, setAvatarFile] = useState(null);
 
-    // Form profil
+    // Profil
     const [profileData, setProfileData] = useState({
         name: user.name || '',
         email: user.email || '',
@@ -29,22 +29,22 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
     const [isProfileSaving, setIsProfileSaving] = useState(false);
     const [profileFeedback, setProfileFeedback] = useState(null);
 
-    // Form password
-    const { 
-        data: passwordData, 
-        setData: setPasswordData, 
-        put: updatePassword, 
-        processing: isPasswordSaving, 
-        errors: passwordErrors, 
+    // Password
+    const {
+        data: passwordData,
+        setData: setPasswordData,
+        put: updatePassword,
+        processing: isPasswordSaving,
+        errors: passwordErrors,
         reset: resetPasswordForm,
-        recentlySuccessful: passwordSuccess 
+        recentlySuccessful: passwordSuccess
     } = useForm({
         current_password: '',
         password: '',
         password_confirmation: '',
     });
 
-    // Auto-dismiss notifikasi (3 detik)
+    // Notifikasi
     const [visibleStatus, setVisibleStatus] = useState(status || null);
     const [visiblePasswordSuccess, setVisiblePasswordSuccess] = useState(false);
 
@@ -144,10 +144,10 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                 )}
                 {profileFeedback && (
                     <div className={`db-alert db-alert--${profileFeedback.type}`}>
-                        <img 
-                            src={profileFeedback.type === 'success' ? '/images/icons/check.png' : '/images/icons/info.png'} 
-                            alt={profileFeedback.type} 
-                            className="db-alert-icon" 
+                        <img
+                            src={profileFeedback.type === 'success' ? '/images/icons/check.png' : '/images/icons/info.png'}
+                            alt={profileFeedback.type}
+                            className="db-alert-icon"
                         />
                         <span>{profileFeedback.message}</span>
                     </div>
@@ -214,12 +214,6 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                     </div>
 
                     <div className="db-profile-hero__right">
-                        <a href="/shop" className="db-btn-shop">
-                            Belanja Bunga
-                        </a>
-                        <a href="/track-order" className="db-btn-track">
-                            Lacak Pesanan
-                        </a>
                         <button
                             type="button"
                             onClick={() => setShowLogoutModal(true)}
@@ -279,16 +273,6 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                     <p>Total Semua Pesanan</p>
                                 </div>
                             </div>
-
-                            <div className="db-stat-box">
-                                <div className="db-stat-icon-wrap">
-                                    <img src="/images/icons/member.png" alt="Status Member" className="db-stat-icon-img" />
-                                </div>
-                                <div className="db-stat-content">
-                                    <h4>Pelanggan Setia</h4>
-                                    <p>Status Member FloristGo</p>
-                                </div>
-                            </div>
                         </div>
 
                         {/* Info profil */}
@@ -321,7 +305,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                     </div>
                                 </div>
 
-                                <div className="db-info-item" style={{ gridColumn: '1 / -1' }}>
+                                <div className="db-info-item db-info-item--full">
                                     <div className="db-info-item__label">Alamat Lengkap Pengiriman</div>
                                     <div className={`db-info-item__value ${!user.address ? 'db-info-item__value--muted' : ''}`}>
                                         {user.address || 'Belum ada alamat tersimpan. Silakan lengkapi alamat pengiriman Anda.'}
@@ -330,7 +314,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                             </div>
                         </div>
 
-                        {/* Pesanan terbaru */}
+                        {/* Pesanan */}
                         <div className="db-card">
                             <div className="db-card__header">
                                 <div>
@@ -362,17 +346,17 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                                     {ord.status === 'pending'
                                                         ? 'Pesanan Dibuat'
                                                         : ord.status === 'processing'
-                                                        ? 'Dirangkai'
-                                                        : ord.status === 'shipped'
-                                                        ? 'Dikirim'
-                                                        : ord.status === 'completed'
-                                                        ? 'Diterima'
-                                                        : ord.status}
+                                                            ? 'Dirangkai'
+                                                            : ord.status === 'shipped'
+                                                                ? 'Dikirim'
+                                                                : ord.status === 'completed'
+                                                                    ? 'Diterima'
+                                                                    : ord.status}
                                                 </span>
                                             </div>
 
                                             <div>
-                                                <span style={{ fontWeight: 700, color: '#2d1724' }}>
+                                                <span className="db-order-price">
                                                     Rp {Number(ord.total_price || 0).toLocaleString('id-ID')}
                                                 </span>
                                             </div>
@@ -380,8 +364,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                             <div>
                                                 <a
                                                     href={`/track-order?code=${ord.order_number}`}
-                                                    className="db-btn-track"
-                                                    style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                                                    className="db-btn-track db-btn-track--sm"
                                                 >
                                                     Detail Pesanan
                                                 </a>
@@ -394,10 +377,10 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                     <div className="db-order-empty__icon-box">
                                         <img src="/images/icons/empty-order.png" alt="Belum Ada Riwayat Pesanan" className="db-order-empty-img" />
                                     </div>
-                                    <p style={{ fontWeight: 600, color: '#2d1724', margin: '0 0 6px 0' }}>
+                                    <p className="db-empty-title">
                                         Belum Ada Riwayat Pesanan
                                     </p>
-                                    <p style={{ fontSize: '0.88rem', margin: '0 0 16px 0' }}>
+                                    <p className="db-empty-desc">
                                         Pilih bunga segar favorit Anda di katalog kami dan kirimkan ke orang tersayang!
                                     </p>
                                     <a href="/shop" className="db-btn-shop">
@@ -452,7 +435,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
 
                                 <div className="db-avatar-upload-cta">
                                     <label htmlFor="avatar-input" className="db-btn-upload-file">
-                                        Pilih Foto Baru
+                                        Ubah Foto
                                     </label>
                                     <input
                                         id="avatar-input"
@@ -586,7 +569,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                 <div className="db-google-connected-info">
                                     <h3>Akun Anda Terhubung dengan Google</h3>
                                     <p>
-                                        Anda saat ini masuk menggunakan autentikasi <strong>Google ({user.email})</strong>. 
+                                        Anda saat ini masuk menggunakan autentikasi <strong>Google ({user.email})</strong>.
                                         Sistem kami tidak menyimpan kata sandi terpisah untuk akun Anda karena autentikasi dikelola langsung oleh standar keamanan tingkat tinggi Google.
                                     </p>
                                     <span className="db-google-status-pill">
@@ -671,8 +654,8 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
 
             {/* Modal konfirmasi keluar */}
             {showLogoutModal && (
-                <div 
-                    className="db-modal-overlay" 
+                <div
+                    className="db-modal-overlay"
                     onClick={() => setShowLogoutModal(false)}
                     role="dialog"
                     aria-modal="true"
@@ -681,17 +664,13 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                     <div className="db-modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="db-modal-icon-wrap">
                             <img
-                                src="/images/icons/logout.jpg"
+                                src="/images/icons/login.png"
                                 alt="Ikon Peringatan Keluar"
                                 className="db-modal-icon-img"
                                 onError={(e) => {
                                     e.currentTarget.style.display = 'none';
-                                    if (e.currentTarget.nextElementSibling) {
-                                        e.currentTarget.nextElementSibling.style.display = 'block';
-                                    }
                                 }}
                             />
-                            <span style={{ display: 'none', fontSize: '2rem' }}>🚪</span>
                         </div>
                         <h3 id="logout-modal-title" className="db-modal-title">Konfirmasi Keluar</h3>
                         <p className="db-modal-desc">
@@ -710,6 +689,11 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                 method="post"
                                 as="button"
                                 className="db-modal-btn-confirm"
+                                onClick={() => {
+                                    try {
+                                        sessionStorage.clear();
+                                    } catch (e) { }
+                                }}
                             >
                                 Ya, Keluar
                             </Link>

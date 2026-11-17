@@ -58,6 +58,11 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     /**
      * Membatalkan seluruh pesanan pending yang telah melewati batas 24 jam dan mengembalikan stok.
      * Catatan: Pesanan COD tidak dibatalkan otomatis karena dibayar saat kurir tiba.

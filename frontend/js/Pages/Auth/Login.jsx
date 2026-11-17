@@ -1,8 +1,9 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import React, { useState, useEffect } from 'react';
 import '../../../css/common/login.css';
 
 export default function Login({ status, canResetPassword, errors: serverErrors = {}, error }) {
+    const { auth } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -12,7 +13,41 @@ export default function Login({ status, canResetPassword, errors: serverErrors =
     const [showPassword, setShowPassword] = useState(false);
     const [visibleStatus, setVisibleStatus] = useState(status || null);
 
-    // Tutup status otomatis 3 detik
+    // Admin Redirect
+    useEffect(() => {
+        const isAdminSession = typeof window !== 'undefined' && sessionStorage.getItem('floristgo_admin_session') === 'active';
+        const isAuthAdmin = auth?.user && (auth.user.role === 'admin' || auth.user.is_admin);
+
+        if (isAdminSession || isAuthAdmin) {
+            window.location.replace('/admin');
+            return;
+        }
+
+        const handlePageShow = (e) => {
+            const hasAdminSession = sessionStorage.getItem('floristgo_admin_session') === 'active';
+            if (e.persisted || hasAdminSession) {
+                window.location.replace('/admin');
+            }
+        };
+
+        window.addEventListener('pageshow', handlePageShow);
+        return () => window.removeEventListener('pageshow', handlePageShow);
+    }, [auth]);
+
+    // Guard Render
+    const isAdminActive = typeof window !== 'undefined' && (
+        sessionStorage.getItem('floristgo_admin_session') === 'active' ||
+        (auth?.user && (auth.user.role === 'admin' || auth.user.is_admin))
+    );
+
+    if (isAdminActive) {
+        if (typeof window !== 'undefined') {
+            window.location.replace('/admin');
+        }
+        return null;
+    }
+
+    // Status Timer
     useEffect(() => {
         if (status) {
             setVisibleStatus(status);
@@ -26,6 +61,7 @@ export default function Login({ status, canResetPassword, errors: serverErrors =
     const submit = (e) => {
         e.preventDefault();
         post(route('login'), {
+            replace: true,
             onFinish: () => reset('password'),
         });
     };
@@ -68,14 +104,6 @@ export default function Login({ status, canResetPassword, errors: serverErrors =
                                 }
                             }}
                         />
-                        <svg 
-                            style={{ display: 'none' }}
-                            width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                        >
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                            <polyline points="10 17 15 12 10 7"></polyline>
-                            <line x1="15" y1="12" x2="3" y2="12"></line>
-                        </svg>
                     </div>
                 </div>
 
@@ -87,20 +115,20 @@ export default function Login({ status, canResetPassword, errors: serverErrors =
                     </p>
                 </div>
 
-                {/* Notifikasi status */}
+                {/* Status */}
                 {visibleStatus && (
                     <div className="login-card__status-msg">
                         {visibleStatus}
                     </div>
                 )}
 
-                {/* Pesan error */}
+                {/* Error */}
                 {(formErrors?.email || formErrors?.error || formErrors?.password) && (
                     <div className="login-card__error-msg">
                         <img 
                             src="/images/icons/info.png" 
                             alt="Error" 
-                            style={{ width: 18, height: 18, flexShrink: 0, marginTop: 1 }} 
+                            className="login-card__error-icon"
                         />
                         <span>{formErrors.email || formErrors.error || formErrors.password}</span>
                     </div>

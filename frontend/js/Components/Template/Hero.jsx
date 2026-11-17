@@ -1,8 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import '../../../css/guest/hero.css';
 
-export default function Hero() {
-    const featuredBouquetImage = '/images/products/classic-mawar.jpg';
+export default function Hero({ heroProduct = null }) {
+    const [product, setProduct] = useState(heroProduct);
+
+    useEffect(() => {
+        if (heroProduct) {
+            setProduct(heroProduct);
+            return;
+        }
+
+        fetch('/api/hero-product')
+            .then((res) => res.json())
+            .then((data) => {
+                if (data?.success && data?.product) {
+                    setProduct(data.product);
+                }
+            })
+            .catch(() => {});
+    }, [heroProduct]);
+
+    const imageSrc = product?.img || '/images/products/buket-mawar-merah.jpg';
+    const title = product?.name || 'Buket Mawar Merah';
+    const tag = product?.badge || product?.category?.name || 'EDISI TERBARU';
+    const priceFormatted = product?.harga
+        ? `Rp ${Number(product.harga).toLocaleString('id-ID')}`
+        : 'Rp 280.000';
+    const productLink = product?.id ? `/shop/${product.id}` : '/shop';
 
     return (
         <section className="hero-showcase">
@@ -28,7 +52,7 @@ export default function Hero() {
 
                     {/* Tombol aksi */}
                     <div className="hero-showcase__actions">
-                        <a href="/katalog" className="hero-showcase__btn-primary">
+                        <a href="/shop" className="hero-showcase__btn-primary">
                             <span>Koleksi Bunga</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -60,41 +84,33 @@ export default function Hero() {
                 {/* Gambar unggulan */}
                 <div className="hero-showcase__visual">
                     <div className="hero-showcase__card-wrap">
-                        <div className="hero-showcase__card">
-                            {featuredBouquetImage ? (
-                                <img
-                                    src={featuredBouquetImage}
-                                    alt="Luxury Bouquet FloristGo"
-                                    className="hero-showcase__card-img"
-                                    onError={(e) => {
-                                        e.currentTarget.style.display = 'none';
-                                        if (e.currentTarget.nextElementSibling) {
-                                            e.currentTarget.nextElementSibling.style.display = 'flex';
-                                        }
-                                    }}
-                                />
-                            ) : null}
-
-                            {/* Placeholder foto */}
-                            <div
-                                className="hero-showcase__card-placeholder"
-                                style={{ display: featuredBouquetImage ? 'none' : 'flex' }}
-                            >
-                                <div className="hero-showcase__placeholder-icon">💐</div>
-                                <span className="hero-showcase__placeholder-title">Area Foto Buket Bunga</span>
-                                <span className="hero-showcase__placeholder-hint">
-                                    Masukkan alamat foto pada <code>featuredBouquetImage</code> di Hero.jsx
-                                </span>
-                            </div>
+                        <a
+                            href={productLink}
+                            className="hero-showcase__card"
+                            style={{ display: 'block', textDecoration: 'none' }}
+                        >
+                            <img
+                                src={imageSrc}
+                                alt={title}
+                                className="hero-showcase__card-img"
+                                onError={(e) => {
+                                    e.currentTarget.src = '/images/products/buket-mawar-merah.jpg';
+                                }}
+                            />
 
                             {/* Label produk */}
                             <div className="hero-showcase__card-overlay">
-                                <span className="hero-showcase__card-tag">EDISI TERBARU</span>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+                                    <span className="hero-showcase__card-tag">{tag}</span>
+                                    <span style={{ color: '#f5c29b', fontSize: '0.92rem', fontWeight: '700' }}>
+                                        {priceFormatted}
+                                    </span>
+                                </div>
                                 <h3 className="hero-showcase__card-title">
-                                    Classic Mawar Merah Premium
+                                    {title}
                                 </h3>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
             </div>

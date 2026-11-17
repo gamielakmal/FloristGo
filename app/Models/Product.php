@@ -12,6 +12,7 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
+        'id',
         'category_id',
         'name',
         'slug',
@@ -22,6 +23,7 @@ class Product extends Model
         'stock',
         'img',
         'badge',
+        'is_hero',
         'is_active',
     ];
 
@@ -29,6 +31,8 @@ class Product extends Model
         'care_instructions' => 'array',
         'spesifikasi' => 'array',
         'harga' => 'float',
+        'is_hero' => 'boolean',
+        'is_active' => 'boolean',
     ];
 
     public function category(): BelongsTo

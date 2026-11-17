@@ -23,7 +23,7 @@ export default function AdminNavbar({ user }) {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    // Kunci scroll saat modal logout aktif
+    // Kunci Scroll
     useEffect(() => {
         if (showLogoutModal) {
             document.body.style.overflow = 'hidden';
@@ -35,22 +35,79 @@ export default function AdminNavbar({ user }) {
         };
     }, [showLogoutModal]);
 
+    // Guard History
+    useEffect(() => {
+        // Session Active
+        try {
+            sessionStorage.setItem('floristgo_admin_session', 'active');
+        } catch (e) {
+            // ignore
+        }
+
+        // Replace History
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState({ adminLock: true }, '', window.location.href);
+        }
+        window.history.pushState({ adminLock: true }, '', window.location.href);
+
+        const handlePopState = (e) => {
+            // Popstate Guard
+            window.history.pushState({ adminLock: true }, '', window.location.href);
+        };
+
+        const handlePageShow = (e) => {
+            if (e.persisted) {
+                window.location.reload();
+            }
+        };
+
+        // Inertia Guard
+        const unregisterInertiaListener = router.on('before', (event) => {
+            const visitUrl = event.detail?.visit?.url;
+            const targetPath = typeof visitUrl === 'string' 
+                ? visitUrl 
+                : (visitUrl?.pathname || visitUrl?.href || '');
+
+            if (targetPath.includes('/login')) {
+                event.preventDefault();
+                window.history.pushState({ adminLock: true }, '', window.location.href);
+            }
+        });
+
+        window.addEventListener('popstate', handlePopState);
+        window.addEventListener('pageshow', handlePageShow);
+
+        return () => {
+            if (typeof unregisterInertiaListener === 'function') {
+                unregisterInertiaListener();
+            }
+            window.removeEventListener('popstate', handlePopState);
+            window.removeEventListener('pageshow', handlePageShow);
+        };
+    }, []);
+
     const avatarUrl = user?.avatar || user?.profile_photo_url || user?.photo;
 
     const navItems = [
         { label: 'Dashboard', href: '/admin' },
         { label: 'Shop', href: '/admin/shop' },
-        { label: 'Stok', href: '/admin/stock' },
+        { label: 'Report', href: '/admin/stock' },
     ];
 
     const handleLogout = () => {
+        try {
+            sessionStorage.removeItem('floristgo_admin_session');
+            sessionStorage.removeItem('floristgo_auth_role');
+        } catch (e) {
+            // ignore
+        }
         router.post('/logout', { redirect: '/login' });
     };
 
     return (
         <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
             <div className="container navbar__inner">
-                {/* Brand / Logo */}
+                {/* Brand */}
                 <a href="/admin" className="navbar__brand-wrap">
                     <div className="navbar__logo-circle">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -74,7 +131,7 @@ export default function AdminNavbar({ user }) {
                             const isActive =
                                 item.href === '/admin'
                                     ? currentPath === '/admin' || currentPath === '/admin/'
-                                    : currentPath.startsWith(item.href);
+                                    : currentPath.startsWith(item.href) || (item.label === 'Report' && currentPath.startsWith('/admin/report'));
 
                             return (
                                 <li key={item.label}>
@@ -92,7 +149,7 @@ export default function AdminNavbar({ user }) {
                     </ul>
                 </nav>
 
-                {/* Profil & Logout */}
+                {/* Profil */}
                 <div className="navbar__actions">
                     <a
                         href="/admin"
@@ -127,7 +184,7 @@ export default function AdminNavbar({ user }) {
                         </span>
                     </a>
 
-                    {/* Tombol Logout */}
+                    {/* Logout */}
                     <button
                         type="button"
                         onClick={() => setShowLogoutModal(true)}
@@ -142,7 +199,7 @@ export default function AdminNavbar({ user }) {
                         />
                     </button>
 
-                    {/* Mobile Hamburger Toggle */}
+                    {/* Mobile Toggle */}
                     <button
                         className="navbar__mobile-toggle"
                         aria-label="Toggle navigation menu"

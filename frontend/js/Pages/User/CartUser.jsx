@@ -802,7 +802,7 @@ export default function Cart({ isAuth = false, user = null }) {
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">2</span>
-                                                    <span>Pilih menu <strong>Scan QRIS</strong> lalu scan barcode dinamis di atas, ATAU transfer langsung ke nomor DANA <strong>083870694298</strong>.</span>
+                                                    <span>Pilih menu <strong>Scan / Bayar QRIS</strong>, lalu scan barcode di atas.</span>
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">3</span>

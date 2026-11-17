@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shop Bunga - FloristGo | Sari Florist</title>
-    <meta name="description" content="Temukan rangkaian bunga sempurna di FloristGo. Buket bunga, bunga wisuda, hampers, dan lebih banyak lagi dengan kualitas premium.">
+    <meta name="description" content="Temukan rangkaian bunga sempurna di FloristGo. Bunga papan, buket bunga segar, standing flower, dan buket uang dengan kualitas premium.">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">

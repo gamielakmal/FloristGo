@@ -105,7 +105,7 @@ function isOrderExpired(ord) {
     if (ord.status === 'cancelled') return ord.isExpired || false;
     if (ord.status !== 'pending') return false;
 
-    // PENTING: Pesanan COD tidak dibatalkan otomatis oleh timer kedaluwarsa QRIS
+    // Pesanan COD tidak dibatalkan otomatis oleh timer kedaluwarsa QRIS
     if (getOrderPaymentMethod(ord) === 'cod') return false;
 
     if (ord.created_at) {
@@ -140,10 +140,10 @@ const COD_STATUS_MAP = {
 
 // 4 Tahap Utama Pesanan FloristGo
 const ORDER_STEPS = [
-    { num: 1, title: 'Pesanan Dibuat', desc: 'Menunggu konfirmasi admin' },
+    { num: 1, title: 'Pesanan Dibuat', desc: 'Menunggu konfirmasi' },
     { num: 2, title: 'Dirangkai', desc: 'Oleh Tim Sari Florist' },
-    { num: 3, title: 'Dikirim', desc: 'Dalam perjalanan kurir' },
-    { num: 4, title: 'Diterima', desc: 'Bunga tiba & selesai' },
+    { num: 3, title: 'Dikirim', desc: 'Dalam perjalanan' },
+    { num: 4, title: 'Selesai', desc: 'Pesanan diterima' },
 ];
 
 function formatRupiah(amount) {
@@ -390,6 +390,19 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
         }
     };
 
+    const handleReviewSuccess = (orderNumber, newReviews) => {
+        setPaySuccessMsg('Terima kasih! Ulasan & rating produk berhasil disimpan.');
+        setSearchedOrder((prev) => {
+            if (prev && prev.order_number === orderNumber) {
+                return { ...prev, reviews: newReviews };
+            }
+            return prev;
+        });
+        setOrdersList((prev) =>
+            prev.map((ord) => (ord.order_number === orderNumber ? { ...ord, reviews: newReviews } : ord))
+        );
+    };
+
     // Pembatalan otomatis ketika batas waktu 24 jam terlewati
     const autoCancelledRef = useRef(new Set());
     const handleAutoCancelExpired = async (targetOrderNumber) => {
@@ -579,6 +592,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                 isReceiving={receivingOrderNumber === searchedOrder.order_number}
                                 onDeleteOrder={handleDeleteOrder}
                                 isDeleting={deletingOrderNumber === searchedOrder.order_number}
+                                onReviewSuccess={handleReviewSuccess}
                             />
                         </div>
                     )}
@@ -652,6 +666,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
                                         isReceiving={receivingOrderNumber === ord.order_number}
                                         onDeleteOrder={handleDeleteOrder}
                                         isDeleting={deletingOrderNumber === ord.order_number}
+                                        onReviewSuccess={handleReviewSuccess}
                                     />
                                 ))
                             ) : (
@@ -722,8 +737,202 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
     );
 }
 
+const STAR_LABELS = {
+    1: 'Sangat Kurang',
+    2: 'Kurang Puas',
+    3: 'Cukup Baik',
+    4: 'Bagus & Puas',
+    5: 'Sempurna & Sangat Puas!',
+};
+
+function OrderReviewItem({ item, order, initialReview, onSaveReview }) {
+    const [isEditing, setIsEditing] = useState(!initialReview);
+    const [rating, setRating] = useState(initialReview?.rating || 5);
+    const [hoverRating, setHoverRating] = useState(0);
+    const [comment, setComment] = useState(initialReview?.comment || '');
+    const [submitting, setSubmitting] = useState(false);
+    const [errorMsg, setErrorMsg] = useState('');
+
+    const activeRating = hoverRating || rating;
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setErrorMsg('');
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch('/api/reviews', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({
+                    order_number: order.order_number,
+                    product_id: item.product_id,
+                    rating,
+                    comment,
+                }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success) {
+                onSaveReview(data.review, data.order_reviews);
+                setIsEditing(false);
+            } else {
+                setErrorMsg(data.message || 'Gagal menyimpan ulasan.');
+            }
+        } catch (err) {
+            setErrorMsg('Terjadi kesalahan jaringan.');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="track-review-card">
+            <div className="track-review-prod-header">
+                <img
+                    src={item.product?.img || '/images/products/classic-mawar.jpg'}
+                    alt={item.product?.name || 'Produk Florist'}
+                    className="track-review-prod-img"
+                    onError={(e) => { e.currentTarget.src = '/images/products/classic-mawar.jpg'; }}
+                />
+                <div className="track-review-prod-info">
+                    <div className="track-review-prod-name">{item.product?.name || 'Rangkaian Bunga'}</div>
+                    <div className="track-review-prod-cat">{item.quantity} tangkai/paket • {formatRupiah(item.price)}</div>
+                </div>
+            </div>
+
+            {initialReview && !isEditing ? (
+                <div className="track-review-saved-box">
+                    <div className="track-review-saved-top">
+                        <div className="track-review-saved-stars">
+                            {'★'.repeat(initialReview.rating)}
+                            {'☆'.repeat(5 - initialReview.rating)}
+                            <span className="track-review-rating-num">
+                                ({initialReview.rating}/5)
+                            </span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setIsEditing(true)}
+                            className="track-review-btn-edit"
+                        >
+                            Ubah Penilaian
+                        </button>
+                    </div>
+                    {initialReview.comment ? (
+                        <p className="track-review-saved-comment">"{initialReview.comment}"</p>
+                    ) : (
+                        <p className="track-review-no-comment">Tidak ada komentar tertulis.</p>
+                    )}
+                </div>
+            ) : (
+                <form onSubmit={handleSubmit}>
+                    <div className="track-review-rating-row">
+                        <span className="track-review-rating-label">Beri Bintang:</span>
+                        <div className="track-stars-wrap">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                    key={star}
+                                    type="button"
+                                    className={`track-star-btn ${star <= activeRating ? 'track-star-btn--filled' : ''}`}
+                                    onMouseEnter={() => setHoverRating(star)}
+                                    onMouseLeave={() => setHoverRating(0)}
+                                    onClick={() => setRating(star)}
+                                    title={`${star} Bintang`}
+                                >
+                                    ★
+                                </button>
+                            ))}
+                            <span className="track-star-label">{STAR_LABELS[activeRating] || ''}</span>
+                        </div>
+                    </div>
+
+                    <div className="track-review-textarea-wrap">
+                        <textarea
+                            className="track-review-input"
+                            placeholder="Bagikan ulasan Anda tentang kualitas kesegaran bunga, kerapian buket, dan pengantaran (opsional)..."
+                            value={comment}
+                            onChange={(e) => setComment(e.target.value)}
+                            maxLength={1000}
+                        />
+                    </div>
+
+                    {errorMsg && (
+                        <div className="track-review-error">{errorMsg}</div>
+                    )}
+
+                    <div className="track-review-actions">
+                        {initialReview && (
+                            <button
+                                type="button"
+                                onClick={() => setIsEditing(false)}
+                                className="track-review-btn-cancel"
+                            >
+                                Batal
+                            </button>
+                        )}
+                        <button
+                            type="submit"
+                            className="track-review-submit-btn"
+                            disabled={submitting}
+                        >
+                            {submitting ? 'Menyimpan...' : 'Kirim Penilaian Produk'}
+                        </button>
+                    </div>
+                </form>
+            )}
+        </div>
+    );
+}
+
+function OrderReviewSection({ order, onReviewSuccess }) {
+    if (!order.items || order.items.length === 0) return null;
+
+    const reviews = order.reviews || [];
+
+    const handleSaveReview = (savedReview, allReviews) => {
+        onReviewSuccess?.(order.order_number, allReviews || [savedReview]);
+    };
+
+    return (
+        <div className="track-review-section">
+            <div className="track-review-header">
+                <h4 className="track-review-title">
+                    <span>Penilaian &amp; Ulasan Kepuasan Produk</span>
+                </h4>
+                <span className="track-review-badge">
+                    Pesanan Telah Selesai
+                </span>
+            </div>
+            <p className="track-review-desc">
+                Bantu florist kami untuk terus menjaga kualitas bunga segar dengan memberikan ulasan dan rating pada produk yang telah Anda terima di bawah ini:
+            </p>
+
+            <div className="track-review-list">
+                {order.items.map((item) => {
+                    const existing = reviews.find((r) => r.product_id === item.product_id);
+                    return (
+                        <OrderReviewItem
+                            key={item.id}
+                            item={item}
+                            order={order}
+                            initialReview={existing}
+                            onSaveReview={handleSaveReview}
+                        />
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 // Komponen Kartu Pesanan
-function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired, onReceiveOrder, isReceiving, onDeleteOrder, isDeleting }) {
+function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired, onReceiveOrder, isReceiving, onDeleteOrder, isDeleting, onReviewSuccess }) {
     const [copied, setCopied] = useState(false);
 
     const expired = isOrderExpired(order);
@@ -779,7 +988,13 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             {effectiveStatus !== 'cancelled' && (
                 <div className="track-stepper-wrap">
                     <div className="track-stepper">
-                        <div className="track-stepper-line">
+                        <div
+                            className="track-stepper-line"
+                            style={{
+                                left: `${100 / (ORDER_STEPS.length * 2)}%`,
+                                right: `${100 / (ORDER_STEPS.length * 2)}%`,
+                            }}
+                        >
                             <div
                                 className="track-stepper-line-fill"
                                 style={{
@@ -874,12 +1089,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                         boxShadow: '0 2px 6px rgba(220, 38, 38, 0.08)',
                                     }}
                                 >
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                                        <line x1="14" y1="11" x2="14" y2="17"></line>
-                                    </svg>
+                                    <img src="/images/icons/trash.png" alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
                                     <span>{isDeleting ? 'Menghapus...' : 'Hapus Riwayat Pesanan'}</span>
                                 </button>
                             )}
@@ -905,7 +1115,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             {order.status === 'shipped' && (
                 <div className="track-shipped-callout">
                     <div className="track-shipped-icon">
-                        <img src="/images/icons/delivery.png" alt="Kurir" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+                        <img src="/images/icons/delivery1.png" alt="Kurir" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
                     </div>
                     <div className="track-shipped-content">
                         <h4>Tahap 3: Buket Bunga Sedang Dikirim</h4>
@@ -931,9 +1141,6 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </>
                                 )}
                             </button>
-                            <span style={{ fontSize: '0.82rem', color: '#047857' }}>
-                                💡 Klik tombol ini saat buket bunga telah sampai di tangan Anda.
-                            </span>
                         </div>
                     </div>
                 </div>
@@ -941,15 +1148,23 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
 
             {/* Tahap 4: Pesanan Selesai / Diterima */}
             {order.status === 'completed' && (
-                <div className="track-paid-success-callout" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', borderLeftColor: '#10b981' }}>
-                    <div className="track-paid-success-icon" style={{ background: '#10b981' }}>✓</div>
-                    <div className="track-paid-success-content">
-                        <h4 style={{ color: '#15803d' }}>Tahap 4: Pesanan Selesai &amp; Diterima</h4>
-                        <p style={{ color: '#166534' }}>
-                            Buket bunga pesanan <strong>{order.order_number}</strong> telah berhasil diserahkan dan diterima. Terima kasih telah mempercayakan momen spesial Anda kepada FloristGo!
-                        </p>
+                <>
+                    <div className="track-paid-success-callout" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', borderLeftColor: '#10b981' }}>
+                        <div className="track-paid-success-icon" style={{ background: '#10b981' }}>✓</div>
+                        <div className="track-paid-success-content">
+                            <h4 style={{ color: '#15803d' }}>Tahap 4: Pesanan Selesai &amp; Diterima</h4>
+                            <p style={{ color: '#166534' }}>
+                                Buket bunga pesanan <strong>{order.order_number}</strong> telah berhasil diserahkan dan diterima. Terima kasih telah mempercayakan momen spesial Anda kepada FloristGo!
+                            </p>
+                        </div>
                     </div>
-                </div>
+
+                    {/* Section Beri Rating & Ulasan Kepuasan Produk */}
+                    <OrderReviewSection
+                        order={order}
+                        onReviewSuccess={onReviewSuccess}
+                    />
+                </>
             )}
 
             {/* KONTEN PEMBAYARAN KETIKA PENDING */}
@@ -1166,7 +1381,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">2</span>
-                                        <span>Pilih menu <strong>Scan QRIS</strong> lalu arahkan kamera ke barcode dinamis di samping, ATAU transfer langsung ke nomor DANA <strong>083870694298</strong>.</span>
+                                        <span>Pilih menu <strong>Scan / Bayar QRIS</strong>, lalu arahkan kamera ke barcode di samping.</span>
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">3</span>

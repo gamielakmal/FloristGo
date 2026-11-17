@@ -19,7 +19,7 @@ class AdminDashboardController extends Controller
         Order::cancelExpiredPendingOrders();
 
         // Data pesanan
-        $orders = Order::with('items.product.category')
+        $orders = Order::with(['items.product.category', 'reviews'])
             ->latest()
             ->get();
 
@@ -38,8 +38,48 @@ class AdminDashboardController extends Controller
         $totalCustomersCount = User::where('role', 'user')->count();
         $totalProductsCount = Product::count();
 
+        // Rekapitulasi hasil penjualan produk
+        $productSales = Product::with('category')
+            ->get()
+            ->map(function ($product) use ($orders) {
+                $totalSold = 0;
+                $totalRevenueItem = 0;
+
+                foreach ($orders as $order) {
+                    if ($order->status === 'cancelled') {
+                        continue;
+                    }
+
+                    if ($order->items) {
+                        foreach ($order->items as $item) {
+                            if ($item->product_id === $product->id) {
+                                $qty = (int) ($item->quantity ?? 1);
+                                $unitPrice = (float) ($item->price ?? $product->harga ?? 0);
+                                $subtotal = (float) ($item->subtotal ?? ($unitPrice * $qty));
+                                $totalSold += $qty;
+                                $totalRevenueItem += $subtotal;
+                            }
+                        }
+                    }
+                }
+
+                return [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'category' => $product->category->name ?? 'Buket Bunga',
+                    'price' => (float) $product->harga,
+                    'stock' => (int) $product->stock,
+                    'image' => $product->img,
+                    'total_sold' => $totalSold,
+                    'total_revenue' => $totalRevenueItem,
+                ];
+            })
+            ->sortByDesc('total_sold')
+            ->values();
+
         return Inertia::render('Admin/DashboardAdmin', [
             'orders' => $orders,
+            'productSales' => $productSales,
             'stats' => [
                 'totalOrders' => $totalOrdersCount,
                 'pendingOrders' => $pendingOrdersCount,

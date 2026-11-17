@@ -3,40 +3,28 @@ import '../../../css/guest/categories.css';
 
 const CATEGORIES = [
     {
+        id: 'bunga-papan',
+        name: 'Bunga Papan',
+        icon: '/images/icons/karangan-bunga.jpg',
+        href: '/shop?kategori=bunga-papan',
+    },
+    {
         id: 'buket-bunga',
         name: 'Buket Bunga',
         icon: '/images/icons/buket-bunga.jpg',
         href: '/shop?kategori=buket-bunga',
     },
     {
-        id: 'bunga-meja',
-        name: 'Bunga Meja',
-        icon: '/images/icons/bunga-meja.jpg',
-        href: '/shop?kategori=bunga-meja',
+        id: 'standing-flower',
+        name: 'Standing Flower',
+        icon: '/images/icons/standing-flower.png',
+        href: '/shop?kategori=standing-flower',
     },
     {
-        id: 'buket-wisuda',
-        name: 'Buket Wisuda',
-        icon: '/images/icons/bunga-wisuda.jpg',
-        href: '/shop?kategori=buket-wisuda',
-    },
-    {
-        id: 'karangan-bunga',
-        name: 'Karangan Bunga',
-        icon: '/images/icons/karangan-bunga.jpg',
-        href: '/shop?kategori=karangan-bunga',
-    },
-    {
-        id: 'hampers',
-        name: 'Hampers',
-        icon: '/images/icons/hampers.jpg',
-        href: '/shop?kategori=hampers',
-    },
-    {
-        id: 'custom-bouquet',
-        name: 'Custom Bouquet',
-        icon: '/images/icons/custom.jpg',
-        href: '/shop?kategori=custom-bouquet',
+        id: 'buket-uang',
+        name: 'Buket Uang',
+        icon: '/images/icons/buket-uang.png',
+        href: '/shop?kategori=buket-uang',
     },
 ];
 

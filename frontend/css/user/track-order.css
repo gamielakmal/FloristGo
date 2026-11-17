@@ -428,18 +428,19 @@
 .track-stepper-line {
     position: absolute;
     top: 20px;
-    left: 20px;
-    right: 20px;
-    height: 2px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 3px;
     background: #e5e7eb;
     z-index: 0;
+    transform: translateY(-50%);
 }
 
 .track-stepper-line-fill {
     height: 100%;
-    background: linear-gradient(90deg, #e91e63, #f06292);
+    background: #e91e63;
     border-radius: 2px;
-    transition: width 0.5s ease;
+    transition: width 0.4s ease;
 }
 
 .track-step-item {
@@ -910,6 +911,269 @@
     color: #ffffff;
 }
 
+/* Rating & Review Section */
+.track-review-section {
+    margin: 18px 28px 0;
+    background: #ffffff;
+    border: 1.5px solid #fce7f3;
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 16px rgba(233, 30, 99, 0.05);
+}
+
+.track-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #f3e8ff;
+}
+
+.track-review-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #831843;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.track-review-badge {
+    background: #fdf2f8;
+    color: #db2777;
+    border: 1px solid #fbcfe8;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.track-review-card {
+    background: #fafaf9;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    transition: all 0.2s ease;
+}
+
+.track-review-card:last-child {
+    margin-bottom: 0;
+}
+
+.track-review-prod-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.track-review-prod-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #e5e7eb;
+}
+
+.track-review-prod-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #1f2937;
+}
+
+.track-review-prod-cat {
+    font-size: 0.78rem;
+    color: #6b7280;
+}
+
+/* Star Rating Selector */
+.track-stars-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.track-star-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 2px;
+    color: #d1d5db;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.track-star-btn:hover,
+.track-star-btn--filled {
+    color: #f59e0b;
+    transform: scale(1.15);
+}
+
+.track-star-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #d97706;
+    margin-left: 8px;
+}
+
+.track-review-input {
+    width: 100%;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 70px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+    background: #ffffff;
+}
+
+.track-review-input:focus {
+    outline: none;
+    border-color: #e91e63;
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.1);
+}
+
+.track-review-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.track-review-submit-btn {
+    background: linear-gradient(135deg, #e91e63, #d81b60);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.track-review-submit-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d81b60, #c2185b);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);
+}
+
+.track-review-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.track-review-saved-box {
+    background: #fdf4ff;
+    border: 1px solid #f0abfc;
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.track-review-saved-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.track-review-saved-stars {
+    color: #f59e0b;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.track-review-saved-comment {
+    font-size: 0.88rem;
+    color: #4b5563;
+    margin: 4px 0 0 0;
+    line-height: 1.4;
+    font-style: italic;
+}
+
+.track-review-prod-info {
+    flex: 1;
+}
+
+.track-review-rating-num {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #374151;
+    margin-left: 6px;
+}
+
+.track-review-btn-edit {
+    background: none;
+    border: none;
+    color: #db2777;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.track-review-no-comment {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.track-review-rating-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.track-review-rating-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.track-review-textarea-wrap {
+    margin-top: 8px;
+}
+
+.track-review-error {
+    color: #dc2626;
+    font-size: 0.8rem;
+    margin-top: 6px;
+}
+
+.track-review-btn-cancel {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.track-review-desc {
+    margin: 0 0 14px 0;
+    font-size: 0.84rem;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
 /* Alert Success */
 .track-alert-success {
     background: #f0fdf4;
@@ -1212,6 +1476,73 @@
     color: #6b7280;
     font-family: monospace;
     font-weight: 600;
+}
+
+/* Dynamic QRIS */
+.dynamic-qris-card {
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+.dynamic-qris-img-wrap {
+    min-height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 12px;
+    width: 100%;
+}
+
+.dynamic-qris-loading {
+    padding: 40px 20px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.dynamic-qris-spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #f3f4f6;
+    border-top-color: #e91e63;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 10px;
+}
+
+.dynamic-qris-img {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.dynamic-qris-error {
+    color: #dc2626;
+    font-size: 0.85rem;
+}
+
+.dynamic-qris-meta {
+    width: 100%;
+    text-align: center;
+    padding: 8px 0 2px;
+    border-top: 1px dashed #e5e7eb;
+}
+
+.dynamic-qris-merchant {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #1f2937;
+}
+
+.dynamic-qris-nmid {
+    display: block;
+    font-size: 0.72rem;
+    color: #6b7280;
 }
 
 .track-qris-amount-box {

@@ -3,28 +3,28 @@ import '../../../css/guest/featured-products.css';
 
 const PRODUCTS = [
     {
-        id: 1,
-        name: 'Classic Mawar Merah',
-        price: 'Rp 250.000',
-        image: '/images/products/classic-mawar.jpg',
-    },
-    {
         id: 2,
-        name: 'Buket Wisuda',
-        price: 'Rp 350.000',
-        image: '/images/products/bouquet-wisuda.jpg',
+        name: 'Bunga Papan Pernikahan',
+        price: 'Rp 650.000',
+        image: '/images/products/bunga-papan-pernikahan.jpg',
     },
     {
-        id: 3,
-        name: 'Custom Bouquet',
-        price: 'Rp 300.000',
-        image: '/images/products/custom-bouquet.jpg',
+        id: 10,
+        name: 'Buket Mawar Merah',
+        price: 'Rp 280.000',
+        image: '/images/products/buket-mawar-merah.jpg',
     },
     {
-        id: 4,
-        name: 'Spring Tulip Joy',
+        id: 9,
+        name: 'Bunga Standing Mawar Lily',
+        price: 'Rp 550.000',
+        image: '/images/products/standing-flower-mawar-lily.jpg',
+    },
+    {
+        id: 13,
+        name: 'Buket Uang Kipas',
         price: 'Rp 450.000',
-        image: '/images/products/sunflowers.jpg',
+        image: '/images/products/buket-uang-kipas.jpg',
     },
 ];
 

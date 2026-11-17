@@ -18,7 +18,8 @@
 
 <body>
     <div id="home-root" data-auth="{{ auth()->check() ? 'true' : 'false' }}"
-        data-user="{{ auth()->check() ? json_encode(auth()->user()) : '' }}"></div>
+        data-user="{{ auth()->check() ? json_encode(auth()->user()) : '' }}"
+        data-hero-product="{{ !empty($heroProduct) ? json_encode($heroProduct) : '' }}"></div>
 </body>
 
 </html>

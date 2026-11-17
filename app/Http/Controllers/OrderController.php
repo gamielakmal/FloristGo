@@ -19,14 +19,14 @@ class OrderController extends Controller
         $searchedOrder = null;
 
         if (!empty($code)) {
-            $searchedOrder = Order::with('items.product')
+            $searchedOrder = Order::with(['items.product', 'reviews'])
                 ->where('order_number', strtoupper($code))
                 ->first();
         }
 
         $userOrders = [];
         if ($request->user()) {
-            $userOrders = Order::with('items.product')
+            $userOrders = Order::with(['items.product', 'reviews'])
                 ->where(function ($q) use ($request) {
                     $q->where('user_id', $request->user()->id)
                       ->orWhere('customer_email', $request->user()->email);
@@ -57,7 +57,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order = Order::with('items.product')
+        $order = Order::with(['items.product', 'reviews'])
             ->where('order_number', $code)
             ->first();
 
@@ -89,7 +89,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order = Order::with('items.product')
+        $order = Order::with(['items.product', 'reviews'])
             ->where('order_number', $code)
             ->first();
 
@@ -111,7 +111,7 @@ class OrderController extends Controller
         // Update status ke processing
         $order->status = 'processing';
         $order->save();
-        $order->load('items.product');
+        $order->load(['items.product', 'reviews']);
 
         return response()->json([
             'success' => true,
@@ -132,7 +132,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order = Order::with('items.product')
+        $order = Order::with(['items.product', 'reviews'])
             ->where('order_number', $code)
             ->first();
 
@@ -161,7 +161,7 @@ class OrderController extends Controller
         // Update status ke completed (Diterima)
         $order->status = 'completed';
         $order->save();
-        $order->load('items.product');
+        $order->load(['items.product', 'reviews']);
 
         return response()->json([
             'success' => true,
@@ -182,7 +182,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order = Order::with('items.product')
+        $order = Order::with(['items.product', 'reviews'])
             ->where('order_number', $code)
             ->first();
 
@@ -210,7 +210,7 @@ class OrderController extends Controller
         // Update status ke cancelled
         $order->status = 'cancelled';
         $order->save();
-        $order->load('items.product');
+        $order->load(['items.product', 'reviews']);
 
         // Kembalikan stok produk
         foreach ($order->items as $item) {
@@ -322,7 +322,7 @@ class OrderController extends Controller
             }
         }
 
-        $order->load('items.product');
+        $order->load(['items.product', 'reviews']);
 
         return response()->json([
             'success' => true,

@@ -7,18 +7,19 @@ import '../../../css/admin/shop.css';
 
 // Preset foto bunga siap pakai
 const PRESET_IMAGES = [
-    { label: 'Classic Mawar', path: '/images/products/classic-mawar.jpg' },
-    { label: 'Bunga Wisuda', path: '/images/products/bouquet-wisuda.jpg' },
-    { label: 'Sunflower', path: '/images/products/sunflowers.jpg' },
-    { label: 'Pastel Peony', path: '/images/products/pastel-peony.jpg' },
-    { label: 'Rose Vase', path: '/images/products/rose-vase.jpg' },
-    { label: 'Tanaman Hias', path: '/images/products/decorative-plants.jpg' },
-    { label: 'Special Gift', path: '/images/products/special-gift.jpg' },
-    { label: 'Flower Basket', path: '/images/products/custom-bouquet.jpg' },
-    { label: 'Pink Tulip', path: '/images/products/pink-tulip.jpg' },
-    { label: 'White Lily', path: '/images/products/white-lily.jpg' },
-    { label: 'Anniversary Box', path: '/images/products/anniversary-rose-box.jpg' },
-    { label: 'Garden Mix', path: '/images/products/garden-mix.jpg' },
+    { label: 'Buket Mawar Merah', path: '/images/products/buket-mawar-merah.jpg' },
+    { label: 'Buket Lily Pink', path: '/images/products/buket-mawar-lily-pink.jpg' },
+    { label: 'Buket Mawar Hati', path: '/images/products/buket-mawar-hati.jpg' },
+    { label: 'Buket Uang Kipas', path: '/images/products/buket-uang-kipas.jpg' },
+    { label: 'Papan Duka Cita', path: '/images/products/bunga-papan-duka-cita.jpg' },
+    { label: 'Papan Pernikahan', path: '/images/products/bunga-papan-pernikahan.jpg' },
+    { label: 'Papan Ulang Tahun', path: '/images/products/bunga-papan-ulang-tahun.jpg' },
+    { label: 'Papan Dirgahayu', path: '/images/products/bunga-papan-dirgahayu.jpg' },
+    { label: 'Papan Selamat Sukses', path: '/images/products/bunga-papan-selamat-sukses.jpg' },
+    { label: 'Papan Pelantikan', path: '/images/products/bunga-papan-pelantikan.jpg' },
+    { label: 'Papan Selamat Mewah', path: '/images/products/bunga-papan-selamat-mewah.jpg' },
+    { label: 'Standing Duka Cita', path: '/images/products/standing-flower-duka-cita.jpg' },
+    { label: 'Standing Mawar Lily', path: '/images/products/standing-flower-mawar-lily.jpg' },
 ];
 
 export default function ProductCreateAdmin({ categories = [] }) {
@@ -27,7 +28,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
 
     // File upload state dari komputer (File Explorer)
     const [imageFile, setImageFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState('/images/products/classic-mawar.jpg');
+    const [previewUrl, setPreviewUrl] = useState('/images/products/buket-mawar-merah.jpg');
     const [showPresetPicker, setShowPresetPicker] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -36,22 +37,9 @@ export default function ProductCreateAdmin({ categories = [] }) {
         harga: '',
         stock: 10,
         badge: '',
-        img: '/images/products/classic-mawar.jpg',
+        is_hero: false,
+        img: '/images/products/buket-mawar-merah.jpg',
         description: '',
-        care_instructions: [
-            'Potong batang bunga 1-2 cm secara diagonal (45 derajat) sebelum diletakkan di vas air.',
-            'Gunakan air bersih bersuhu sejuk dan campurkan serbuk pengawet bunga (flower food).',
-            'Ganti air pada vas secara berkala setiap 1-2 hari.',
-            'Jauhkan dari sinar matahari langsung, hawa panas dapur, dan hembusan angin AC.'
-        ],
-        spesifikasi: {
-            bungaUtama: 'Mawar Semi-Holland Segar',
-            pendamping: "Baby's Breath & Daun Eucalyptus Segar",
-            ketahanan: '3 - 7 Hari (suhu ruangan sejuk)',
-            wrapping: 'Kertas Waterproof Premium Korea & Pita Satin',
-            bonus: 'Free Custom Greeting Card & Flower Food Pack',
-            pengiriman: 'Instant Courier (Grab / Gojek) & Kurir Florist'
-        }
     });
 
     // Handle upload file lokal dari komputer
@@ -73,33 +61,6 @@ export default function ProductCreateAdmin({ categories = [] }) {
         }
     };
 
-    const handleCareChange = (index, value) => {
-        const nextCare = [...formData.care_instructions];
-        nextCare[index] = value;
-        setFormData((prev) => ({ ...prev, care_instructions: nextCare }));
-    };
-
-    const handleAddCare = () => {
-        setFormData((prev) => ({
-            ...prev,
-            care_instructions: [...prev.care_instructions, '']
-        }));
-    };
-
-    const handleRemoveCare = (index) => {
-        setFormData((prev) => ({
-            ...prev,
-            care_instructions: prev.care_instructions.filter((_, i) => i !== index)
-        }));
-    };
-
-    const handleSpecChange = (key, value) => {
-        setFormData((prev) => ({
-            ...prev,
-            spesifikasi: { ...prev.spesifikasi, [key]: value }
-        }));
-    };
-
     const handleSubmit = (e) => {
         e.preventDefault();
         if (isSubmitting) return;
@@ -111,6 +72,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
         payload.append('harga', formData.harga);
         payload.append('stock', formData.stock);
         payload.append('badge', formData.badge || '');
+        payload.append('is_hero', formData.is_hero ? '1' : '0');
         payload.append('description', formData.description || '');
 
         if (imageFile) {
@@ -118,9 +80,6 @@ export default function ProductCreateAdmin({ categories = [] }) {
         } else {
             payload.append('img', formData.img || '');
         }
-
-        payload.append('spesifikasi', JSON.stringify(formData.spesifikasi));
-        payload.append('care_instructions', JSON.stringify(formData.care_instructions));
 
         router.post('/admin/products', payload, {
             forceFormData: true,
@@ -272,6 +231,87 @@ export default function ProductCreateAdmin({ categories = [] }) {
                                 <option value="Best Seller">Best Seller</option>
                                 <option value="Eksklusif">Eksklusif</option>
                             </select>
+                        </div>
+
+                        {/* Opsi Hero Banner */}
+                        <div
+                            style={{
+                                background: formData.is_hero ? 'linear-gradient(135deg, #fff0f5 0%, #ffe4ec 100%)' : '#faf5f8',
+                                border: formData.is_hero ? '2px solid #e91e63' : '1.5px dashed #d4c0ce',
+                                borderRadius: '14px',
+                                padding: '14px 18px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '14px',
+                                transition: 'all 0.2s ease',
+                                cursor: 'pointer',
+                            }}
+                            onClick={() => setFormData((prev) => ({ ...prev, is_hero: !prev.is_hero }))}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div
+                                    style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        backgroundColor: formData.is_hero ? '#e91e63' : '#ffffff',
+                                        border: '1.5px solid ' + (formData.is_hero ? '#e91e63' : '#d4c0ce'),
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: '1.25rem',
+                                        flexShrink: 0,
+                                    }}
+                                >
+                                    🌟
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: formData.is_hero ? '#c2185b' : '#2d1724' }}>
+                                        Tampilkan di Banner Utama (Hero)
+                                    </div>
+                                    <div style={{ fontSize: '0.78rem', color: '#666', marginTop: '2px' }}>
+                                        Jadikan produk ini sorotan utama di halaman depan (Guest) &amp; Dashboard Pelanggan
+                                    </div>
+                                </div>
+                            </div>
+                            <label
+                                style={{ position: 'relative', display: 'inline-block', width: '46px', height: '24px', margin: 0, cursor: 'pointer' }}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={formData.is_hero}
+                                    onChange={(e) => setFormData((prev) => ({ ...prev, is_hero: e.target.checked }))}
+                                    style={{ opacity: 0, width: 0, height: 0 }}
+                                />
+                                <span
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        backgroundColor: formData.is_hero ? '#e91e63' : '#ccc',
+                                        borderRadius: '24px',
+                                        transition: '0.2s',
+                                    }}
+                                >
+                                    <span
+                                        style={{
+                                            position: 'absolute',
+                                            height: '18px',
+                                            width: '18px',
+                                            left: formData.is_hero ? '24px' : '3px',
+                                            bottom: '3px',
+                                            backgroundColor: 'white',
+                                            borderRadius: '50%',
+                                            transition: '0.2s',
+                                            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                                        }}
+                                    />
+                                </span>
+                            </label>
                         </div>
                     </div>
 
@@ -449,106 +489,22 @@ export default function ProductCreateAdmin({ categories = [] }) {
                             Deskripsi &amp; Informasi Tambahan
                         </h3>
                         <p style={{ fontSize: '0.88rem', color: '#777', margin: 0 }}>
-                            Tuliskan penjelasan produk, spesifikasi bunga, dan cara perawatan untuk pembeli.
+                            Tuliskan penjelasan produk dan cerita rangkaian bunga untuk pembeli.
                         </p>
                     </div>
 
                     {/* Deskripsi */}
-                    <div style={{ marginBottom: '22px' }}>
+                    <div style={{ marginBottom: '32px' }}>
                         <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px' }}>
                             Deskripsi Rinci Produk
                         </label>
                         <textarea
-                            rows="4"
+                            rows="5"
                             value={formData.description}
                             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                             placeholder="Tuliskan cerita buket bunga, kesegaran bunga yang digunakan, cocok untuk momen apa saja, dsb..."
                             style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '0.95rem', lineHeight: 1.6, boxSizing: 'border-box' }}
                         />
-                    </div>
-
-                    {/* Spesifikasi Singkat */}
-                    <div style={{ marginBottom: '24px', background: '#faf5f8', padding: '20px', borderRadius: '16px', border: '1px solid #ebdbe5' }}>
-                        <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#4a293d', display: 'block', marginBottom: '12px' }}>
-                            Spesifikasi Buket Bunga:
-                        </span>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#666', marginBottom: '4px' }}>Bunga Utama</label>
-                                <input
-                                    type="text"
-                                    value={formData.spesifikasi.bungaUtama}
-                                    onChange={(e) => handleSpecChange('bungaUtama', e.target.value)}
-                                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '0.9rem', boxSizing: 'border-box' }}
-                                />
-                            </div>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#666', marginBottom: '4px' }}>Bunga Pendamping</label>
-                                <input
-                                    type="text"
-                                    value={formData.spesifikasi.pendamping}
-                                    onChange={(e) => handleSpecChange('pendamping', e.target.value)}
-                                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '0.9rem', boxSizing: 'border-box' }}
-                                />
-                            </div>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#666', marginBottom: '4px' }}>Ketahanan Segar</label>
-                                <input
-                                    type="text"
-                                    value={formData.spesifikasi.ketahanan}
-                                    onChange={(e) => handleSpecChange('ketahanan', e.target.value)}
-                                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '0.9rem', boxSizing: 'border-box' }}
-                                />
-                            </div>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#666', marginBottom: '4px' }}>Wrapping &amp; Pita</label>
-                                <input
-                                    type="text"
-                                    value={formData.spesifikasi.wrapping}
-                                    onChange={(e) => handleSpecChange('wrapping', e.target.value)}
-                                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '0.9rem', boxSizing: 'border-box' }}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Petunjuk Perawatan */}
-                    <div style={{ marginBottom: '32px', background: '#faf5f8', padding: '20px', borderRadius: '16px', border: '1px solid #ebdbe5' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                            <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#4a293d' }}>
-                                Petunjuk Perawatan Bunga (Care Instructions):
-                            </span>
-                            <button
-                                type="button"
-                                onClick={handleAddCare}
-                                style={{ background: '#ffffff', border: '1px solid #e91e63', color: '#e91e63', padding: '5px 12px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
-                            >
-                                + Tambah Poin
-                            </button>
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            {formData.care_instructions.map((tip, idx) => (
-                                <div key={idx} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                    <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#e91e63', color: '#fff', fontSize: '0.72rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flexShrink: 0 }}>
-                                        {idx + 1}
-                                    </span>
-                                    <input
-                                        type="text"
-                                        value={tip}
-                                        onChange={(e) => handleCareChange(idx, e.target.value)}
-                                        style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: '1px solid #ccc', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => handleRemoveCare(idx)}
-                                        style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px', fontSize: '1rem' }}
-                                        title="Hapus baris ini"
-                                    >
-                                        ✕
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
                     </div>
 
                     {/* Tombol Simpan Produk */}

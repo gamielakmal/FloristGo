@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminStockController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -17,12 +18,22 @@ Route::get('/', function () {
         return redirect()->route('admin.dashboard');
     }
 
-    return view('home');
+    $heroProduct = Product::with('category')
+        ->where('is_active', true)
+        ->orderByDesc('is_hero')
+        ->latest('updated_at')
+        ->first();
+
+    return view('home', [
+        'heroProduct' => $heroProduct,
+    ]);
 });
 
 Route::get('/shop', function () {
     // Data produk & kategori
-    $products = Product::with('category')
+    $products = Product::with(['category', 'reviews.user'])
+        ->withAvg('reviews', 'rating')
+        ->withCount('reviews')
         ->where('is_active', true)
         ->latest('id')
         ->get();
@@ -36,14 +47,39 @@ Route::get('/shop', function () {
 
 Route::get('/shop/{id}', function ($id) {
     // Detail produk
-    $product = Product::with('category')->find($id);
-    $relatedProducts = $product
-        ? Product::with('category')
+    $product = Product::with(['category', 'reviews.user'])
+        ->withAvg('reviews', 'rating')
+        ->withCount('reviews')
+        ->find($id);
+    // Rekomendasi produk (prioritaskan kategori serupa, lengkapi hingga 4 item)
+    $relatedProducts = [];
+    if ($product) {
+        $sameCategory = Product::with(['category', 'reviews'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->where('is_active', true)
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
+            ->latest('id')
             ->take(4)
-            ->get()
-        : [];
+            ->get();
+
+        $needed = 4 - $sameCategory->count();
+        if ($needed > 0) {
+            $otherCategory = Product::with(['category', 'reviews'])
+                ->withAvg('reviews', 'rating')
+                ->withCount('reviews')
+                ->where('is_active', true)
+                ->where('category_id', '!=', $product->category_id)
+                ->where('id', '!=', $product->id)
+                ->latest('id')
+                ->take($needed)
+                ->get();
+            $relatedProducts = $sameCategory->merge($otherCategory);
+        } else {
+            $relatedProducts = $sameCategory;
+        }
+    }
 
     return view('shop-detail', [
         'productId' => $id,
@@ -64,6 +100,47 @@ Route::post('/api/orders/pay', [OrderController::class, 'apiPayOrder'])->name('a
 Route::post('/api/orders/receive', [OrderController::class, 'apiReceiveOrder'])->name('api.orders.receive');
 Route::post('/api/orders/cancel', [OrderController::class, 'apiCancelOrder'])->name('api.orders.cancel');
 Route::post('/api/orders/delete', [OrderController::class, 'apiDeleteOrder'])->name('api.orders.delete');
+Route::post('/api/reviews', [ReviewController::class, 'store'])->name('api.reviews.store');
+Route::get('/api/hero-product', function () {
+    $product = Product::with('category')
+        ->where('is_active', true)
+        ->orderByDesc('is_hero')
+        ->latest('updated_at')
+        ->first();
+    return response()->json(['success' => true, 'product' => $product]);
+})->name('api.hero-product');
+
+// API Publik untuk Aplikasi Mobile Android (Kotlin / Java)
+Route::get('/api/products', function () {
+    $products = Product::with(['category', 'reviews.user'])
+        ->withAvg('reviews', 'rating')
+        ->withCount('reviews')
+        ->where('is_active', true)
+        ->latest('id')
+        ->get();
+    $categories = Category::all();
+    return response()->json([
+        'success' => true,
+        'products' => $products,
+        'categories' => $categories,
+    ]);
+})->name('api.products');
+
+Route::get('/api/products/{id}', function ($id) {
+    $product = Product::with(['category', 'reviews.user'])
+        ->withAvg('reviews', 'rating')
+        ->withCount('reviews')
+        ->find($id);
+
+    if (!$product) {
+        return response()->json(['success' => false, 'message' => 'Produk tidak ditemukan'], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'product' => $product,
+    ]);
+})->name('api.products.detail');
 
 // Dashboard user
 Route::get('/dashboard', function () {
@@ -95,16 +172,23 @@ Route::get('/dashboard', function () {
     })
         ->count();
 
+    $heroProduct = Product::with('category')
+        ->where('is_active', true)
+        ->orderByDesc('is_hero')
+        ->latest('updated_at')
+        ->first();
+
     return Inertia::render('User/DashboardUser', [
         'orders' => $orders,
         'activeOrdersCount' => $activeOrdersCount,
         'totalOrdersCount' => $totalOrdersCount,
+        'heroProduct' => $heroProduct,
         'status' => session('status'),
     ]);
 })->middleware(['auth'])->name('dashboard');
 
 // Rute admin
-Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'admin', 'prevent.back'])->prefix('admin')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/dashboard', [AdminDashboardController::class, 'index']);
     Route::post('/orders/{orderNumber}/status', [AdminDashboardController::class, 'updateOrderStatus'])->name('admin.orders.status');
@@ -118,11 +202,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/products/{id}', [AdminProductController::class, 'show'])->name('admin.products.show');
     Route::get('/products/{id}/edit', [AdminProductController::class, 'edit'])->name('admin.products.edit');
     Route::match(['put', 'post'], '/products/{id}', [AdminProductController::class, 'update'])->name('admin.products.update');
+    Route::post('/products/{id}/toggle-hero', [AdminProductController::class, 'toggleHero'])->name('admin.products.toggle-hero');
     Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('admin.products.destroy');
 
-    // Manajemen Stok Admin
+    // Manajemen & Report Stok Admin
     Route::get('/stock', [AdminStockController::class, 'index'])->name('admin.stock');
     Route::get('/stok', [AdminStockController::class, 'index']);
+    Route::get('/report', [AdminStockController::class, 'index'])->name('admin.report');
     Route::patch('/stock/{id}', [AdminStockController::class, 'updateStock'])->name('admin.stock.update');
     Route::post('/stock/batch', [AdminStockController::class, 'batchUpdate'])->name('admin.stock.batch');
 });

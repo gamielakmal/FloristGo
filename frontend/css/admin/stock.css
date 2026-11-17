@@ -59,6 +59,43 @@
     margin: 0;
 }
 
+/* Aksi Hero */
+.stock-hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Tombol Unduh PDF */
+.stock-btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: #9f1239;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transition: all 0.18s ease;
+    font-family: inherit;
+}
+
+.stock-btn-pdf:hover {
+    background: #fdf2f8;
+    color: #831843;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.stock-btn-pdf:active {
+    transform: translateY(0);
+}
+
 /* Tombol Refresh */
 .stock-btn-refresh {
     display: inline-flex;
@@ -856,4 +893,83 @@
     .stock-search {
         max-width: 100%;
     }
+}
+
+/* Utilitas Kelas Stok */
+.stock-stat-unit {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #8c8289;
+}
+
+.stock-stat-alert {
+    color: #c2185b !important;
+}
+
+.stock-stat-warning {
+    color: #b78103 !important;
+}
+
+.stock-stat-valuation {
+    font-size: 1.45rem !important;
+}
+
+.stock-th-center {
+    text-align: center;
+}
+
+.stock-td-bold {
+    font-weight: 600;
+}
+
+.stock-td-subtotal {
+    color: #4a3f47;
+    font-weight: 600;
+}
+
+.stock-td-center {
+    text-align: center;
+}
+
+.stock-modal-adjust-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.stock-btn-close {
+    color: #2d1724;
+    border-color: #dcd5da;
+    background: #ffffff;
+}
+
+.stock-detail-val-pink {
+    color: #e91e63;
+}
+
+.stock-detail-val-mono {
+    font-family: monospace;
+    font-size: 0.8rem;
+}
+
+.stock-spec-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+}
+
+.stock-spec-key {
+    text-transform: capitalize;
+    font-weight: 600;
+}
+
+.stock-btn-modal-cancel {
+    color: #2d1724;
+    border-color: #dcd5da;
+    background: #ffffff;
+    text-decoration: none;
+}
+
+.stock-sales-report-wrap {
+    margin-bottom: 28px;
 }

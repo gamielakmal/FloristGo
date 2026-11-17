@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../../css/user/checkout.css';
 
 const BANK_OPTIONS = [
     { id: 'bca', name: 'Bank BCA', logo: '/images/icons/bca.webp', badge: 'BCA', badgeColor: '#0060af' },
@@ -39,7 +40,7 @@ export default function CheckoutForm({
     onBack,
     formatRupiah,
 }) {
-    // Jadwal kirim: same-day (05:00 - 15:00) atau next-day
+    // Pengiriman
     const currentHour = new Date().getHours();
     const isSameDayDelivery = currentHour >= 5 && currentHour < 15;
 
@@ -47,7 +48,7 @@ export default function CheckoutForm({
 
     return (
         <div>
-            {/* Tombol kembali ke keranjang */}
+            {/* Navigasi */}
             <button
                 type="button"
                 className="checkout-back-btn"
@@ -59,7 +60,7 @@ export default function CheckoutForm({
             <form onSubmit={handleSubmitOrder} className="cart-grid">
                 <div className="cart-items-section">
 
-                    {/* Produk yang mau di-checkout */}
+                    {/* Ringkasan Produk */}
                     <div className="checkout-card">
                         <div className="checkout-card-header">
                             <img src="/images/icons/order-history.png" alt="Produk" className="checkout-card-icon" />
@@ -85,7 +86,7 @@ export default function CheckoutForm({
                         </div>
                     </div>
 
-                    {/* Informasi penerima & alamat pengiriman */}
+                    {/* Data Penerima */}
                     <div className="checkout-card">
                         <div className="checkout-card-header">
                             <img src="/images/icons/order-id.png" alt="Alamat" className="checkout-card-icon" />
@@ -118,7 +119,7 @@ export default function CheckoutForm({
                             </div>
                         </div>
 
-                        <div className="cart-input-group" style={{ marginBottom: '14px' }}>
+                        <div className="cart-input-group checkout-address-group">
                             <label className="cart-input-label">Alamat Lengkap Pengiriman *</label>
                             <textarea
                                 className="cart-textarea"
@@ -142,7 +143,7 @@ export default function CheckoutForm({
                         </div>
                     </div>
 
-                    {/* Estimasi pengiriman */}
+                    {/* Kurir */}
                     <div className="checkout-card">
                         <div className="checkout-card-header">
                             <img src="/images/icons/delivery.png" alt="Pengiriman" className="checkout-card-icon" />
@@ -156,11 +157,11 @@ export default function CheckoutForm({
                                 <p>
                                     Bunga dirangkai fresh dan diantar langsung oleh kami ke alamat tujuan setelah pesanan selesai dibuat.
                                 </p>
-                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                <div className="checkout-shipping-badges">
                                     <span className="checkout-shipping-badge checkout-shipping-badge--sameday">
                                         ✓ Langsung Diantar
                                     </span>
-                                    <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#16a34a' }}>
+                                    <span className="checkout-shipping-free">
                                         Ongkir: GRATIS
                                     </span>
                                 </div>
@@ -171,7 +172,7 @@ export default function CheckoutForm({
                         </div>
                     </div>
 
-                    {/* Metode pembayaran */}
+                    {/* Pembayaran */}
                     <div className="checkout-card">
                         <div className="checkout-card-header">
                             <img src="/images/icons/payment.png" alt="Pembayaran" className="checkout-card-icon" />
@@ -179,14 +180,14 @@ export default function CheckoutForm({
                         </div>
 
                         <div className="checkout-methods-grid">
-                            {/* Opsi 1: QRIS */}
+                            {/* QRIS */}
                             <div
                                 className={`checkout-method-opt ${paymentMethod === 'qris' ? 'checkout-method-opt--active' : ''}`}
                                 onClick={() => setPaymentMethod('qris')}
                             >
                                 <div className="checkout-method-top">
                                     <div className="checkout-method-icon-wrap">
-                                        <img src="/images/icons/logoqris.jpg" alt="QRIS" className="checkout-method-icon" style={{ borderRadius: '4px' }} />
+                                        <img src="/images/icons/logoqris.jpg" alt="QRIS" className="checkout-method-icon checkout-method-icon--qris" />
                                     </div>
                                     <div className="checkout-method-radio">
                                         {paymentMethod === 'qris' && <span className="checkout-method-radio-dot" />}
@@ -198,7 +199,7 @@ export default function CheckoutForm({
                                 </div>
                             </div>
 
-                            {/* Opsi 2: Transfer Bank */}
+                            {/* Transfer Bank */}
                             <div
                                 className={`checkout-method-opt ${paymentMethod === 'bank_transfer' ? 'checkout-method-opt--active' : ''}`}
                                 onClick={() => setPaymentMethod('bank_transfer')}
@@ -217,7 +218,7 @@ export default function CheckoutForm({
                                 </div>
                             </div>
 
-                            {/* Opsi 3: Bayar COD */}
+                            {/* COD */}
                             <div
                                 className={`checkout-method-opt ${paymentMethod === 'cod' ? 'checkout-method-opt--active' : ''}`}
                                 onClick={() => setPaymentMethod('cod')}
@@ -237,11 +238,11 @@ export default function CheckoutForm({
                             </div>
                         </div>
 
-                        {/* Pilihan bank */}
+                        {/* Bank */}
                         {paymentMethod === 'bank_transfer' && (
                             <div className="checkout-bank-selector">
                                 <h4 className="checkout-bank-selector-title">
-                                    <img src="/images/icons/bank.png" alt="Bank" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
+                                    <img src="/images/icons/bank.png" alt="Bank" className="checkout-bank-title-icon" />
                                     Pilih Bank Transfer
                                 </h4>
                                 <div className="checkout-bank-options">
@@ -268,7 +269,7 @@ export default function CheckoutForm({
                                                 <span className="checkout-bank-opt-name">{bank.name}</span>
                                             </div>
                                             {selectedBank === bank.id && (
-                                                <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#e91e63' }}>
+                                                <span className="checkout-bank-selected-label">
                                                     Dipilih ✓
                                                 </span>
                                             )}
@@ -278,7 +279,7 @@ export default function CheckoutForm({
                             </div>
                         )}
 
-                        {/* Petunjuk sebelum bayar */}
+                        {/* Info */}
                         <div className="checkout-method-pre-info">
                             {paymentMethod === 'qris' && (
                                 <span>
@@ -300,14 +301,14 @@ export default function CheckoutForm({
 
                 </div>
 
-                {/* Ringkasan pembayaran */}
+                {/* Ringkasan */}
                 <div className="cart-summary-card">
                     <h3 className="cart-summary-title">Ringkasan Pembayaran</h3>
 
-                    {/* Kode promo */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: '700', color: '#2d1724' }}>
-                            <img src="/images/icons/voucher.png" alt="Promo" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
+                    {/* Promo */}
+                    <div className="checkout-voucher-section">
+                        <div className="checkout-voucher-header">
+                            <img src="/images/icons/voucher.png" alt="Promo" className="checkout-voucher-icon" />
                             <span>Punya Kode Promo?</span>
                         </div>
                         <div className="cart-voucher-box">
@@ -324,12 +325,7 @@ export default function CheckoutForm({
                         </div>
 
                         {voucherMessage && (
-                            <div style={{
-                                fontSize: '0.82rem',
-                                fontWeight: '600',
-                                color: voucherMessage.type === 'success' ? '#16a34a' : '#dc2626',
-                                marginTop: '4px',
-                            }}>
+                            <div className={`checkout-voucher-msg ${voucherMessage.type === 'success' ? 'checkout-voucher-msg--success' : 'checkout-voucher-msg--error'}`}>
                                 {voucherMessage.text}
                             </div>
                         )}
@@ -350,12 +346,12 @@ export default function CheckoutForm({
 
                         <div className="cart-summary-line">
                             <span>Biaya Pengiriman</span>
-                            <span style={{ color: '#16a34a', fontWeight: '700' }}>GRATIS (Promo)</span>
+                            <span className="checkout-free-badge">GRATIS (Promo)</span>
                         </div>
 
                         <div className="cart-summary-line">
                             <span>Metode Pembayaran</span>
-                            <strong style={{ color: '#e91e63' }}>
+                            <strong className="checkout-method-selected-val">
                                 {paymentMethod === 'qris'
                                     ? 'QRIS'
                                     : paymentMethod === 'bank_transfer'
@@ -372,22 +368,14 @@ export default function CheckoutForm({
                         <span className="cart-summary-total-val">{formatRupiah(grandTotal)}</span>
                     </div>
 
-                    {/* Pesan error */}
+                    {/* Error */}
                     {checkoutError && (
-                        <div style={{
-                            background: '#fef2f2',
-                            border: '1px solid #fecaca',
-                            color: '#991b1b',
-                            padding: '10px 14px',
-                            borderRadius: '10px',
-                            fontSize: '0.85rem',
-                            fontWeight: '600',
-                        }}>
+                        <div className="checkout-error-box">
                             ⚠️ {checkoutError}
                         </div>
                     )}
 
-                    {/* Tombol bayar */}
+                    {/* Submit */}
                     <button
                         type="submit"
                         className="cart-checkout-btn"

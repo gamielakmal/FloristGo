@@ -259,16 +259,34 @@
     margin: 0;
 }
 
-/* Actions Strip: Socials + WhatsApp */
+/* Actions Strip: Simple Address */
 .about-actions-strip {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     width: 100%;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding-top: 10px;
+    padding-top: 14px;
     border-top: 1px dashed #eedce6;
+}
+
+.about-address-simple {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.9rem;
+    color: #4b3d46;
+    line-height: 1.5;
+}
+
+.about-address-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.about-address-simple strong {
+    color: #2d1724;
+    font-weight: 700;
 }
 
 .about-social-group {

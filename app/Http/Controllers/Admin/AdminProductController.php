@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -14,7 +16,9 @@ class AdminProductController extends Controller
     // Daftar produk & kategori
     public function index(Request $request)
     {
-        $products = Product::with('category')
+        $products = Product::with(['category', 'reviews.user'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->latest('id')
             ->get();
 
@@ -48,13 +52,36 @@ class AdminProductController extends Controller
     // Detail produk admin
     public function show($id)
     {
-        $product = Product::with('category')->findOrFail($id);
+        $product = Product::with(['category', 'reviews.user'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->findOrFail($id);
 
-        $relatedProducts = Product::with('category')
+        $sameCategory = Product::with(['category', 'reviews'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->where('is_active', true)
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
+            ->latest('id')
             ->take(4)
             ->get();
+
+        $needed = 4 - $sameCategory->count();
+        if ($needed > 0) {
+            $otherCategory = Product::with(['category', 'reviews'])
+                ->withAvg('reviews', 'rating')
+                ->withCount('reviews')
+                ->where('is_active', true)
+                ->where('category_id', '!=', $product->category_id)
+                ->where('id', '!=', $product->id)
+                ->latest('id')
+                ->take($needed)
+                ->get();
+            $relatedProducts = $sameCategory->merge($otherCategory);
+        } else {
+            $relatedProducts = $sameCategory;
+        }
 
         return Inertia::render('Admin/ProductDetailAdmin', [
             'product' => $product,
@@ -145,24 +172,45 @@ class AdminProductController extends Controller
             }
         }
 
+        // Cek status hero banner
+        $isHero = filter_var($request->input('is_hero', false), FILTER_VALIDATE_BOOLEAN);
+        if ($isHero) {
+            Product::query()->update(['is_hero' => false]);
+        }
+
+        // Cari ID sekuensial terkecil yang belum terpakai (gap-filling / reuse ID)
+        $existingIds = Product::orderBy('id')->pluck('id')->toArray();
+        $nextId = 1;
+        while (in_array($nextId, $existingIds)) {
+            $nextId++;
+        }
+
         // Simpan produk
-        $product = Product::create([
-            'category_id' => $validated['category_id'],
-            'name' => $validated['name'],
-            'slug' => $slug,
-            'harga' => $validated['harga'],
-            'stock' => $validated['stock'] ?? 10,
-            'description' => $validated['description'] ?? null,
-            'care_instructions' => $careInstructions ?: null,
-            'spesifikasi' => $spesifikasi ?: null,
-            'badge' => $validated['badge'] ?? null,
-            'img' => $imgPath,
-            'is_active' => true,
-        ]);
+        $product = new Product();
+        $product->id = $nextId;
+        $product->category_id = $validated['category_id'];
+        $product->name = $validated['name'];
+        $product->slug = $slug;
+        $product->harga = $validated['harga'];
+        $product->stock = $validated['stock'] ?? 10;
+        $product->description = $validated['description'] ?? null;
+        $product->care_instructions = $careInstructions ?: null;
+        $product->spesifikasi = $spesifikasi ?: null;
+        $product->badge = $validated['badge'] ?? null;
+        $product->is_hero = $isHero;
+        $product->img = $imgPath;
+        $product->is_active = true;
+        $product->save();
+
+        // Sesuaikan auto increment tabel produk
+        $maxId = (int) (Product::max('id') ?: 0);
+        try {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE products AUTO_INCREMENT = ' . ($maxId + 1));
+        } catch (\Throwable $e) {}
 
         $product->load('category');
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() && !$request->header('X-Inertia')) {
             return response()->json([
                 'success' => true,
                 'message' => 'Produk bunga berhasil ditambahkan ke database toko!',
@@ -170,7 +218,7 @@ class AdminProductController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.products.show', $product->id)->with('status', 'Produk bunga berhasil ditambahkan ke katalog!');
+        return redirect()->route('admin.shop')->with('status', "Produk \"{$product->name}\" berhasil ditambahkan ke katalog toko!");
     }
 
     // Ubah data produk
@@ -215,12 +263,18 @@ class AdminProductController extends Controller
 
         // Upload foto file fisik jika ada
         if ($request->hasFile('image_file')) {
+            $oldImg = $product->img;
             $file = $request->file('image_file');
             $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('images/products'), $filename);
             $product->img = '/images/products/' . $filename;
+            $this->deleteProductImageFile($oldImg, $product->id);
         } elseif (!empty($validated['img'])) {
+            $oldImg = $product->img;
             $product->img = $validated['img'];
+            if ($oldImg !== $validated['img']) {
+                $this->deleteProductImageFile($oldImg, $product->id);
+            }
         }
 
         // Parse instruksi perawatan
@@ -255,6 +309,13 @@ class AdminProductController extends Controller
         $product->care_instructions = $careInstructions ?: null;
         $product->spesifikasi = $spesifikasi ?: null;
         $product->badge = $validated['badge'] ?? null;
+        if ($request->has('is_hero')) {
+            $isHero = filter_var($request->input('is_hero'), FILTER_VALIDATE_BOOLEAN);
+            if ($isHero) {
+                Product::where('id', '!=', $product->id)->update(['is_hero' => false]);
+            }
+            $product->is_hero = $isHero;
+        }
         $product->save();
 
         $product->load('category');
@@ -275,15 +336,118 @@ class AdminProductController extends Controller
     {
         $product = Product::findOrFail($id);
         $namaProduk = $product->name;
+        $imgToDelete = $product->img;
         $product->delete();
 
-        if ($request->wantsJson()) {
+        // Hapus file fisik gambar jika merupakan gambar yang diunggah
+        $this->deleteProductImageFile($imgToDelete, $product->id);
+
+        // Reset auto_increment table produk agar id baru otomatis mengisi kembali ID yang kosong
+        $maxId = (int) (Product::max('id') ?: 0);
+        try {
+            DB::statement('ALTER TABLE products AUTO_INCREMENT = ' . ($maxId + 1));
+        } catch (\Throwable $e) {}
+
+        if ($request->wantsJson() && !$request->header('X-Inertia')) {
             return response()->json([
                 'success' => true,
                 'message' => "Produk \"{$namaProduk}\" berhasil dihapus dari database.",
             ]);
         }
 
-        return redirect()->route('admin.shop')->with('status', "Produk \"{$namaProduk}\" berhasil dihapus.");
+        return redirect()->route('admin.shop')->with('status', "Produk \"{$namaProduk}\" berhasil dihapus dari katalog toko.");
+    }
+
+    // Toggle hero banner
+    public function toggleHero(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+        $newStatus = !$product->is_hero;
+        if ($newStatus) {
+            Product::where('id', '!=', $product->id)->update(['is_hero' => false]);
+        }
+        $product->is_hero = $newStatus;
+        $product->save();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'is_hero' => $product->is_hero,
+                'message' => $product->is_hero
+                    ? "Produk \"{$product->name}\" sekarang ditampilkan di Banner Utama (Hero)!"
+                    : "Produk \"{$product->name}\" dilepas dari Banner Utama (Hero).",
+            ]);
+        }
+
+        return back()->with('status', $product->is_hero
+            ? "Produk \"{$product->name}\" sekarang ditampilkan di Banner Hero!"
+            : "Produk \"{$product->name}\" dilepas dari Banner Hero.");
+    }
+
+    /**
+     * Hapus file fisik gambar produk dari public/images/products jika merupakan file upload custom,
+     * tidak termasuk preset bawaan/seeder, dan tidak dipakai oleh produk lain.
+     */
+    protected function deleteProductImageFile(?string $imgPath, $excludeProductId = null): void
+    {
+        if (empty($imgPath)) {
+            return;
+        }
+
+        // Ambil path relatif bersih
+        $cleanPath = ltrim(parse_url($imgPath, PHP_URL_PATH) ?? $imgPath, '/\\');
+        $normalizedPath = str_replace('\\', '/', $cleanPath);
+
+        if (!str_starts_with($normalizedPath, 'images/products/')) {
+            return;
+        }
+
+        $filename = basename($normalizedPath);
+
+        // Daftar file preset bawaan yang TIDAK BOLEH dihapus
+        $protectedPresets = [
+            'buket-mawar-hati.jpg',
+            'buket-mawar-lily-pink.jpg',
+            'buket-mawar-merah.jpg',
+            'buket-uang-kipas.jpg',
+            'bunga-papan-dirgahayu.jpg',
+            'bunga-papan-duka-cita.jpg',
+            'bunga-papan-pelantikan.jpg',
+            'bunga-papan-pernikahan.jpg',
+            'bunga-papan-selamat-mewah.jpg',
+            'bunga-papan-selamat-sukses.jpg',
+            'bunga-papan-ulang-tahun.jpg',
+            'standing-flower-duka-cita.jpg',
+            'standing-flower-mawar-lily.jpg',
+            'custom-bouquet.jpg',
+        ];
+
+        if (in_array(strtolower($filename), $protectedPresets, true)) {
+            return;
+        }
+
+        // Cek apakah masih digunakan oleh produk lain
+        try {
+            $query = Product::where(function ($q) use ($imgPath, $normalizedPath) {
+                $q->where('img', $imgPath)
+                  ->orWhere('img', '/' . $normalizedPath)
+                  ->orWhere('img', 'LIKE', '%' . $imgPath);
+            });
+
+            if ($excludeProductId) {
+                $query->where('id', '!=', $excludeProductId);
+            }
+
+            if ($query->exists()) {
+                return; // Masih dipakai produk lain
+            }
+        } catch (\Throwable $e) {
+            // Lanjut hapus jika query gagal
+        }
+
+        $fullPath = public_path($normalizedPath);
+        if (File::exists($fullPath)) {
+            File::delete($fullPath);
+        }
     }
 }

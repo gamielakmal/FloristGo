@@ -4,14 +4,13 @@ import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminHero from '../../Components/Admin/AdminHero';
 import AdminStatsGrid from '../../Components/Admin/AdminStatsGrid';
 import AdminSalesChart from '../../Components/Admin/AdminSalesChart';
-import AdminCategoryDonut from '../../Components/Admin/AdminCategoryDonut';
 import AdminStoreGoals from '../../Components/Admin/AdminStoreGoals';
 import AdminOrderCard from '../../Components/Admin/AdminOrderCard';
 import AdminFooter from '../../Components/Admin/AdminFooter';
 import '../../../css/common/app.css';
 import '../../../css/admin/dashboard.css';
 
-export default function Dashboard({ orders = [] }) {
+export default function Dashboard({ orders = [], productSales = [] }) {
     const { auth } = usePage().props;
     const currentUser = auth?.user;
 
@@ -21,7 +20,7 @@ export default function Dashboard({ orders = [] }) {
     const [updatingOrderNumber, setUpdatingOrderNumber] = useState(null);
     const [alertNotice, setAlertNotice] = useState(null);
 
-    // Auto-dismiss alert 3 detik
+    // Alert Timer
     useEffect(() => {
         if (alertNotice) {
             const timer = setTimeout(() => setAlertNotice(null), 3000);
@@ -29,7 +28,7 @@ export default function Dashboard({ orders = [] }) {
         }
     }, [alertNotice]);
 
-    // Hitung pesanan 4 Tahap
+    // Hitung Pesanan
     const allCount = ordersList.length;
     const pendingCount = ordersList.filter((o) => o.status === 'pending').length;
     const dirangkaiCount = ordersList.filter((o) => ['paid', 'processing'].includes(o.status)).length;
@@ -38,12 +37,12 @@ export default function Dashboard({ orders = [] }) {
     const completedCount = ordersList.filter((o) => o.status === 'completed').length;
     const cancelledCount = ordersList.filter((o) => o.status === 'cancelled').length;
 
-    // Total pendapatan
+    // Pendapatan
     const totalRevenue = ordersList
         .filter((o) => o.status !== 'cancelled')
         .reduce((sum, o) => sum + Number(o.total_price || 0), 0);
 
-    // Filter pesanan & pencarian
+    // Filter Pesanan
     const filteredOrders = ordersList.filter((o) => {
         let matchesTab = true;
         if (activeTab === 'pending') matchesTab = o.status === 'pending';
@@ -151,17 +150,17 @@ export default function Dashboard({ orders = [] }) {
         <div className="admin-page">
             <Head title="Admin Dashboard - FloristGo Sari Florist" />
 
-            {/* Navbar admin */}
+            {/* Navbar */}
             <AdminNavbar user={currentUser} />
 
-            {/* Hero admin */}
+            {/* Hero */}
             <AdminHero user={currentUser} />
 
-            {/* Konten utama */}
+            {/* Konten */}
             <main className="admin-main">
                 <div className="container">
 
-                    {/* Statistik penjualan */}
+                    {/* Statistik */}
                     <AdminStatsGrid
                         allCount={allCount}
                         pendingCount={pendingCount}
@@ -170,17 +169,21 @@ export default function Dashboard({ orders = [] }) {
                         totalRevenue={totalRevenue}
                     />
 
-                    {/* Grafik penjualan & kategori */}
+                    {/* Grafik & Sasaran */}
                     <div className="admin-analytics-grid">
                         <div className="admin-analytics-grid__main">
                             <AdminSalesChart currentRevenue={totalRevenue} orders={ordersList} />
                         </div>
                         <div className="admin-analytics-grid__side">
-                            <AdminCategoryDonut totalRevenue={totalRevenue} orders={ordersList} />
+                            <AdminStoreGoals
+                                totalRevenue={totalRevenue}
+                                allCount={allCount}
+                                completedCount={completedCount}
+                            />
                         </div>
                     </div>
 
-                    {/* Notifikasi toast */}
+                    {/* Toast */}
                     {alertNotice && (
                         <div className="admin-alert-toast">
                             <span>✓ {alertNotice.msg}</span>
@@ -194,7 +197,7 @@ export default function Dashboard({ orders = [] }) {
                         </div>
                     )}
 
-                    {/* Transaksi & Sasaran */}
+                    {/* Transaksi */}
                     <div className="admin-bottom-grid" id="admin-orders-section">
                         {/* Pesanan */}
                         <div className="admin-card">
@@ -303,26 +306,6 @@ export default function Dashboard({ orders = [] }) {
                                         </p>
                                     </div>
                                 )}
-                            </div>
-                        </div>
-
-                        {/* Sasaran Toko */}
-                        <div className="admin-side-col">
-                            <AdminStoreGoals
-                                totalRevenue={totalRevenue}
-                                allCount={allCount}
-                                completedCount={completedCount}
-                            />
-
-                            {/* Tips Operasional */}
-                            <div className="admin-tip-card">
-                                <div className="admin-tip-card__icon">🌿</div>
-                                <div>
-                                    <h4 className="admin-tip-card__title">Tips Operasional Florist</h4>
-                                    <p className="admin-tip-card__desc">
-                                        Periksa stok bunga segar setiap pagi dan pastikan pesanan dengan status <strong>Diproses</strong> segera diperbarui saat kurir berangkat.
-                                    </p>
-                                </div>
                             </div>
                         </div>
                     </div>

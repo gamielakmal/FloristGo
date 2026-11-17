@@ -1,0 +1,496 @@
+/* ==========================================================================
+   FloristGo - Checkout Styles
+   ========================================================================== */
+
+/* Navigasi */
+.checkout-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #ffffff;
+    border: 1px solid #ebdbe5;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #2d1724;
+    cursor: pointer;
+    margin-bottom: 24px;
+    transition: all 0.15s ease;
+}
+
+.checkout-back-btn:hover {
+    background: #fff0f5;
+    border-color: #e91e63;
+}
+
+/* Card */
+.checkout-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 26px 28px;
+    box-shadow: 0 10px 40px rgba(45, 23, 36, 0.05);
+    border: 1px solid #f0e6ed;
+    margin-bottom: 24px;
+}
+
+.checkout-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #f6eff4;
+}
+
+.checkout-card-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.checkout-card-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #2d1724;
+    margin: 0;
+}
+
+/* Daftar Item */
+.checkout-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkout-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    background: #faf7f9;
+    border-radius: 12px;
+    border: 1px solid #f2e9ef;
+}
+
+.checkout-item-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #ffffff;
+    border: 1px solid #ebdbe5;
+    flex-shrink: 0;
+}
+
+.checkout-item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkout-item-name {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #2d1724;
+    margin: 0 0 4px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.checkout-item-meta {
+    font-size: 0.8rem;
+    color: #8c7885;
+}
+
+.checkout-item-price {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #e91e63;
+    white-space: nowrap;
+}
+
+/* Form Input */
+.checkout-address-group {
+    margin-bottom: 14px;
+}
+
+/* Pengiriman */
+.checkout-shipping-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: linear-gradient(135deg, #fdf8fb 0%, #fff0f5 100%);
+    border: 1.5px solid #f9cce0;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.checkout-shipping-img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.checkout-shipping-text h4 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #2d1724;
+    margin: 0 0 4px 0;
+}
+
+.checkout-shipping-text p {
+    font-size: 0.85rem;
+    color: #6d6268;
+    margin: 0 0 6px 0;
+    line-height: 1.45;
+}
+
+.checkout-shipping-badges {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.checkout-shipping-free {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #16a34a;
+}
+
+.checkout-shipping-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+.checkout-shipping-badge--sameday {
+    color: #15803d;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+.checkout-shipping-time-note {
+    font-size: 0.8rem;
+    color: #6d6268;
+    margin: 6px 0 0 0;
+    line-height: 1.45;
+}
+
+/* Metode Bayar */
+.checkout-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.checkout-method-opt {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 2px solid #eedee8;
+    background: #faf8fa;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+    position: relative;
+}
+
+.checkout-method-opt:hover {
+    border-color: #f48fb1;
+    background: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(45, 23, 36, 0.05);
+}
+
+.checkout-method-opt--active {
+    border-color: #e91e63;
+    background: #fff7fa;
+    box-shadow: 0 6px 20px rgba(233, 30, 99, 0.12);
+}
+
+.checkout-method-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.checkout-method-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #eedee8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.checkout-method-opt--active .checkout-method-icon-wrap {
+    border-color: #fce7f3;
+}
+
+.checkout-method-icon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
+.checkout-method-icon--qris {
+    border-radius: 4px;
+}
+
+.checkout-method-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #d5c4cf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.checkout-method-opt--active .checkout-method-radio {
+    border-color: #e91e63;
+    background: #e91e63;
+}
+
+.checkout-method-radio-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.checkout-method-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.checkout-method-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #2d1724;
+    margin: 0;
+}
+
+.checkout-method-desc {
+    font-size: 0.76rem;
+    color: #8c7885;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Bank */
+.checkout-bank-selector {
+    background: #ffffff;
+    border: 1.5px solid #eedee8;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+}
+
+.checkout-bank-selector-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #2d1724;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.checkout-bank-title-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.checkout-bank-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.checkout-bank-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #eedee8;
+    background: #faf8fa;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.checkout-bank-opt:hover {
+    border-color: #f48fb1;
+    background: #ffffff;
+}
+
+.checkout-bank-opt--active {
+    border-color: #e91e63;
+    background: #fff7fa;
+}
+
+.checkout-bank-opt-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.checkout-bank-opt-radio {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #d5c4cf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.checkout-bank-opt--active .checkout-bank-opt-radio {
+    border-color: #e91e63;
+    background: #e91e63;
+}
+
+.checkout-bank-opt-radio-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.checkout-bank-opt-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #2d1724;
+}
+
+.checkout-bank-logo-wrap {
+    width: 68px;
+    height: 34px;
+    background: #ffffff;
+    border: 1px solid #ebdbe5;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 6px;
+    box-shadow: 0 1px 4px rgba(45, 23, 36, 0.05);
+    flex-shrink: 0;
+}
+
+.checkout-bank-logo-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.checkout-bank-selected-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #e91e63;
+}
+
+.checkout-method-pre-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #fdf2f8;
+    border: 1px solid #fce7f3;
+    color: #831843;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.checkout-method-pre-info strong {
+    color: #e91e63;
+}
+
+/* Promo */
+.checkout-voucher-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.checkout-voucher-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #2d1724;
+}
+
+.checkout-voucher-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.checkout-voucher-msg {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.checkout-voucher-msg--success {
+    color: #16a34a;
+}
+
+.checkout-voucher-msg--error {
+    color: #dc2626;
+}
+
+/* Ringkasan & Total */
+.checkout-free-badge {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+.checkout-method-selected-val {
+    color: #e91e63;
+}
+
+.checkout-error-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Responsif */
+@media (max-width: 640px) {
+    .checkout-methods-grid {
+        grid-template-columns: 1fr;
+    }
+}

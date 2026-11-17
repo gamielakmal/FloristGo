@@ -1,7 +1,7 @@
 import React from 'react';
 import '../../../css/guest/about.css';
 
-const ABOUT_IMAGE = '/images/icons/logo.jpg';
+const ABOUT_IMAGE = '/images/icons/logo.png';
 
 const FEATURES = [
     {
@@ -18,20 +18,7 @@ const FEATURES = [
     },
 ];
 
-const SOCIAL_LINKS = [
-    {
-        name: 'Instagram',
-        handle: '@gamiel44',
-        href: 'https://www.instagram.com/gamiel44',
-        icon: '/images/icons/logoinstagram.jpg',
-    },
-    {
-        name: 'TikTok',
-        handle: '@gamielakmalnabilasyama',
-        href: 'https://www.tiktok.com/@gamielakmalnabilasyama',
-        icon: '/images/icons/logotiktok.jpg',
-    },
-];
+const STORE_ADDRESS = 'Jl. Kemang Raya No. 45B, Mampang Prapatan, Jakarta Selatan';
 
 export default function About() {
     return (
@@ -82,7 +69,7 @@ export default function About() {
 
                     {/* Description */}
                     <p className="about-desc">
-                        Selamat datang di <strong>FloristGo</strong> (Sari Florist). Kami adalah butik bunga yang berdedikasi untuk menemani setiap perayaan dan momen berharga Anda. Mulai dari buket wisuda, pernikahan, anniversary, hingga hampers kado eksklusif, setiap rangkaian bunga kami persiapkan dengan sentuhan seni dan ketulusan hati.
+                        Selamat datang di <strong>FloristGo</strong> (Sari Florist). Kami adalah butik bunga yang berdedikasi untuk menemani setiap perayaan dan momen berharga Anda. Mulai dari buket bunga, bunga papan, standing flower, hingga buket uang istimewa, setiap rangkaian bunga kami persiapkan dengan sentuhan seni dan ketulusan hati.
                     </p>
 
                     {/* Fitur */}
@@ -97,24 +84,17 @@ export default function About() {
                         ))}
                     </div>
 
-                    {/* Social Strip */}
+                    {/* Alamat Toko */}
                     <div className="about-actions-strip">
-                        <div className="about-social-group">
-                            {SOCIAL_LINKS.map((social) => (
-                                <a
-                                    key={social.name}
-                                    href={social.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="about-social-pill"
-                                    title={social.name}
-                                >
-                                    {social.icon ? (
-                                        <img src={social.icon} alt={social.name} className="about-social-icon" />
-                                    ) : null}
-                                    <span>{social.name}</span>
-                                </a>
-                            ))}
+                        <div className="about-address-simple">
+                            <img
+                                src="/images/icons/lokasi.png"
+                                alt="Lokasi Toko"
+                                className="about-address-icon"
+                            />
+                            <span>
+                                <strong>Alamat Toko:</strong> {STORE_ADDRESS}
+                            </span>
                         </div>
                     </div>
                 </div>

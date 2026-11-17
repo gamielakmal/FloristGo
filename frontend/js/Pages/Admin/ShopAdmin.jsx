@@ -84,6 +84,13 @@ export default function AdminShop({ products = [], categories = [], status }) {
         setProductList(products);
     }, [products]);
 
+    // Update toast saat menerima pesan status dari redirect backend
+    useEffect(() => {
+        if (status) {
+            setToast({ type: 'success', message: status });
+        }
+    }, [status]);
+
     // Reset pagination saat filter berubah
     useEffect(() => {
         setPage(1);
@@ -171,6 +178,32 @@ export default function AdminShop({ products = [], categories = [], status }) {
             alert('Terjadi kesalahan saat menghapus produk.');
         } finally {
             setIsDeleting(false);
+        }
+    };
+
+    const handleToggleHero = async (productId) => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        try {
+            const res = await fetch(`/admin/products/${productId}/toggle-hero`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                setProductList((prev) =>
+                    prev.map((item) => ({
+                        ...item,
+                        is_hero: item.id === productId ? data.is_hero : (data.is_hero ? false : item.is_hero),
+                    }))
+                );
+                setToast({ type: 'success', message: data.message });
+            }
+        } catch (e) {
+            alert('Gagal mengubah status Hero.');
         }
     };
 
@@ -337,6 +370,25 @@ export default function AdminShop({ products = [], categories = [], status }) {
                                                     <span className={`admin-prod-card__stock-pill ${isLowStock ? 'admin-prod-card__stock-pill--low' : ''}`}>
                                                         Stok: {product.stock}
                                                     </span>
+                                                    {product.is_hero && (
+                                                        <span
+                                                            style={{
+                                                                position: 'absolute',
+                                                                bottom: '12px',
+                                                                left: '12px',
+                                                                background: 'linear-gradient(135deg, #e91e63, #c2185b)',
+                                                                color: '#ffffff',
+                                                                fontSize: '0.7rem',
+                                                                fontWeight: 800,
+                                                                padding: '3px 9px',
+                                                                borderRadius: '20px',
+                                                                boxShadow: '0 2px 6px rgba(233,30,99,0.4)',
+                                                                letterSpacing: '0.04em',
+                                                            }}
+                                                        >
+                                                            🌟 HERO
+                                                        </span>
+                                                    )}
                                                 </div>
 
                                                 {/* Info produk */}
@@ -344,6 +396,15 @@ export default function AdminShop({ products = [], categories = [], status }) {
                                                     <span className="admin-prod-card__cat">{catName}</span>
                                                     <h3 className="admin-prod-card__name">{product.name}</h3>
                                                     <div className="admin-prod-card__price">{formatRupiah(product.harga)}</div>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', margin: '4px 0 6px', fontSize: '0.82rem' }}>
+                                                        <span style={{ color: '#f59e0b', fontSize: '0.95rem' }}>★</span>
+                                                        <strong style={{ color: '#b45309' }}>
+                                                            {product.reviews_avg_rating ? Number(product.reviews_avg_rating).toFixed(1) : (product.average_rating > 0 ? Number(product.average_rating).toFixed(1) : '5.0')}
+                                                        </strong>
+                                                        <span style={{ color: '#6b7280', fontSize: '0.78rem' }}>
+                                                            ({product.reviews_count || product.reviews?.length || 0} ulasan)
+                                                        </span>
+                                                    </div>
                                                     <p className="admin-prod-card__desc">
                                                         {product.description || 'Rangkaian bunga segar berkualitas pilihan florist profesional FloristGo.'}
                                                     </p>
@@ -366,6 +427,23 @@ export default function AdminShop({ products = [], categories = [], status }) {
                                                         >
                                                             Edit
                                                         </Link>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleToggleHero(product.id)}
+                                                            className="admin-card-btn"
+                                                            style={{
+                                                                background: product.is_hero ? '#e91e63' : '#ffffff',
+                                                                color: product.is_hero ? '#ffffff' : '#c2185b',
+                                                                border: '1px solid #e91e63',
+                                                                fontWeight: 700,
+                                                                fontSize: '0.78rem',
+                                                                cursor: 'pointer',
+                                                                padding: '6px 10px',
+                                                            }}
+                                                            title={product.is_hero ? 'Sedang aktif sebagai Hero Banner Beranda' : 'Jadikan produk ini Hero Banner Beranda'}
+                                                        >
+                                                            {product.is_hero ? '★ Hero' : '☆ Hero'}
+                                                        </button>
                                                         <button
                                                             type="button"
                                                             onClick={() => setProductToDelete(product)}
@@ -426,12 +504,8 @@ export default function AdminShop({ products = [], categories = [], status }) {
                         textAlign: 'center',
                         boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
                     }}>
-                        <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#fee2e2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                <line x1="12" y1="9" x2="12" y2="13"></line>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                            </svg>
+                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#fff0f5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                            <img src="/images/icons/warning.png" alt="Peringatan" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                         </div>
                         <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1f1f1f', marginBottom: '8px' }}>
                             Hapus Produk Ini?

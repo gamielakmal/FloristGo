@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -22,7 +23,12 @@ class AdminStockController extends Controller
 
         $categories = Category::all();
 
-        // Hitung metrik inventaris
+        // Pesanan
+        $orders = Order::with(['items.product.category'])
+            ->latest()
+            ->get();
+
+        // Metrik
         $totalItems = $products->count();
         $totalUnits = (int) $products->sum('stock');
         $outOfStockCount = $products->where('stock', '<=', 0)->count();
@@ -41,12 +47,52 @@ class AdminStockController extends Controller
             'totalValuation' => $totalValuation,
         ];
 
+        // Rekapitulasi Penjualan
+        $productSales = $products
+            ->map(function ($product) use ($orders) {
+                $totalSold = 0;
+                $totalRevenueItem = 0;
+
+                foreach ($orders as $order) {
+                    if ($order->status === 'cancelled') {
+                        continue;
+                    }
+
+                    if ($order->items) {
+                        foreach ($order->items as $item) {
+                            if ($item->product_id === $product->id) {
+                                $qty = (int) ($item->quantity ?? 1);
+                                $unitPrice = (float) ($item->price ?? $product->harga ?? 0);
+                                $subtotal = (float) ($item->subtotal ?? ($unitPrice * $qty));
+                                $totalSold += $qty;
+                                $totalRevenueItem += $subtotal;
+                            }
+                        }
+                    }
+                }
+
+                return [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'category' => $product->category->name ?? 'Buket Bunga',
+                    'price' => (float) $product->harga,
+                    'stock' => (int) $product->stock,
+                    'image' => $product->img,
+                    'total_sold' => $totalSold,
+                    'total_revenue' => $totalRevenueItem,
+                ];
+            })
+            ->sortByDesc('total_sold')
+            ->values();
+
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'products' => $products,
                 'categories' => $categories,
                 'stats' => $stats,
+                'productSales' => $productSales,
+                'orders' => $orders,
             ]);
         }
 
@@ -54,6 +100,8 @@ class AdminStockController extends Controller
             'products' => $products,
             'categories' => $categories,
             'stats' => $stats,
+            'productSales' => $productSales,
+            'orders' => $orders,
         ]);
     }
 

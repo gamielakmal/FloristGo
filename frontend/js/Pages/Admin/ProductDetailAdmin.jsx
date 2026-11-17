@@ -32,28 +32,6 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
         );
     }
 
-    // Parse care instructions
-    const careInstructions = Array.isArray(product.care_instructions) && product.care_instructions.length > 0
-        ? product.care_instructions
-        : [
-            'Potong batang bunga 1-2 cm secara diagonal (45 derajat) sebelum diletakkan di vas air.',
-            'Gunakan air bersih bersuhu sejuk dan campurkan serbuk pengawet bunga (flower food).',
-            'Ganti air pada vas secara berkala setiap 1-2 hari.',
-            'Jauhkan dari sinar matahari langsung, hawa panas dapur, dan hembusan angin langsung AC.'
-        ];
-
-    // Parse spesifikasi
-    const spesifikasi = (product.spesifikasi && typeof product.spesifikasi === 'object')
-        ? product.spesifikasi
-        : {
-            bungaUtama: 'Mawar Semi-Holland Segar',
-            pendamping: "Baby's Breath & Daun Eucalyptus Segar",
-            ketahanan: '3 - 7 Hari (dalam suhu ruangan)',
-            wrapping: 'Kertas Waterproof Premium Korea & Pita Satin',
-            bonus: 'Free Custom Greeting Card & Flower Food Pack',
-            pengiriman: 'Bisa Instant Courier (Grab / Gojek) & Kurir Florist'
-        };
-
     const handleDelete = () => {
         setIsDeleting(true);
         router.delete(`/admin/products/${product.id}`, {
@@ -92,12 +70,9 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                             <Link
                                 href={`/admin/products/${product.id}/edit`}
                                 className="prod-add-cart-btn"
-                                style={{ background: '#e91e63', color: '#ffffff', textDecoration: 'none', padding: '10px 22px', fontSize: '0.9rem' }}
+                                style={{ background: '#e91e63', color: '#ffffff', textDecoration: 'none', padding: '10px 22px', fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                             >
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
+                                <img src="/images/icons/edit1.png" alt="" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
                                 <span>Edit Produk Ini</span>
                             </Link>
 
@@ -168,17 +143,6 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                     </span>
                                 )}
                             </div>
-
-                            {/* Foto Thumbnail */}
-                            <div className="prod-detail-thumbs">
-                                <button
-                                    type="button"
-                                    className="prod-thumb-btn prod-thumb-btn--active"
-                                    onClick={() => setSelectedImage(product.img)}
-                                >
-                                    <img src={product.img || '/images/products/classic-mawar.jpg'} alt="" className="prod-thumb-img" onError={(e) => { e.currentTarget.src = '/images/products/classic-mawar.jpg'; }} />
-                                </button>
-                            </div>
                         </div>
 
                         {/* Kolom Kanan: Informasi Produk & Tabs (Menyatu Sempurna) */}
@@ -192,6 +156,13 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                 </span>
                                 <span className="prod-detail-tag prod-detail-tag--featured">
                                     SKU #{product.id}
+                                </span>
+                                <span className="prod-detail-tag" style={{ background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 700 }}>
+                                    <span>⭐</span>
+                                    <span>{product.reviews_avg_rating ? Number(product.reviews_avg_rating).toFixed(1) : (product.average_rating > 0 ? Number(product.average_rating).toFixed(1) : '5.0')}</span>
+                                    <span style={{ color: '#92400e', fontWeight: 500, fontSize: '0.75rem' }}>
+                                        ({product.reviews_count || product.reviews?.length || 0} Ulasan)
+                                    </span>
                                 </span>
                             </div>
 
@@ -238,10 +209,7 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                             boxShadow: '0 4px 12px rgba(233,30,99,0.3)'
                                         }}
                                     >
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                        </svg>
+                                        <img src="/images/icons/edit1.png" alt="" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
                                         <span>Edit Data</span>
                                     </Link>
 
@@ -283,10 +251,7 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                             cursor: 'pointer'
                                         }}
                                     >
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        </svg>
+                                        <img src="/images/icons/trash.png" alt="" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
                                         <span>Hapus</span>
                                     </button>
                                 </div>
@@ -308,13 +273,13 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
 
                                     <button
                                         type="button"
-                                        className={`prod-tab-btn ${activeTab === 'spesifikasi' ? 'prod-tab-btn--active' : ''}`}
-                                        onClick={() => setActiveTab('spesifikasi')}
+                                        className={`prod-tab-btn ${activeTab === 'ulasan' ? 'prod-tab-btn--active' : ''}`}
+                                        onClick={() => setActiveTab('ulasan')}
                                         role="tab"
-                                        aria-selected={activeTab === 'spesifikasi'}
+                                        aria-selected={activeTab === 'ulasan'}
                                     >
-                                        <img src="/images/icons/info.png" alt="" style={{ width: '18px', height: '18px' }} />
-                                        <span>Spesifikasi &amp; Perawatan</span>
+                                        <span style={{ fontSize: '1rem' }}>⭐</span>
+                                        <span>Ulasan &amp; Rating ({product.reviews_count || product.reviews?.length || 0})</span>
                                     </button>
                                 </div>
 
@@ -324,45 +289,121 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                             <p className="prod-desc-text">
                                                 {product.description || 'Tidak ada deskripsi rinci untuk produk bunga ini.'}
                                             </p>
-                                            <div className="prod-care-section">
-                                                <div className="prod-care-title">Care Instruction (Cara Merawat Bunga):</div>
-                                                <ul className="prod-care-list">
-                                                    {careInstructions.map((instruction, idx) => (
-                                                        <li key={idx}>{instruction}</li>
-                                                    ))}
-                                                </ul>
-                                            </div>
+
+                                            {(product.badge === 'Custom' || (product.name && product.name.toLowerCase().includes('custom'))) && (
+                                                <div className="prod-custom-consultation-card">
+                                                    <div className="prod-custom-consultation-header">
+                                                        <img src="/images/icons/logowa.jpg" alt="WhatsApp" style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }} />
+                                                        <h4 className="prod-custom-consultation-title">Layanan Request Custom via WhatsApp</h4>
+                                                    </div>
+                                                    <p className="prod-custom-consultation-desc">
+                                                        Produk ini melayani pesanan custom sesuai permintaan pelanggan dengan konsultasi spesifikasi lanjutan via WhatsApp Sari Florist (0895-3858-32576).
+                                                    </p>
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <div className="prod-tab-pane">
-                                            <table className="prod-specs-table">
-                                                <tbody>
-                                                    <tr>
-                                                        <td className="prod-specs-key">Bunga Utama</td>
-                                                        <td className="prod-specs-val">{spesifikasi.bungaUtama || '-'}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="prod-specs-key">Bunga Pendamping</td>
-                                                        <td className="prod-specs-val">{spesifikasi.pendamping || '-'}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="prod-specs-key">Ketahanan Kesegaran</td>
-                                                        <td className="prod-specs-val">{spesifikasi.ketahanan || '-'}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="prod-specs-key">Wrapping Material</td>
-                                                        <td className="prod-specs-val">{spesifikasi.wrapping || '-'}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="prod-specs-key">Bonus Tambahan</td>
-                                                        <td className="prod-specs-val">{spesifikasi.bonus || '-'}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="prod-specs-key">Metode Pengiriman</td>
-                                                        <td className="prod-specs-val">{spesifikasi.pengiriman || '-'}</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '12px', padding: '16px 20px', marginBottom: '20px' }}>
+                                                <div>
+                                                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Rata-rata Rating Produk</div>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                                                        <span style={{ fontSize: '2rem', fontWeight: 900, color: '#b45309', lineHeight: 1 }}>
+                                                            {product.reviews_avg_rating ? Number(product.reviews_avg_rating).toFixed(1) : (product.average_rating > 0 ? Number(product.average_rating).toFixed(1) : '5.0')}
+                                                        </span>
+                                                        <div>
+                                                            <div style={{ color: '#f59e0b', fontSize: '1.2rem', lineHeight: 1 }}>
+                                                                {'★'.repeat(Math.round(product.reviews_avg_rating || product.average_rating || 5))}
+                                                                {'☆'.repeat(5 - Math.round(product.reviews_avg_rating || product.average_rating || 5))}
+                                                            </div>
+                                                            <div style={{ fontSize: '0.78rem', color: '#78350f', marginTop: '2px' }}>
+                                                                Berdasarkan {product.reviews_count || product.reviews?.length || 0} ulasan pelanggan
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Daftar Ulasan */}
+                                            {product.reviews && product.reviews.length > 0 ? (
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                                    {product.reviews.map((rev) => {
+                                                        const avatarSrc = rev.avatar_url || rev.user?.avatar || rev.customer_avatar || null;
+                                                        const initialLetter = (rev.customer_name || rev.user?.name || 'P')[0].toUpperCase();
+                                                        return (
+                                                            <div key={rev.id} style={{ background: '#ffffff', border: '1px solid #f3f4f6', borderRadius: '12px', padding: '16px', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+                                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                        <div style={{ position: 'relative', width: '38px', height: '38px', flexShrink: 0 }}>
+                                                                            {avatarSrc ? (
+                                                                                <img
+                                                                                    src={avatarSrc}
+                                                                                    alt={rev.customer_name || rev.user?.name || 'Pelanggan'}
+                                                                                    referrerPolicy="no-referrer"
+                                                                                    style={{
+                                                                                        width: '100%',
+                                                                                        height: '100%',
+                                                                                        borderRadius: '50%',
+                                                                                        objectFit: 'cover',
+                                                                                        border: '1.5px solid #fbcfe8',
+                                                                                        display: 'block'
+                                                                                    }}
+                                                                                    onError={(e) => {
+                                                                                        e.currentTarget.style.display = 'none';
+                                                                                        if (e.currentTarget.nextElementSibling) {
+                                                                                            e.currentTarget.nextElementSibling.style.display = 'flex';
+                                                                                        }
+                                                                                    }}
+                                                                                />
+                                                                            ) : null}
+                                                                            <div
+                                                                                style={{
+                                                                                    width: '100%',
+                                                                                    height: '100%',
+                                                                                    borderRadius: '50%',
+                                                                                    background: '#fce7f3',
+                                                                                    color: '#be185d',
+                                                                                    display: avatarSrc ? 'none' : 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'center',
+                                                                                    fontWeight: 700,
+                                                                                    fontSize: '0.9rem',
+                                                                                    border: '1.5px solid #fbcfe8'
+                                                                                }}
+                                                                            >
+                                                                                {initialLetter}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div>
+                                                                            <strong style={{ fontSize: '0.92rem', color: '#1f2937', display: 'block' }}>
+                                                                                {rev.customer_name || rev.user?.name || 'Pelanggan Florist'}
+                                                                            </strong>
+                                                                            <span style={{ display: 'block', fontSize: '0.75rem', color: '#9ca3af', marginTop: '2px' }}>
+                                                                                {rev.created_at ? new Date(rev.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div style={{ color: '#f59e0b', fontSize: '1.1rem', letterSpacing: '1px' }}>
+                                                                        {'★'.repeat(rev.rating)}
+                                                                        {'☆'.repeat(5 - rev.rating)}
+                                                                    </div>
+                                                                </div>
+                                                                <p style={{ margin: '8px 0 0', fontSize: '0.88rem', color: '#4b5563', lineHeight: 1.55 }}>
+                                                                    {rev.comment || <em style={{ color: '#9ca3af' }}>Tidak ada komentar tertulis.</em>}
+                                                                </p>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ) : (
+                                                <div style={{ textAlign: 'center', padding: '36px 20px', background: '#fafafa', borderRadius: '12px', border: '1px dashed #e5e7eb' }}>
+                                                    <div style={{ fontSize: '2rem', marginBottom: '8px' }}>💐</div>
+                                                    <h4 style={{ margin: '0 0 4px', color: '#374151', fontSize: '0.95rem' }}>Belum Ada Ulasan Pembeli</h4>
+                                                    <p style={{ margin: 0, color: '#9ca3af', fontSize: '0.82rem' }}>
+                                                        Ulasan dan penilaian dari pembeli untuk bunga ini akan otomatis ditampilkan di sini setelah pesanan diselesaikan.
+                                                    </p>
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
@@ -394,12 +435,8 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                         textAlign: 'center',
                         boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
                     }}>
-                        <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#fee2e2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                                <line x1="12" y1="9" x2="12" y2="13"></line>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                            </svg>
+                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#fff0f5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                            <img src="/images/icons/warning.png" alt="Peringatan" style={{ width: '36px', height: '36px', objectFit: 'contain' }} />
                         </div>
                         <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1f1f1f', marginBottom: '8px' }}>
                             Hapus Produk Ini?

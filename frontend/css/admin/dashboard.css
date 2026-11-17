@@ -178,7 +178,7 @@
    ========================================================================== */
 .admin-analytics-grid {
     display: grid;
-    grid-template-columns: 1.55fr 1fr;
+    grid-template-columns: 1.15fr 1fr;
     gap: 24px;
     margin-bottom: 32px;
 }
@@ -292,112 +292,231 @@
     stroke-width: 3;
 }
 
-/* Donut Chart Wrapper */
-.admin-donut-wrapper {
+/* ==========================================================================
+   Tabel Hasil Penjualan Produk (Sales Table Card)
+   ========================================================================== */
+.admin-sales-card {
     display: flex;
-    align-items: center;
-    gap: 24px;
-    flex: 1;
-    margin-top: 10px;
+    flex-direction: column;
+    height: 100%;
 }
 
-.admin-donut-chart {
-    position: relative;
-    width: 180px;
-    height: 180px;
+.admin-sales-card__subtitle {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-top: 3px;
+    margin-bottom: 0;
+    font-weight: 500;
+}
+
+.admin-sales-btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #be185d 0%, #9f1239 100%);
+    color: #ffffff;
+    font-family: var(--font-body, 'Inter', sans-serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(159, 18, 57, 0.2);
+    transition: all 0.2s ease;
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
-.admin-donut-svg {
-    transform: rotate(0deg);
+.admin-sales-btn-pdf:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(159, 18, 57, 0.32);
+    opacity: 0.95;
 }
 
-.admin-donut-slice {
-    transition: stroke-width 0.2s ease;
+.admin-sales-btn-pdf:active {
+    transform: translateY(0);
 }
 
-.admin-donut-slice:hover {
-    stroke-width: 24;
-}
-
-.admin-donut-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    pointer-events: none;
-}
-
-.admin-donut-center__amount {
-    font-family: var(--font-heading, 'Poppins', sans-serif);
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #2d1724;
-    line-height: 1.2;
-}
-
-.admin-donut-center__label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #8f8892;
-    margin-top: 2px;
-}
-
-/* Donut Legend */
-.admin-donut-legend {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.admin-sales-table-wrapper {
     flex: 1;
+    max-height: 290px;
+    overflow-y: auto;
+    overflow-x: auto;
+    margin-top: 14px;
+    border: 1px solid #f1e7ee;
+    border-radius: 12px;
+    background: #ffffff;
 }
 
-.admin-donut-legend__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.admin-sales-table-wrapper::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.admin-sales-table-wrapper::-webkit-scrollbar-track {
+    background: #faf7f9;
+}
+
+.admin-sales-table-wrapper::-webkit-scrollbar-thumb {
+    background: #e2d8e0;
+    border-radius: 4px;
+}
+
+.admin-sales-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
     font-size: 0.8rem;
 }
 
-.admin-donut-legend__left {
+.admin-sales-table__th {
+    padding: 10px 12px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #831843;
+    background: #fdf2f8;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 1px solid #fbcfe8;
+}
+
+.admin-sales-table__th--left {
+    text-align: left;
+}
+
+.admin-sales-table__th--center {
+    text-align: center;
+}
+
+.admin-sales-table__th--right {
+    text-align: right;
+}
+
+.admin-sales-table__tr {
+    border-bottom: 1px solid #f7edf4;
+    transition: background-color 0.15s ease;
+}
+
+.admin-sales-table__tr:hover {
+    background-color: #fdf8fb;
+}
+
+.admin-sales-table__td {
+    padding: 9px 12px;
+    vertical-align: middle;
+}
+
+.admin-sales-table__td--center {
+    text-align: center;
+}
+
+.admin-sales-table__td--right {
+    text-align: right;
+}
+
+.admin-sales-table__product-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-.admin-donut-legend__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+.admin-sales-table__img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #ede5ec;
     flex-shrink: 0;
+    background-color: #fdf2f8;
 }
 
-.admin-donut-legend__name {
-    color: #4b474e;
-    font-weight: 500;
-    max-width: 140px;
+.admin-sales-table__product-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-sales-table__product-name {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.8rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 140px;
 }
 
-.admin-donut-legend__pct {
+.admin-sales-table__product-cat {
+    font-size: 0.68rem;
+    color: #64748b;
+    font-weight: 500;
+    margin-top: 1px;
+}
+
+.admin-sales-table__price {
+    font-size: 0.75rem;
+    color: #475569;
+    font-weight: 500;
+}
+
+.admin-sales-table__sold-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    background: #fff1f2;
+    color: #be185d;
+    border-radius: 6px;
     font-weight: 700;
-    color: #2d1724;
+    font-size: 0.72rem;
+    border: 1px solid #ffe4e6;
+}
+
+.admin-sales-table__revenue {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #9f1239;
+}
+
+.admin-sales-table__empty {
+    text-align: center;
+    padding: 36px 16px;
+    color: #8f8892;
+    font-size: 0.82rem;
+}
+
+.admin-sales-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1e7ee;
+    font-size: 0.74rem;
+    color: #64748b;
+}
+
+.admin-sales-card__footer-label {
+    font-weight: 600;
+    color: #475569;
+}
+
+.admin-sales-card__footer-total {
+    color: #334155;
+}
+
+.admin-sales-card__footer-total strong {
+    color: #9f1239;
+    font-weight: 700;
 }
 
 /* ==========================================================================
-   3. Bottom Grid: Orders Management & Store Goals
+   3. Bottom Grid: Orders Management (Full Width)
    ========================================================================== */
 .admin-bottom-grid {
-    display: grid;
-    grid-template-columns: 1.8fr 1.2fr;
-    gap: 24px;
+    display: block;
+    width: 100%;
 }
 
 .admin-side-col {
@@ -784,6 +903,32 @@
     border: 1px solid #fecaca;
 }
 
+/* Payment Method Badge */
+.admin-order-pay-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.admin-order-pay-badge--cod {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.admin-order-pay-badge--bank_transfer {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.admin-order-pay-badge--qris {
+    background: #fdf2f8;
+    color: #be185d;
+    border: 1px solid #fbcfe8;
+}
+
 /* Order Actions */
 .admin-order-actions-wrap {
     display: flex;
@@ -928,9 +1073,8 @@
         grid-template-columns: 1fr;
     }
 
-    .admin-donut-wrapper {
-        flex-direction: column;
-        align-items: flex-start;
+    .admin-sales-table__product-name {
+        max-width: 110px;
     }
 
     .admin-order-item {
@@ -940,6 +1084,11 @@
 
     .admin-order-actions-wrap {
         align-items: flex-start;
+    }
+
+    .admin-order-subactions {
+        justify-content: flex-start;
+        width: 100%;
     }
 
     .admin-card__header {
@@ -953,4 +1102,135 @@
     .admin-search-wrap {
         width: 100%;
     }
+}
+
+/* Status Order Utilities */
+.admin-order-completed-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.admin-order-completed-title {
+    font-size: 0.82rem;
+    color: #16a34a;
+    font-weight: 700;
+}
+
+.admin-order-completed-badge {
+    font-size: 0.72rem;
+    color: #059669;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+}
+
+.admin-order-cancelled-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.admin-order-cancelled-title {
+    font-size: 0.82rem;
+    color: #991b1b;
+    font-weight: 700;
+}
+
+.admin-order-btn-delete {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    transition: background 0.15s ease;
+}
+
+.admin-order-btn-delete:hover {
+    background: #fecaca;
+}
+
+/* Subaction Row */
+.admin-order-subactions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.admin-order-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-order-select-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.admin-order-select {
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2d1724;
+    background-color: #faf7f9;
+    border: 1px solid #e2dce1;
+    border-radius: 8px;
+    padding: 6px 30px 6px 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.admin-order-select:hover:not(:disabled) {
+    border-color: #cbd5e1;
+    background-color: #ffffff;
+}
+
+.admin-order-select:focus {
+    border-color: #e91e63;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.08);
+}
+
+.admin-order-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: #f1f5f9;
+}
+
+.admin-order-track-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.admin-order-track-link:hover {
+    color: #e91e63;
+    text-decoration: underline;
 }

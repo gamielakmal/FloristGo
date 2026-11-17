@@ -2,10 +2,18 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Head, usePage } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
+import AdminProductSalesTable from '../../Components/Admin/AdminProductSalesTable';
 import '../../../css/common/app.css';
+import '../../../css/admin/dashboard.css';
 import '../../../css/admin/stock.css';
 
-export default function Stock({ products = [], categories = [], stats: initialStats = {} }) {
+export default function Stock({
+    products = [],
+    categories = [],
+    stats: initialStats = {},
+    productSales = [],
+    orders = [],
+}) {
     const { auth } = usePage().props;
     const currentUser = auth?.user;
 
@@ -210,9 +218,292 @@ export default function Stock({ products = [], categories = [], stats: initialSt
         return result;
     }, [productsList, searchQuery, selectedCategory, statusFilter, sortBy]);
 
+    // Fungsi unduh PDF laporan stok
+    const handleDownloadStockPDF = () => {
+        const printWindow = window.open('', '_blank', 'width=950,height=750');
+        if (!printWindow) {
+            alert('Mohon izinkan popup di browser Anda untuk mengunduh laporan PDF.');
+            return;
+        }
+
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+        const formattedTime = now.toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+
+        // Gunakan data produk saat ini (sesuai filter jika ada, atau seluruh list produk)
+        const dataToPrint = filteredProducts.length > 0 ? filteredProducts : productsList;
+
+        const tableRowsHtml = dataToPrint
+            .map((item, index) => {
+                const isEven = index % 2 === 0;
+                const stock = Number(item.stock || 0);
+                const price = Number(item.harga || 0);
+                const subtotal = stock * price;
+                let statusLabel = 'Aman';
+                let statusColor = '#059669';
+                let statusBg = '#ecfdf5';
+
+                if (stock <= 0) {
+                    statusLabel = 'Habis';
+                    statusColor = '#dc2626';
+                    statusBg = '#fef2f2';
+                } else if (stock <= 10) {
+                    statusLabel = 'Menipis';
+                    statusColor = '#d97706';
+                    statusBg = '#fffbeb';
+                }
+
+                const catName = item.category?.name || categories.find((c) => c.id === item.category_id)?.name || 'Buket Bunga';
+
+                return `
+                <tr style="background-color: ${isEven ? '#ffffff' : '#faf7f9'}; border-bottom: 1px solid #ede5ec;">
+                    <td style="padding: 10px 12px; font-size: 12px; text-align: center; color: #64748b;">${index + 1}</td>
+                    <td style="padding: 10px 12px; font-size: 13px; font-weight: 600; color: #1e293b;">
+                        ${item.name}
+                    </td>
+                    <td style="padding: 10px 12px; font-size: 12px; color: #64748b;">
+                        ${catName}
+                    </td>
+                    <td style="padding: 10px 12px; font-size: 12px; text-align: right; color: #475569;">
+                        ${formatRp(price)}
+                    </td>
+                    <td style="padding: 10px 12px; font-size: 13px; text-align: center; font-weight: 700; color: #1e293b;">
+                        ${stock} pcs
+                    </td>
+                    <td style="padding: 10px 12px; font-size: 11px; text-align: center;">
+                        <span style="display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 700; background: ${statusBg}; color: ${statusColor}; border: 1px solid ${statusColor}33;">
+                            ${statusLabel}
+                        </span>
+                    </td>
+                    <td style="padding: 10px 12px; font-size: 13px; text-align: right; font-weight: 700; color: #9f1239;">
+                        ${formatRp(subtotal)}
+                    </td>
+                </tr>
+            `;
+            })
+            .join('');
+
+        const totalStockQty = dataToPrint.reduce((acc, p) => acc + Number(p.stock || 0), 0);
+        const totalStockVal = dataToPrint.reduce((acc, p) => acc + Number(p.stock || 0) * Number(p.harga || 0), 0);
+
+        const htmlContent = `
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+                <meta charset="UTF-8">
+                <title>Laporan Ketersediaan & Stok Produk - FloristGo</title>
+                <style>
+                    @page {
+                        size: A4;
+                        margin: 15mm;
+                    }
+                    body {
+                        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                        color: #1e293b;
+                        background: #ffffff;
+                        margin: 0;
+                        padding: 20px;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+                    .header {
+                        border-bottom: 2px solid #be185d;
+                        padding-bottom: 16px;
+                        margin-bottom: 24px;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+                    }
+                    .brand {
+                        font-size: 24px;
+                        font-weight: 800;
+                        letter-spacing: 0.05em;
+                        color: #9f1239;
+                    }
+                    .report-title {
+                        font-size: 16px;
+                        font-weight: 700;
+                        color: #2d1724;
+                        margin-top: 4px;
+                    }
+                    .meta-info {
+                        text-align: right;
+                        font-size: 11px;
+                        color: #64748b;
+                        line-height: 1.5;
+                    }
+                    .summary-grid {
+                        display: grid;
+                        grid-template-columns: repeat(4, 1fr);
+                        gap: 14px;
+                        margin-bottom: 24px;
+                    }
+                    .summary-card {
+                        background: #fdf2f8;
+                        border: 1px solid #fbcfe8;
+                        border-radius: 10px;
+                        padding: 12px 14px;
+                    }
+                    .summary-card__label {
+                        font-size: 11px;
+                        font-weight: 700;
+                        letter-spacing: 0.05em;
+                        text-transform: uppercase;
+                        color: #9f1239;
+                    }
+                    .summary-card__value {
+                        font-size: 17px;
+                        font-weight: 800;
+                        color: #2d1724;
+                        margin-top: 4px;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 24px;
+                    }
+                    th {
+                        background-color: #fce7f3;
+                        color: #831843;
+                        font-size: 11px;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                        padding: 10px 12px;
+                        border-bottom: 2px solid #f472b6;
+                    }
+                    .footer-total {
+                        background-color: #fdf2f8 !important;
+                        border-top: 2px solid #be185d;
+                    }
+                    .footer-total td {
+                        padding: 12px;
+                        font-size: 13px;
+                        font-weight: 800;
+                        color: #9f1239;
+                    }
+                    .report-footer {
+                        margin-top: 40px;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-end;
+                        font-size: 11px;
+                        color: #64748b;
+                        border-top: 1px dashed #ede5ec;
+                        padding-top: 16px;
+                    }
+                    .signature-box {
+                        text-align: center;
+                        min-width: 160px;
+                    }
+                    .signature-line {
+                        margin-top: 50px;
+                        border-bottom: 1px solid #1e293b;
+                    }
+                    @media print {
+                        body {
+                            padding: 0;
+                        }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <div>
+                        <div class="brand">FLORISTGO</div>
+                        <div class="report-title">Laporan Ketersediaan & Stok Produk</div>
+                    </div>
+                    <div class="meta-info">
+                        <div><strong>Tanggal:</strong> ${formattedDate}</div>
+                        <div><strong>Waktu:</strong> ${formattedTime} WIB</div>
+                        <div><strong>Dicetak Oleh:</strong> Admin FloristGo</div>
+                    </div>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="summary-card__label">Total Varian</div>
+                        <div class="summary-card__value">${dataToPrint.length} Jenis</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-card__label">Total Unit Stok</div>
+                        <div class="summary-card__value">${totalStockQty} Pcs</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-card__label">Estimasi Nilai Stok</div>
+                        <div class="summary-card__value">${formatRp(totalStockVal)}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-card__label">Kondisi Stok</div>
+                        <div class="summary-card__value" style="font-size: 13px; margin-top: 6px;">
+                            ${currentStats.inStock} Aman / ${currentStats.lowStock} Menipis / ${currentStats.outOfStock} Habis
+                        </div>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 40px; text-align: center;">No</th>
+                            <th style="text-align: left;">Nama Produk</th>
+                            <th style="text-align: left;">Kategori</th>
+                            <th style="text-align: right;">Harga Satuan</th>
+                            <th style="text-align: center;">Sisa Stok</th>
+                            <th style="text-align: center;">Status</th>
+                            <th style="text-align: right;">Estimasi Nilai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHtml}
+                        <tr class="footer-total">
+                            <td colspan="4" style="text-align: right;">TOTAL ESTIMASI NILAI STOK FISIK</td>
+                            <td style="text-align: center;">${totalStockQty} pcs</td>
+                            <td></td>
+                            <td style="text-align: right;">${formatRp(totalStockVal)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="report-footer">
+                    <div>
+                        <div>Dokumen ini sah dan dicetak secara otomatis dari Portal Admin FloristGo.</div>
+                        <div style="margin-top: 3px;">Sistem FloristGo &copy; ${now.getFullYear()}</div>
+                    </div>
+                    <div class="signature-box">
+                        <div>Penanggung Jawab Inventori</div>
+                        <div class="signature-line"></div>
+                        <div style="margin-top: 4px; font-weight: 600;">Admin FloristGo</div>
+                    </div>
+                </div>
+
+                <script>
+                    window.onload = function() {
+                        setTimeout(function() {
+                            window.print();
+                        }, 250);
+                    };
+                </script>
+            </body>
+            </html>
+        `;
+
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+        printWindow.focus();
+    };
+
     return (
         <div className="stock-page">
-            <Head title="Manajemen & Detail Stok - FloristGo Admin" />
+            <Head title="Laporan & Manajemen Stok - FloristGo Admin" />
 
             {/* Navbar Admin */}
             <AdminNavbar user={currentUser} />
@@ -221,25 +512,27 @@ export default function Stock({ products = [], categories = [], stats: initialSt
             <section className="stock-hero" aria-label="Manajemen Stok FloristGo Admin">
                 <div className="container stock-hero__inner">
                     <div className="stock-hero__content">
-                        <h1 className="stock-hero__title">Detail & Manajemen Stok</h1>
+                        <h1 className="stock-hero__title">Laporan & Manajemen Stok</h1>
                         <p className="stock-hero__subtitle">
-                            Pantau jumlah ketersediaan bunga FloristGo secara detail, sesuaikan kuantitas stok realtime, dan antisipasi kehabisan varian pesanan.
+                            Pantau jumlah ketersediaan bunga FloristGo secara detail, sesuaikan kuantitas stok realtime, dan unduh laporan inventori ke PDF.
                         </p>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => window.location.reload()}
-                        className="stock-btn-refresh"
-                        title="Refresh data stok"
-                    >
-                        <img
-                            src="/images/icons/refresh.png"
-                            alt="Refresh"
-                            className="stock-btn-refresh__icon"
-                        />
-                        <span>Refresh Data</span>
-                    </button>
+                    <div className="stock-hero__actions">
+                        <button
+                            type="button"
+                            onClick={handleDownloadStockPDF}
+                            className="stock-btn-pdf"
+                            title="Unduh laporan stok produk ke PDF"
+                        >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>Unduh PDF</span>
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -252,14 +545,6 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                         <div className="stock-stat-card">
                             <div className="stock-stat-card__top">
                                 <span className="stock-stat-card__label">Total Varian</span>
-                                <div className="stock-stat-card__icon">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <rect x="3" y="3" width="7" height="7" />
-                                        <rect x="14" y="3" width="7" height="7" />
-                                        <rect x="14" y="14" width="7" height="7" />
-                                        <rect x="3" y="14" width="7" height="7" />
-                                    </svg>
-                                </div>
                             </div>
                             <div className="stock-stat-card__value">{currentStats.totalItems}</div>
                             <div className="stock-stat-card__sub">Produk bunga terdaftar</div>
@@ -268,13 +553,8 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                         <div className="stock-stat-card">
                             <div className="stock-stat-card__top">
                                 <span className="stock-stat-card__label">Total Fisik Stok</span>
-                                <div className="stock-stat-card__icon">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                                    </svg>
-                                </div>
                             </div>
-                            <div className="stock-stat-card__value">{currentStats.totalUnits} <span style={{ fontSize: '1rem', fontWeight: 500, color: '#8c8289' }}>Unit</span></div>
+                            <div className="stock-stat-card__value">{currentStats.totalUnits} <span className="stock-stat-unit">Unit</span></div>
                             <div className="stock-stat-card__sub stock-stat-card__sub--success">
                                 {currentStats.inStock} varian stok aman (&gt;10)
                             </div>
@@ -283,15 +563,8 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                         <div className="stock-stat-card">
                             <div className="stock-stat-card__top">
                                 <span className="stock-stat-card__label">Perlu Restock</span>
-                                <div className="stock-stat-card__icon" style={{ color: currentStats.outOfStock > 0 ? '#c2185b' : '#b78103' }}>
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="12" y1="8" x2="12" y2="12" />
-                                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                                    </svg>
-                                </div>
                             </div>
-                            <div className="stock-stat-card__value" style={{ color: currentStats.outOfStock > 0 ? '#c2185b' : '#b78103' }}>
+                            <div className={`stock-stat-card__value ${currentStats.outOfStock > 0 ? 'stock-stat-alert' : 'stock-stat-warning'}`}>
                                 {currentStats.lowStock + currentStats.outOfStock}
                             </div>
                             <div className="stock-stat-card__sub">
@@ -304,18 +577,17 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                         <div className="stock-stat-card">
                             <div className="stock-stat-card__top">
                                 <span className="stock-stat-card__label">Valuasi Inventaris</span>
-                                <div className="stock-stat-card__icon">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <line x1="12" y1="1" x2="12" y2="23" />
-                                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                                    </svg>
-                                </div>
                             </div>
-                            <div className="stock-stat-card__value" style={{ fontSize: '1.45rem' }}>
+                            <div className="stock-stat-card__value stock-stat-valuation">
                                 {formatRp(currentStats.totalValuation)}
                             </div>
                             <div className="stock-stat-card__sub">Total estimasi nilai barang</div>
                         </div>
+                    </div>
+
+                    {/* Laporan Penjualan */}
+                    <div className="stock-sales-report-wrap">
+                        <AdminProductSalesTable initialProductSales={productSales} orders={orders} />
                     </div>
 
                     {/* Filter & Pencarian */}
@@ -411,7 +683,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                         <th>Jumlah Stok Fisik</th>
                                         <th>Status Ketersediaan</th>
                                         <th>Subtotal Valuasi</th>
-                                        <th style={{ textAlign: 'center' }}>Rincian</th>
+                                        <th className="stock-th-center">Rincian</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -439,7 +711,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                             const isLow = stockVal > 0 && stockVal <= 10;
                                             const isSafe = stockVal > 10;
 
-                                            // Hitung progress
+                                            // Progress
                                             const barPercent = Math.min(100, Math.round((stockVal / 40) * 100));
 
                                             return (
@@ -474,12 +746,12 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                                         </span>
                                                     </td>
 
-                                                    {/* Harga Satuan */}
-                                                    <td style={{ fontWeight: 600 }}>
+                                                    {/* Harga */}
+                                                    <td className="stock-td-bold">
                                                         {formatRp(p.harga)}
                                                     </td>
 
-                                                    {/* Jumlah Stok & Quick Adjust */}
+                                                    {/* Stok */}
                                                     <td className="stock-qty-cell">
                                                         <div className="stock-qty-controls">
                                                             <button
@@ -502,7 +774,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                                             </button>
                                                         </div>
 
-                                                        {/* Mini visual indicator */}
+                                                        {/* Indikator */}
                                                         <div className="stock-bar-wrap">
                                                             <div
                                                                 className={`stock-bar ${isOut
@@ -516,7 +788,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                                         </div>
                                                     </td>
 
-                                                    {/* Status Badge */}
+                                                    {/* Status */}
                                                     <td>
                                                         {isOut ? (
                                                             <span className="stock-status-pill stock-status-pill--danger">
@@ -536,13 +808,13 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                                         )}
                                                     </td>
 
-                                                    {/* Subtotal Valuasi */}
-                                                    <td style={{ color: '#4a3f47', fontWeight: 600 }}>
+                                                    {/* Subtotal */}
+                                                    <td className="stock-td-subtotal">
                                                         {formatRp(stockVal * (p.harga || 0))}
                                                     </td>
 
-                                                    {/* Aksi Detail */}
-                                                    <td style={{ textAlign: 'center' }} className="stock-actions-cell">
+                                                    {/* Aksi */}
+                                                    <td className="stock-actions-cell stock-td-center">
                                                         <button
                                                             type="button"
                                                             className="stock-btn-detail"
@@ -598,7 +870,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                 <div className="stock-modal-info">
                                     <h4 className="stock-modal-prod-name">{detailProduct.name}</h4>
                                     <div className="stock-modal-price">{formatRp(detailProduct.harga)}</div>
-                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <div className="stock-modal-adjust-group">
                                         <span className="stock-cat-pill">
                                             {detailProduct.category?.name || 'Bunga Segar'}
                                         </span>
@@ -628,8 +900,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                     </button>
                                     <button
                                         type="button"
-                                        className="stock-hero__btn-secondary"
-                                        style={{ color: '#2d1724', borderColor: '#dcd5da', background: '#ffffff' }}
+                                        className="stock-hero__btn-secondary stock-btn-close"
                                         onClick={() => setModalStockInput(String(detailProduct.stock || 0))}
                                     >
                                         Batal
@@ -637,7 +908,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                 </div>
                             </form>
 
-                            {/* Info Tambahan */}
+                            {/* Info */}
                             <div className="stock-modal-details-grid">
                                 <div className="stock-detail-item">
                                     <div className="stock-detail-item__label">Status Stok</div>
@@ -652,14 +923,14 @@ export default function Stock({ products = [], categories = [], stats: initialSt
 
                                 <div className="stock-detail-item">
                                     <div className="stock-detail-item__label">Total Valuasi Item</div>
-                                    <div className="stock-detail-item__val" style={{ color: '#e91e63' }}>
+                                    <div className="stock-detail-item__val stock-detail-val-pink">
                                         {formatRp((detailProduct.stock || 0) * (detailProduct.harga || 0))}
                                     </div>
                                 </div>
 
                                 <div className="stock-detail-item">
                                     <div className="stock-detail-item__label">Slug URL</div>
-                                    <div className="stock-detail-item__val" style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>
+                                    <div className="stock-detail-item__val stock-detail-val-mono">
                                         {detailProduct.slug || '-'}
                                     </div>
                                 </div>
@@ -672,30 +943,11 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                                 </div>
                             </div>
 
-                            {/* Deskripsi Produk */}
+                            {/* Deskripsi */}
                             {detailProduct.description ? (
                                 <div className="stock-modal-desc">
                                     <div className="stock-modal-desc__title">Deskripsi Produk</div>
                                     <p className="stock-modal-desc__text">{detailProduct.description}</p>
-                                </div>
-                            ) : null}
-
-                            {/* Spesifikasi Produk jika ada */}
-                            {detailProduct.spesifikasi ? (
-                                <div className="stock-modal-desc">
-                                    <div className="stock-modal-desc__title">Spesifikasi Rangkaian</div>
-                                    <div className="stock-modal-desc__text">
-                                        {typeof detailProduct.spesifikasi === 'object' ? (
-                                            Object.entries(detailProduct.spesifikasi).map(([key, val]) => (
-                                                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                                                    <span style={{ textTransform: 'capitalize', fontWeight: 600 }}>{key}:</span>
-                                                    <span>{String(val)}</span>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            String(detailProduct.spesifikasi)
-                                        )}
-                                    </div>
                                 </div>
                             ) : null}
                         </div>
@@ -703,8 +955,7 @@ export default function Stock({ products = [], categories = [], stats: initialSt
                         <div className="stock-modal-footer">
                             <a
                                 href="/admin/shop"
-                                className="stock-hero__btn-secondary"
-                                style={{ color: '#2d1724', borderColor: '#dcd5da', background: '#ffffff', textDecoration: 'none' }}
+                                className="stock-hero__btn-secondary stock-btn-modal-cancel"
                             >
                                 Edit Produk Lengkap di Katalog &rarr;
                             </a>

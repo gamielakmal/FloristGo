@@ -10,12 +10,12 @@ import '../../../css/common/app.css';
 /**
  * Dashboard untuk pengunjung yang belum login (Guest / Landing Page)
  */
-export default function DashboardGuest({ isAuth = false, user = null }) {
+export default function DashboardGuest({ isAuth = false, user = null, heroProduct = null }) {
     return (
         <>
             <Navbar isAuth={isAuth} user={user} />
             <main>
-                <Hero />
+                <Hero heroProduct={heroProduct} />
                 <About />
                 <FeaturedProducts />
                 <Categories />

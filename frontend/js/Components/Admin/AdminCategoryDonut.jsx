@@ -9,11 +9,10 @@ export default function AdminCategoryDonut({ totalRevenue = 0, orders = [] }) {
 
     // Palet kategori
     const daftarKategoriDasar = [
-        { name: 'Buket Bunga', color: '#e91e63' },
-        { name: 'Bunga Wisuda', color: '#be185d' },
-        { name: 'Bunga Meja', color: '#059669' },
-        { name: 'Tanaman Hias', color: '#2d1724' },
-        { name: 'Hampers', color: '#d97706' },
+        { name: 'Bunga Papan', color: '#e91e63' },
+        { name: 'Buket Bunga', color: '#f43f5e' },
+        { name: 'Standing Flower', color: '#8b5cf6' },
+        { name: 'Buket Uang', color: '#d97706' },
     ];
 
     // Penjualan per kategori
