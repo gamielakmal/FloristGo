@@ -111,6 +111,98 @@ Route::get('/api/hero-product', function () {
 })->name('api.hero-product');
 
 // API Mobile Android
+Route::post('/api/login', function (\Illuminate\Http\Request $request) {
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+
+    if (!\Illuminate\Support\Facades\Auth::attempt($credentials)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Email atau kata sandi tidak cocok.',
+        ], 401);
+    }
+
+    $user = \Illuminate\Support\Facades\Auth::user();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Login berhasil!',
+        'user' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'address' => $user->address,
+            'role' => $user->role,
+        ],
+    ]);
+})->name('api.login');
+
+Route::post('/api/register', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|string|email|max:255|unique:users',
+        'password' => 'required|string|min:6',
+        'phone' => 'nullable|string|max:30',
+        'address' => 'nullable|string',
+    ]);
+
+    $user = \App\Models\User::create([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+        'phone' => $validated['phone'] ?? null,
+        'address' => $validated['address'] ?? null,
+        'role' => 'user',
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Registrasi akun berhasil!',
+        'user' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'address' => $user->address,
+            'role' => $user->role,
+        ],
+    ], 201);
+})->name('api.register');
+
+Route::get('/api/user/{id}', function ($id) {
+    $user = \App\Models\User::find($id);
+    if (!$user) {
+        return response()->json(['success' => false, 'message' => 'Pengguna tidak ditemukan'], 404);
+    }
+    return response()->json([
+        'success' => true,
+        'user' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'address' => $user->address,
+            'role' => $user->role,
+        ],
+    ]);
+})->name('api.user');
+
+// Riwayat pesanan untuk akun di mobile
+Route::get('/api/orders/user/{userId}', function ($userId) {
+    $orders = \App\Models\Order::with(['items.product', 'reviews'])
+        ->where('user_id', $userId)
+        ->latest('id')
+        ->get();
+
+    return response()->json([
+        'success' => true,
+        'orders' => $orders,
+    ]);
+})->name('api.orders.user');
+
 Route::get('/api/products', function () {
     $products = Product::with(['category', 'reviews.user'])
         ->withAvg('reviews', 'rating')

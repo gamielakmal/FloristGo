@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import '../../../css/user/CheckoutFormUser.css';
 
 const BANK_OPTIONS = [
@@ -45,6 +45,15 @@ export default function CheckoutForm({
     const isSameDayDelivery = currentHour >= 5 && currentHour < 15;
 
     const currentBankName = BANK_OPTIONS.find((b) => b.id === selectedBank)?.name || 'Bank BCA';
+
+    // Batasan COD maks Rp 500.000
+    const isCodDisabled = grandTotal > 500000;
+
+    useEffect(() => {
+        if (isCodDisabled && paymentMethod === 'cod') {
+            setPaymentMethod('qris');
+        }
+    }, [isCodDisabled, paymentMethod, setPaymentMethod]);
 
     return (
         <div>
@@ -220,20 +229,32 @@ export default function CheckoutForm({
 
                             {/* COD */}
                             <div
-                                className={`checkout-method-opt ${paymentMethod === 'cod' ? 'checkout-method-opt--active' : ''}`}
-                                onClick={() => setPaymentMethod('cod')}
+                                className={`checkout-method-opt ${paymentMethod === 'cod' ? 'checkout-method-opt--active' : ''} ${isCodDisabled ? 'checkout-method-opt--disabled' : ''}`}
+                                onClick={() => {
+                                    if (!isCodDisabled) setPaymentMethod('cod');
+                                }}
+                                style={isCodDisabled ? { opacity: 0.65, cursor: 'not-allowed', background: '#fafafa' } : {}}
                             >
                                 <div className="checkout-method-top">
-                                    <div className="checkout-method-icon-wrap">
+                                    <div className="checkout-method-icon-wrap" style={isCodDisabled ? { filter: 'grayscale(0.7)' } : {}}>
                                         <img src="/images/icons/cod.png" alt="COD" className="checkout-method-icon" />
                                     </div>
                                     <div className="checkout-method-radio">
-                                        {paymentMethod === 'cod' && <span className="checkout-method-radio-dot" />}
+                                        {paymentMethod === 'cod' && !isCodDisabled && <span className="checkout-method-radio-dot" />}
+                                        {isCodDisabled && (
+                                            <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#b91c1c', background: '#fee2e2', padding: '2px 6px', borderRadius: '4px' }}>
+                                                Maks. 500rb
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="checkout-method-info">
                                     <div className="checkout-method-title">Bayar COD (Tunai)</div>
-                                    <div className="checkout-method-desc">Bayar ke kurir saat bunga diterima</div>
+                                    <div className="checkout-method-desc">
+                                        {isCodDisabled
+                                            ? 'Maks. Rp 500.000 (Gunakan QRIS/Transfer)'
+                                            : 'Bayar ke kurir saat bunga diterima'}
+                                    </div>
                                 </div>
                             </div>
                         </div>

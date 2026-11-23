@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
@@ -16,6 +16,36 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
     const [selectedImage, setSelectedImage] = useState(product?.img || '/images/products/classic-mawar.jpg');
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    // Parse spesifikasi & custom sizes
+    const specs = useMemo(() => {
+        let s = product?.spesifikasi;
+        if (typeof s === 'string') {
+            try { s = JSON.parse(s); } catch (e) { s = null; }
+        }
+        return s && typeof s === 'object' ? s : null;
+    }, [product?.spesifikasi]);
+
+    const isCustom = useMemo(() => {
+        const name = (product?.name || '').toLowerCase();
+        const badge = (product?.badge || '').toLowerCase();
+        return name.includes('custom') || badge.includes('custom') || Boolean(specs?.custom_sizes);
+    }, [product?.name, product?.badge, specs]);
+
+    const displaySizes = useMemo(() => {
+        if (specs?.custom_sizes && Array.isArray(specs.custom_sizes) && specs.custom_sizes.length > 0) {
+            return specs.custom_sizes;
+        }
+        if (isCustom) {
+            return [
+                { id: '2x1', label: 'Ukuran 2x1', price: Number(product?.harga) || 400000 },
+                { id: '2x11_4', label: 'Ukuran 2x11¹/⁴', price: 700000 },
+                { id: '2x1_4', label: 'Ukuran 2x1¹/4', price: 750000 },
+                { id: '2x1_50', label: 'Ukuran 2x1¹/⁵⁰', price: 1000000 },
+            ];
+        }
+        return null;
+    }, [specs, isCustom, product?.harga]);
 
     if (!product) {
         return (
@@ -171,6 +201,47 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                             <div className="prod-detail-price">
                                 {formatRupiah(product.harga)}
                             </div>
+
+                            {/* Daftar Harga Pilihan Ukuran Produk */}
+                            {displaySizes && displaySizes.length > 0 && (
+                                <div style={{ marginTop: '16px', marginBottom: '16px', background: '#fdf2f8', border: '1.5px solid #fbcfe8', borderRadius: '14px', padding: '16px 18px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <span style={{ fontSize: '1rem' }}>📏</span>
+                                            <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#be185d', letterSpacing: '0.04em' }}>
+                                                DAFTAR HARGA UKURAN / VARIASI:
+                                            </span>
+                                        </div>
+                                        <Link
+                                            href={`/admin/products/${product.id}/edit`}
+                                            style={{ fontSize: '0.8rem', color: '#e91e63', fontWeight: 700, textDecoration: 'underline' }}
+                                        >
+                                            Ubah di Halaman Edit ›
+                                        </Link>
+                                    </div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+                                        {displaySizes.map((s) => (
+                                            <div
+                                                key={s.id}
+                                                style={{
+                                                    background: '#ffffff',
+                                                    border: '1.5px solid #f472b6',
+                                                    borderRadius: '10px',
+                                                    padding: '10px 12px',
+                                                    boxShadow: '0 2px 6px rgba(233, 30, 99, 0.06)'
+                                                }}
+                                            >
+                                                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#374151', marginBottom: '4px' }}>
+                                                    {s.label}
+                                                </div>
+                                                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#e91e63' }}>
+                                                    {formatRupiah(s.price || product.harga)}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Kotak Info Ringkas Toko */}
                             <div className="prod-detail-status-banner">

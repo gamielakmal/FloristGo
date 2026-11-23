@@ -195,6 +195,13 @@ export default function Cart({ isAuth = false, user = null }) {
     const shippingFee = 0;
     const grandTotal = Math.max(0, selectedSubtotal - discountAmount + shippingFee);
 
+    // Batasi COD maks Rp 500.000
+    useEffect(() => {
+        if (grandTotal > 500000 && paymentMethod === 'cod') {
+            setPaymentMethod('qris');
+        }
+    }, [grandTotal, paymentMethod]);
+
     // Voucher
     function handleApplyVoucher(e) {
         if (e) e.preventDefault();
@@ -231,6 +238,11 @@ export default function Cart({ isAuth = false, user = null }) {
 
         if (!shippingAddress.trim()) {
             setCheckoutError('Alamat lengkap pengiriman bunga wajib diisi.');
+            return;
+        }
+
+        if (paymentMethod === 'cod' && grandTotal > 500000) {
+            setCheckoutError('Pesanan di atas Rp 500.000 tidak mendukung pembayaran COD untuk mencegah penipuan / pesanan fiktif. Silakan gunakan QRIS atau Transfer Bank.');
             return;
         }
 

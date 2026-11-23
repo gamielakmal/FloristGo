@@ -26,7 +26,7 @@ export function saveCart(items) {
 export function addToCart(product, size, quantity = 1) {
     const cart = getCart();
     const sizeMultiplier = size?.multiplier || 1.0;
-    const unitPrice = Math.round(product.harga * sizeMultiplier);
+    const unitPrice = size?.price !== undefined ? Number(size.price) : Math.round(product.harga * sizeMultiplier);
     const cartItemId = `${product.id}-${size?.id || 'standard'}`;
 
     const existingIndex = cart.findIndex((item) => item.cartItemId === cartItemId);
@@ -41,7 +41,7 @@ export function addToCart(product, size, quantity = 1) {
             name: product.name,
             kategori: product.kategori,
             img: product.img,
-            size: size ? { id: size.id, label: size.label, info: size.info } : null,
+            size: size ? { id: size.id, label: size.label, info: size.desc || size.info || '' } : null,
             unitPrice,
             quantity,
             subtotal: unitPrice * quantity,

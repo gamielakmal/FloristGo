@@ -269,6 +269,7 @@ class OrderController extends Controller
     public function apiCheckout(Request $request)
     {
         $validated = $request->validate([
+            'user_id' => 'nullable|integer|exists:users,id',
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:50',
             'customer_email' => 'nullable|string|email|max:255',
@@ -283,9 +284,29 @@ class OrderController extends Controller
             'notes' => 'nullable|string',
         ]);
 
+        // Pembayaran diatas 500rb tidak diizinkan COD
+        if (strtolower($validated['payment_method'] ?? '') === 'cod' && $validated['total_price'] > 500000) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan di atas Rp 500.000 tidak mendukung pembayaran COD untuk mencegah penipuan / pesanan fiktif. Silakan gunakan QRIS atau Transfer Bank.',
+            ], 422);
+        }
+
+        // Cek stok setiap produk mencukupi sebelum pesanan dibuat
+        foreach ($validated['items'] as $item) {
+            $productModel = \App\Models\Product::find($item['productId']);
+            if ($productModel && $productModel->stock < $item['quantity']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Stok bunga '{$productModel->name}' tidak mencukupi (Tersisa: {$productModel->stock} pcs). Silakan sesuaikan jumlah pesanan Anda.",
+                ], 422);
+            }
+        }
+
         $orderNumber = 'FLG-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
 
         $user = $request->user();
+        $userId = $user ? $user->id : ($request->input('user_id') ?: null);
         $email = !empty($validated['customer_email']) 
             ? $validated['customer_email'] 
             : ($user ? $user->email : 'pelanggan@floristgo.id');
@@ -297,7 +318,7 @@ class OrderController extends Controller
 
         $order = Order::create([
             'order_number' => $orderNumber,
-            'user_id' => $user ? $user->id : null,
+            'user_id' => $userId,
             'customer_name' => $validated['customer_name'],
             'customer_email' => $email,
             'customer_phone' => $validated['customer_phone'],

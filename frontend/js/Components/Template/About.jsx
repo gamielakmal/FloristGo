@@ -63,7 +63,11 @@ export default function About() {
 
                     {/* Description */}
                     <p className="about-desc">
-                        Selamat datang di <strong>FloristGo</strong> (Sari Florist). Kami adalah butik bunga yang berdedikasi untuk menemani setiap perayaan dan momen berharga Anda. Mulai dari buket bunga, bunga papan, standing flower, hingga buket uang istimewa, setiap rangkaian bunga kami persiapkan dengan sentuhan seni dan ketulusan hati.
+                        Selamat datang di <strong>FloristGo</strong> (Sari Florist). Kami adalah
+                        butik bunga yang berdedikasi untuk menemani setiap perayaan dan momen
+                        berharga Anda. Mulai dari buket bunga, bunga papan, standing flower, hingga
+                        buket uang istimewa, setiap rangkaian bunga kami persiapkan dengan sentuhan
+                        seni dan ketulusan hati.
                     </p>
 
                     {/* Alamat Toko */}

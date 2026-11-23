@@ -274,11 +274,11 @@ class FloristSeeder extends Seeder
             [
                 'name' => 'Custom Request Buket & Rangkaian Bunga',
                 'kategori' => 'Buket Bunga',
-                'harga' => 150000,
+                'harga' => 400000,
                 'stock' => 50,
                 'img' => '/images/products/custom-bouquet.jpg',
                 'badge' => 'Custom',
-                'description' => "Layanan pesanan rangkaian bunga custom sesuai keinginan dan tema spesial Anda (bebas request pilihan jenis bunga segar/artificial, tema warna kertas wrapping, pita satin, kartu ucapan, buket uang, buket snack, buket boneka wisuda, hingga standing flower/bunga papan khusus).\n\n📏 Perkiraan Ukuran: Disesuaikan dengan kebutuhan & preferensi Anda (mulai dari Small ± 30 cm, Medium ± 45 cm, Large ± 60 cm, hingga ukuran Jumbo).\n\n💬 Info & Pemesanan Custom:\nWebsite FloristGo menyediakan produk ini untuk pemesanan antrean buket custom. Untuk konsultasi spesifikasi desain lebih lanjut, request referensi foto bunga, pemilihan warna, serta penyesuaian budget, Anda sangat disarankan untuk langsung menghubungi WhatsApp Sari Florist (0838-9788-7135). Tim florist kami siap merangkai pesanan sesuai impian Anda!",
+                'description' => "Layanan pesanan rangkaian bunga custom sesuai keinginan dan tema spesial Anda (bebas request pilihan jenis bunga segar/artificial, tema warna kertas wrapping, pita satin, kartu ucapan, buket uang, buket snack, buket boneka wisuda, hingga standing flower/bunga papan khusus).\n\n📏 Pilihan Ukuran Tersedia:\n• Ukuran 2x1 : Rp 400.000\n• Ukuran 2x11¹/⁴ : Rp 700.000\n• Ukuran 2x1¹/4 : Rp 750.000\n• Ukuran 2x1¹/⁵⁰ : Rp 1.000.000\n\n💬 Info & Pemesanan Custom:\nWebsite FloristGo menyediakan produk ini dengan pilihan ukuran untuk menentukan harga pesanan Anda. Untuk konsultasi spesifikasi desain lebih lanjut, request referensi foto bunga, pemilihan warna, serta penyesuaian kartu ucapan, Anda sangat disarankan untuk langsung menghubungi WhatsApp Sari Florist (0838-9788-7135). Tim florist kami siap merangkai pesanan sesuai impian Anda!",
                 'care_instructions' => json_encode([
                     'Instruksi perawatan disesuaikan dengan jenis bunga (segar/artifisial) yang Anda sepakati via WhatsApp.',
                     'Untuk bunga potong segar, potong ujung tangkai dan berikan air dingin bersih pada vas/busa.',
@@ -288,6 +288,12 @@ class FloristSeeder extends Seeder
                     'jenis_bunga' => 'Bunga segar / artificial / dried flowers pilihan',
                     'wrapping' => 'Bebas pilih warna kertas selofan & pita satin premium',
                     'konsultasi' => 'WhatsApp Sari Florist (+62 838-9788-7135)',
+                    'custom_sizes' => [
+                        ['id' => '2x1', 'label' => 'Ukuran 2x1', 'price' => 400000],
+                        ['id' => '2x11_4', 'label' => 'Ukuran 2x11¹/⁴', 'price' => 700000],
+                        ['id' => '2x1_4', 'label' => 'Ukuran 2x1¹/4', 'price' => 750000],
+                        ['id' => '2x1_50', 'label' => 'Ukuran 2x1¹/⁵⁰', 'price' => 1000000],
+                    ],
                 ]),
             ],
         ];

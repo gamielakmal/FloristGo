@@ -1207,7 +1207,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 Pesanan bunga segar Anda segera diproses florist. Silakan siapkan uang tunai pas kepada kurir saat buket bunga tiba di alamat tujuan.
                             </p>
                             <p className="track-cod-simple__subtext">
-                                📞 Kurir FloristGo akan menghubungi WhatsApp <strong>{order.customer_phone}</strong> sebelum pengantaran ke lokasi.
+                                📞 Tim FloristGo akan menghubungi WhatsApp <strong>{order.customer_phone}</strong> sebelum pengantaran ke lokasi.
                             </p>
                         </div>
 

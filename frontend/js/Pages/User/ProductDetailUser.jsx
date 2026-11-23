@@ -9,6 +9,14 @@ import '../../../css/user/ProductDetailUser.css';
 import { SEMUA_PRODUK, getProductById, getRelatedProducts, formatRupiah } from '../../data/products';
 import { addToCart } from '../../utils/cart';
 
+// Pilihan ukuran khusus untuk produk Custom Request
+const CUSTOM_PRODUCT_SIZES = [
+    { id: '2x1', label: 'Ukuran 2x1', price: 400000 },
+    { id: '2x11_4', label: 'Ukuran 2x11¹/⁴', price: 700000 },
+    { id: '2x1_4', label: 'Ukuran 2x1¹/4', price: 750000 },
+    { id: '2x1_50', label: 'Ukuran 2x1¹/⁵⁰', price: 1000000 },
+];
+
 export default function ProductDetail({
     productId = 1,
     isAuth = false,
@@ -22,6 +30,14 @@ export default function ProductDetail({
 
     const product = useMemo(() => {
         if (initialProduct) {
+            let parsedSpecs = initialProduct.spesifikasi;
+            if (typeof parsedSpecs === 'string') {
+                try {
+                    parsedSpecs = JSON.parse(parsedSpecs);
+                } catch (e) {
+                    parsedSpecs = null;
+                }
+            }
             return {
                 ...fallbackProduct,
                 id: initialProduct.id,
@@ -33,6 +49,7 @@ export default function ProductDetail({
                 badge: initialProduct.badge || fallbackProduct.badge,
                 deskripsi: initialProduct.description || fallbackProduct.deskripsi || '',
                 shortDesc: initialProduct.description || fallbackProduct.shortDesc || '',
+                spesifikasi: parsedSpecs || fallbackProduct.spesifikasi || null,
                 reviews: initialProduct.reviews || [],
                 reviews_count: initialProduct.reviews_count || initialProduct.reviews?.length || 0,
                 reviews_avg_rating: initialProduct.reviews_avg_rating || initialProduct.average_rating || 5.0,
@@ -55,6 +72,33 @@ export default function ProductDetail({
         }
         return getRelatedProducts(product.id, product.kategori);
     }, [initialRelated, product.id, product.kategori]);
+
+    // Cek apakah produk custom
+    const isCustomProduct = useMemo(() => {
+        const name = (product.name || '').toLowerCase();
+        const badge = (product.badge || '').toLowerCase();
+        return name.includes('custom') || badge.includes('custom');
+    }, [product.name, product.badge]);
+
+    const availableSizes = useMemo(() => {
+        if (product.spesifikasi?.custom_sizes && Array.isArray(product.spesifikasi.custom_sizes) && product.spesifikasi.custom_sizes.length > 0) {
+            return product.spesifikasi.custom_sizes;
+        }
+        if (isCustomProduct) {
+            return CUSTOM_PRODUCT_SIZES;
+        }
+        return product.sizes || null;
+    }, [isCustomProduct, product.sizes, product.spesifikasi]);
+
+    const [selectedSize, setSelectedSize] = useState(null);
+
+    useEffect(() => {
+        if (availableSizes && availableSizes.length > 0) {
+            setSelectedSize(availableSizes[0]);
+        } else {
+            setSelectedSize(null);
+        }
+    }, [availableSizes]);
 
     // Selected state
     const [selectedImage, setSelectedImage] = useState(product.img || '/images/products/classic-mawar.jpg');
@@ -81,8 +125,18 @@ export default function ProductDetail({
         }
     }, [toast]);
 
-    // Harga produk
-    const currentPrice = Number(product.harga || 0);
+    // Harga produk dinamis berdasarkan ukuran
+    const currentPrice = useMemo(() => {
+        if (selectedSize) {
+            if (selectedSize.price !== undefined) {
+                return selectedSize.price;
+            }
+            if (selectedSize.multiplier !== undefined) {
+                return Math.round(Number(product.harga || 0) * selectedSize.multiplier);
+            }
+        }
+        return Number(product.harga || 0);
+    }, [selectedSize, product.harga]);
 
     function handleQtyChange(delta) {
         setQuantity((prev) => {
@@ -107,8 +161,8 @@ export default function ProductDetail({
             return;
         }
 
-        // Tambah ke cart
-        addToCart(product, null, quantity);
+        // Tambah ke cart dengan ukuran
+        addToCart(product, selectedSize, quantity);
         setShowSuccessModal(true);
     }
 
@@ -198,6 +252,59 @@ export default function ProductDetail({
                                 <img src="/images/icons/guarantee.png" alt="" style={{ width: '20px', height: '20px', flexShrink: 0 }} />
                                 <span>Garansi Bunga Segar • Tersedia Pengiriman Hari Ini (Same Day Delivery)</span>
                             </div>
+
+                            {/* Pilihan Ukuran Produk */}
+                            {availableSizes && availableSizes.length > 0 && (
+                                <div className="prod-size-group" style={{ marginBottom: '20px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                        <span className="prod-option-label" style={{ fontWeight: 700, fontSize: '0.8rem', color: '#6d656b', letterSpacing: '0.06em' }}>
+                                            PILIH UKURAN {isCustomProduct && <span style={{ color: '#e91e63' }}>*</span>}
+                                        </span>
+                                        {selectedSize && (
+                                            <span style={{ fontSize: '0.82rem', color: '#be185d', fontWeight: 600 }}>
+                                                {selectedSize.label} • {formatRupiah(selectedSize.price || currentPrice)}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+                                        {availableSizes.map((s) => {
+                                            const isSelected = selectedSize?.id === s.id;
+                                            const sPrice = s.price !== undefined ? s.price : Math.round(product.harga * (s.multiplier || 1));
+                                            return (
+                                                <button
+                                                    key={s.id}
+                                                    type="button"
+                                                    onClick={() => setSelectedSize(s)}
+                                                    style={{
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        alignItems: 'flex-start',
+                                                        gap: '4px',
+                                                        padding: '12px 14px',
+                                                        borderRadius: '12px',
+                                                        border: isSelected ? '2px solid #e91e63' : '1.5px solid #e5e7eb',
+                                                        background: isSelected ? '#fdf2f8' : '#ffffff',
+                                                        cursor: 'pointer',
+                                                        textAlign: 'left',
+                                                        transition: 'all 0.2s ease',
+                                                        boxShadow: isSelected ? '0 4px 12px rgba(233, 30, 99, 0.12)' : 'none',
+                                                    }}
+                                                >
+                                                    <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                        <span style={{ fontWeight: 700, fontSize: '0.88rem', color: isSelected ? '#be185d' : '#1f2937' }}>
+                                                            {s.label}
+                                                        </span>
+                                                        {isSelected && <span style={{ color: '#e91e63', fontSize: '0.85rem', fontWeight: 800 }}>✓</span>}
+                                                    </div>
+                                                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: isSelected ? '#e91e63' : '#6b7280' }}>
+                                                        {formatRupiah(sPrice)}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Quantity */}
                             <div className="prod-qty-group">

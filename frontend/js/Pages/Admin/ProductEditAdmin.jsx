@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
@@ -44,6 +44,72 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
         description: product?.description || '',
     });
 
+    // Parse spesifikasi awal
+    const initialSpecs = useMemo(() => {
+        let specs = product?.spesifikasi;
+        if (typeof specs === 'string') {
+            try {
+                specs = JSON.parse(specs);
+            } catch (e) {
+                specs = {};
+            }
+        }
+        return specs && typeof specs === 'object' ? specs : {};
+    }, [product?.spesifikasi]);
+
+    const isCustomType = useMemo(() => {
+        const name = (product?.name || '').toLowerCase();
+        const badge = (product?.badge || '').toLowerCase();
+        return name.includes('custom') || badge.includes('custom') || Boolean(initialSpecs?.custom_sizes);
+    }, [product?.name, product?.badge, initialSpecs]);
+
+    const [hasSizes, setHasSizes] = useState(() => {
+        if (Array.isArray(initialSpecs?.custom_sizes) && initialSpecs.custom_sizes.length > 0) return true;
+        return isCustomType;
+    });
+
+    const [sizesList, setSizesList] = useState(() => {
+        if (Array.isArray(initialSpecs?.custom_sizes) && initialSpecs.custom_sizes.length > 0) {
+            return initialSpecs.custom_sizes;
+        }
+        if (isCustomType) {
+            return [
+                { id: '2x1', label: 'Ukuran 2x1', price: Number(product?.harga) || 400000 },
+                { id: '2x11_4', label: 'Ukuran 2x11¹/⁴', price: 700000 },
+                { id: '2x1_4', label: 'Ukuran 2x1¹/4', price: 750000 },
+                { id: '2x1_50', label: 'Ukuran 2x1¹/⁵⁰', price: 1000000 },
+            ];
+        }
+        return [];
+    });
+
+    const handleSizeChange = (index, field, value) => {
+        setSizesList((prev) => {
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [field]: value };
+            if (index === 0 && field === 'price') {
+                setFormData((f) => ({ ...f, harga: Number(value) }));
+            }
+            return updated;
+        });
+    };
+
+    const handleAddSize = () => {
+        const nextNum = sizesList.length + 1;
+        setSizesList((prev) => [
+            ...prev,
+            {
+                id: `custom_${Date.now()}`,
+                label: `Ukuran Baru #${nextNum}`,
+                price: Number(formData.harga) || 500000,
+            },
+        ]);
+    };
+
+    const handleRemoveSize = (index) => {
+        setSizesList((prev) => prev.filter((_, i) => i !== index));
+    };
+
     // Handler upload file
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
@@ -77,6 +143,17 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
         payload.append('badge', formData.badge || '');
         payload.append('is_hero', formData.is_hero ? '1' : '0');
         payload.append('description', formData.description || '');
+
+        // Sertakan spesifikasi beserta custom_sizes
+        const updatedSpecs = {
+            ...initialSpecs,
+            custom_sizes: hasSizes && sizesList.length > 0 ? sizesList : null,
+        };
+        payload.append('spesifikasi', JSON.stringify(updatedSpecs));
+
+        if (product?.care_instructions) {
+            payload.append('care_instructions', typeof product.care_instructions === 'string' ? product.care_instructions : JSON.stringify(product.care_instructions));
+        }
 
         if (imageFile) {
             payload.append('image_file', imageFile);
@@ -555,6 +632,170 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                             }}
                                         />
                                     </div>
+                                </div>
+
+                                {/* Kelola Pilihan Ukuran & Harga Bertingkat */}
+                                <div style={{
+                                    background: '#ffffff',
+                                    border: '1.5px solid #fbcfe8',
+                                    borderRadius: '16px',
+                                    padding: '18px 20px',
+                                    marginBottom: '22px',
+                                    boxShadow: '0 2px 10px rgba(233, 30, 99, 0.04)'
+                                }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+                                        <div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                <span style={{ fontSize: '1.1rem' }}>📏</span>
+                                                <span style={{ fontSize: '0.92rem', fontWeight: 800, color: '#831843' }}>
+                                                    PILIHAN UKURAN & HARGA VARIASI
+                                                </span>
+                                                {isCustomType && (
+                                                    <span style={{ fontSize: '0.72rem', background: '#fce7f3', color: '#be185d', fontWeight: 700, padding: '2px 8px', borderRadius: '12px' }}>
+                                                        PRODUK CUSTOM
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p style={{ fontSize: '0.78rem', color: '#6b7280', margin: '4px 0 0' }}>
+                                                Atur nama ukuran dan nominal harganya masing-masing. Harga ini akan tampil sebagai pilihan tombol di halaman produk pelanggan.
+                                            </p>
+                                        </div>
+
+                                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700, color: '#be185d' }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={hasSizes}
+                                                onChange={(e) => {
+                                                    const checked = e.target.checked;
+                                                    setHasSizes(checked);
+                                                    if (checked && sizesList.length === 0) {
+                                                        setSizesList([
+                                                            { id: '2x1', label: 'Ukuran 2x1', price: Number(formData.harga) || 400000 },
+                                                            { id: '2x11_4', label: 'Ukuran 2x11¹/⁴', price: 700000 },
+                                                            { id: '2x1_4', label: 'Ukuran 2x1¹/4', price: 750000 },
+                                                            { id: '2x1_50', label: 'Ukuran 2x1¹/⁵⁰', price: 1000000 },
+                                                        ]);
+                                                    }
+                                                }}
+                                                style={{ width: '16px', height: '16px', accentColor: '#e91e63' }}
+                                            />
+                                            <span>Aktifkan Variasi Ukuran</span>
+                                        </label>
+                                    </div>
+
+                                    {hasSizes && (
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                            {sizesList.map((sizeItem, idx) => (
+                                                <div
+                                                    key={sizeItem.id || idx}
+                                                    style={{
+                                                        display: 'grid',
+                                                        gridTemplateColumns: 'minmax(140px, 1.5fr) minmax(140px, 1.2fr) 40px',
+                                                        gap: '10px',
+                                                        alignItems: 'center',
+                                                        background: '#fdf2f8',
+                                                        padding: '10px 14px',
+                                                        borderRadius: '12px',
+                                                        border: '1px solid #fbcfe8'
+                                                    }}
+                                                >
+                                                    <div>
+                                                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#9d174d', display: 'block', marginBottom: '3px' }}>
+                                                            Label Ukuran {idx === 0 ? '(Dasar/Default)' : ''}
+                                                        </span>
+                                                        <input
+                                                            type="text"
+                                                            value={sizeItem.label}
+                                                            onChange={(e) => handleSizeChange(idx, 'label', e.target.value)}
+                                                            placeholder="Contoh: Ukuran 2x1"
+                                                            style={{
+                                                                width: '100%',
+                                                                padding: '8px 12px',
+                                                                borderRadius: '8px',
+                                                                border: '1px solid #d4c0ce',
+                                                                fontSize: '0.88rem',
+                                                                fontWeight: 700,
+                                                                color: '#1f2937',
+                                                                background: '#ffffff',
+                                                                boxSizing: 'border-box'
+                                                            }}
+                                                        />
+                                                    </div>
+
+                                                    <div>
+                                                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#9d174d', display: 'block', marginBottom: '3px' }}>
+                                                            Harga Ukuran Ini (Rp)
+                                                        </span>
+                                                        <input
+                                                            type="number"
+                                                            value={sizeItem.price}
+                                                            onChange={(e) => handleSizeChange(idx, 'price', Number(e.target.value))}
+                                                            min="0"
+                                                            step="1000"
+                                                            placeholder="400000"
+                                                            style={{
+                                                                width: '100%',
+                                                                padding: '8px 12px',
+                                                                borderRadius: '8px',
+                                                                border: '1.5px solid #e91e63',
+                                                                fontSize: '0.92rem',
+                                                                fontWeight: 800,
+                                                                color: '#be185d',
+                                                                background: '#ffffff',
+                                                                boxSizing: 'border-box'
+                                                            }}
+                                                        />
+                                                    </div>
+
+                                                    <div style={{ paddingTop: '16px', display: 'flex', justifyContent: 'center' }}>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRemoveSize(idx)}
+                                                            disabled={sizesList.length <= 1}
+                                                            title="Hapus ukuran ini"
+                                                            style={{
+                                                                background: 'transparent',
+                                                                border: 'none',
+                                                                color: sizesList.length <= 1 ? '#d1d5db' : '#ef4444',
+                                                                cursor: sizesList.length <= 1 ? 'not-allowed' : 'pointer',
+                                                                fontSize: '1.2rem',
+                                                                padding: '4px',
+                                                                lineHeight: 1
+                                                            }}
+                                                        >
+                                                            ✕
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
+                                                <button
+                                                    type="button"
+                                                    onClick={handleAddSize}
+                                                    style={{
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        gap: '6px',
+                                                        background: '#ffffff',
+                                                        border: '1.5px dashed #e91e63',
+                                                        color: '#be185d',
+                                                        padding: '8px 16px',
+                                                        borderRadius: '10px',
+                                                        fontSize: '0.82rem',
+                                                        fontWeight: 700,
+                                                        cursor: 'pointer',
+                                                        transition: 'all 0.2s'
+                                                    }}
+                                                >
+                                                    + Tambah Ukuran / Variasi Baru
+                                                </button>
+                                                <span style={{ fontSize: '0.76rem', color: '#9ca3af' }}>
+                                                    Total: {sizesList.length} variasi ukuran
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Kotak Tombol Simpan Bawah */}
