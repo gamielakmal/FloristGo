@@ -3,9 +3,9 @@ import { Head, usePage } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
 import AdminProductSalesTable from '../../Components/Admin/AdminProductSalesTable';
-import '../../../css/common/app.css';
-import '../../../css/admin/dashboard.css';
-import '../../../css/admin/stock.css';
+import '../../../css/common/App.css';
+import '../../../css/admin/DashboardAdmin.css';
+import '../../../css/admin/StockAdmin.css';
 
 export default function Stock({
     products = [],

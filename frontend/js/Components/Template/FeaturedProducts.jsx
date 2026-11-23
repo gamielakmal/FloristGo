@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../css/guest/featured-products.css';
+import '../../../css/guest/FeaturedProducts.css';
 
 const PRODUCTS = [
     {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import '../../../css/guest/hero.css';
+import '../../../css/guest/Hero.css';
 
 export default function Hero({ heroProduct = null }) {
     const [product, setProduct] = useState(heroProduct);
@@ -66,7 +66,7 @@ export default function Hero({ heroProduct = null }) {
 
                     {/* Konsultasi WhatsApp */}
                     <a
-                        href="https://wa.me/62895385832576?text=Halo%20Sari%20Florist,%20saya%20ingin%20konsultasi%20pemesanan%20bunga"
+                        href="https://wa.me/6283897887135?text=Halo%20Sari%20Florist,%20saya%20ingin%20konsultasi%20pemesanan%20bunga"
                         target="_blank"
                         rel="noreferrer"
                         className="hero-showcase__wa-badge"

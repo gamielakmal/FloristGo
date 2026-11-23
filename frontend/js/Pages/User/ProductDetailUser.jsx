@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from '../../Components/Template/Navbar';
 import Footer from '../../Components/Template/Footer';
-import '../../../css/common/app.css';
-import '../../../css/common/navbar.css';
-import '../../../css/common/footer.css';
-import '../../../css/user/shop.css';
-import '../../../css/user/product-detail.css';
+import '../../../css/common/App.css';
+import '../../../css/common/Navbar.css';
+import '../../../css/common/Footer.css';
+import '../../../css/user/ShopUser.css';
+import '../../../css/user/ProductDetailUser.css';
 import { SEMUA_PRODUK, getProductById, getRelatedProducts, formatRupiah } from '../../data/products';
 import { addToCart } from '../../utils/cart';
 
@@ -60,7 +60,6 @@ export default function ProductDetail({
     const [selectedImage, setSelectedImage] = useState(product.img || '/images/products/classic-mawar.jpg');
     const [quantity, setQuantity] = useState(1);
     const [activeTab, setActiveTab] = useState('deskripsi');
-    const [isLiked, setIsLiked] = useState(false);
 
     // Notifications & Modals
     const [toast, setToast] = useState(null);
@@ -261,24 +260,6 @@ export default function ProductDetail({
                                         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
                                     </svg>
                                 </button>
-
-                                <button
-                                    type="button"
-                                    className={`prod-icon-action-btn ${isLiked ? 'prod-icon-action-btn--active' : ''}`}
-                                    onClick={() => {
-                                        setIsLiked(!isLiked);
-                                        setToast({
-                                            type: 'success',
-                                            message: !isLiked ? 'Ditambahkan ke Wishlist Anda!' : 'Dihapus dari Wishlist.'
-                                        });
-                                    }}
-                                    title="Simpan ke Wishlist"
-                                    aria-label="Simpan ke Wishlist"
-                                >
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill={isLiked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                    </svg>
-                                </button>
                             </div>
 
                             {/* Banner WhatsApp Khusus Pesanan Custom */}
@@ -303,7 +284,7 @@ export default function ProductDetail({
                                         </div>
                                     </div>
                                     <a
-                                        href="https://wa.me/62895385832576?text=Halo%20Sari%20Florist,%20saya%20ingin%20konsultasi%20pesanan%20bunga%20custom%20di%20FloristGo."
+                                        href="https://wa.me/6283897887135?text=Halo%20Sari%20Florist,%20saya%20ingin%20konsultasi%20pesanan%20bunga%20custom%20di%20FloristGo."
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{
@@ -369,7 +350,7 @@ export default function ProductDetail({
                                                         Punya ide karangan bunga impian atau budget tertentu? Silakan hubungi langsung florist kami di WhatsApp untuk kirim foto referensi, pilihan bunga, dan konfirmasi kartu ucapan.
                                                     </p>
                                                     <a
-                                                        href="https://wa.me/62895385832576?text=Halo%20Sari%20Florist,%20saya%20tertarik%20dengan%20pesanan%20bunga%20custom%20di%20FloristGo,%20saya%20ingin%20konsultasi%20spesifikasi%20dan%20desainnya."
+                                                        href="https://wa.me/6283897887135?text=Halo%20Sari%20Florist,%20saya%20tertarik%20dengan%20pesanan%20bunga%20custom%20di%20FloristGo,%20saya%20ingin%20konsultasi%20spesifikasi%20dan%20desainnya."
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="prod-custom-consultation-btn"

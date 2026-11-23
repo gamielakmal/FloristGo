@@ -2,8 +2,8 @@ import React, { useState, useRef } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
-import '../../../css/common/app.css';
-import '../../../css/admin/shop.css';
+import '../../../css/common/App.css';
+import '../../../css/admin/ShopAdmin.css';
 
 // Preset foto bunga siap pakai
 const PRESET_IMAGES = [

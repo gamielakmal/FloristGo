@@ -5,7 +5,7 @@ import About from '../../Components/Template/About';
 import FeaturedProducts from '../../Components/Template/FeaturedProducts';
 import Categories from '../../Components/Template/Categories';
 import Footer from '../../Components/Template/Footer';
-import '../../../css/common/app.css';
+import '../../../css/common/App.css';
 
 /**
  * Dashboard untuk pengunjung yang belum login (Guest / Landing Page)

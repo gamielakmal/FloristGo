@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { router } from '@inertiajs/react';
-import '../../../css/admin/navbar.css';
+import '../../../css/admin/AdminNavbar.css';
 
 export default function AdminNavbar({ user }) {
     const [menuOpen, setMenuOpen] = useState(false);

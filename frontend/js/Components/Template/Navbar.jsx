@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
-import '../../../css/common/navbar.css';
+import '../../../css/common/Navbar.css';
 import { getCartCount } from '../../utils/cart';
 
 export default function Navbar({ isAuth, user }) {

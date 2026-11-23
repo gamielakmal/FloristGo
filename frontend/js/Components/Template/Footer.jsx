@@ -1,10 +1,10 @@
 import React from 'react';
-import '../../../css/common/footer.css';
+import '../../../css/common/Footer.css';
 
 const SOCIAL_LINKS = [
     {
         name: 'WhatsApp',
-        href: 'https://wa.me/0895385832576',
+        href: 'https://wa.me/6283897887135',
         icon: '/images/icons/logowa.jpg',
     },
     {

@@ -2,9 +2,9 @@ import React, { useState, useRef } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
-import '../../../css/common/app.css';
-import '../../../css/user/shop.css';
-import '../../../css/user/product-detail.css';
+import '../../../css/common/App.css';
+import '../../../css/user/ShopUser.css';
+import '../../../css/user/ProductDetailUser.css';
 
 // Preset foto bunga
 const PRESET_IMAGES = [

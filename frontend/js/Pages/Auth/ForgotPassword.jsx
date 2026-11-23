@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import '../../../css/common/login.css';
+import '../../../css/common/Login.css';
 
 export default function ForgotPassword({ status }) {
     const { data, setData, post, processing, errors } = useForm({

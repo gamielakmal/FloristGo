@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import Navbar from '../../Components/Template/Navbar';
 import Footer from '../../Components/Template/Footer';
-import '../../../css/common/app.css';
-import '../../../css/common/navbar.css';
-import '../../../css/common/footer.css';
-import '../../../css/user/shop.css';
+import '../../../css/common/App.css';
+import '../../../css/common/Navbar.css';
+import '../../../css/common/Footer.css';
+import '../../../css/user/ShopUser.css';
 import { SEMUA_PRODUK, KATEGORI_LIST, formatRupiah } from '../../data/products';
 
 const SORT_LIST = [

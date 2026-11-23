@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../css/admin/hero.css';
+import '../../../css/admin/AdminHero.css';
 
 export default function AdminHero({ user }) {
     return (

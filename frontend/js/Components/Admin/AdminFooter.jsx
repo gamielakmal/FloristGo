@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../css/admin/footer.css';
+import '../../../css/admin/AdminFooter.css';
 
 const QUICK_LINKS = [
     { label: 'Admin Portal', href: '/admin' },

@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import React, { useState } from 'react';
-import '../../../css/common/login.css';
+import '../../../css/common/Login.css';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({

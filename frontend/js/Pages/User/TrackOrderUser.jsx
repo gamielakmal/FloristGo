@@ -4,10 +4,10 @@ import Navbar from '../../Components/Template/Navbar';
 import Footer from '../../Components/Template/Footer';
 import QrisCountdownTimer from '../../Components/Common/QrisCountdownTimer';
 import DynamicQrisCard from '../../Components/Common/DynamicQrisCard';
-import '../../../css/common/app.css';
-import '../../../css/common/navbar.css';
-import '../../../css/common/footer.css';
-import '../../../css/user/track-order.css';
+import '../../../css/common/App.css';
+import '../../../css/common/Navbar.css';
+import '../../../css/common/Footer.css';
+import '../../../css/user/TrackOrderUser.css';
 
 // Data rekening resmi FloristGo
 const BANK_DETAILS = {
@@ -1101,7 +1101,18 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             {/* Tahap 2: Sedang dirangkai */}
             {order.status === 'processing' && (
                 <div className="track-paid-success-callout">
-                    <div className="track-paid-success-icon">💐</div>
+                    <div className="track-paid-success-icon" style={{ background: '#10b981' }}>
+                        <img
+                            src="/images/icons/loading.png"
+                            alt="Sedang Dirangkai"
+                            style={{
+                                width: '18px',
+                                height: '18px',
+                                objectFit: 'contain',
+                                display: 'block'
+                            }}
+                        />
+                    </div>
                     <div className="track-paid-success-content">
                         <h4>Tahap 2: Bunga Sedang Dirangkai</h4>
                         <p>
@@ -1114,7 +1125,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             {/* Tahap 3: Sedang dikirim (Dengan Tombol Konfirmasi Pesanan Diterima oleh User) */}
             {order.status === 'shipped' && (
                 <div className="track-shipped-callout">
-                    <div className="track-shipped-icon">
+                    <div className="track-shipped-icon" style={{ background: '#10b981' }}>
                         <img src="/images/icons/delivery1.png" alt="Kurir" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
                     </div>
                     <div className="track-shipped-content">
@@ -1202,7 +1213,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
 
                         <div className="track-cod-simple__actions">
                             <a
-                                href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20ingin%20konfirmasi%20pesanan%20COD%20dengan%20kode%20${order.order_number}%20total%20${formatRupiah(order.total_price)}`}
+                                href={`https://wa.me/6283897887135?text=Halo%20FloristGo,%20saya%20ingin%20konfirmasi%20pesanan%20COD%20dengan%20kode%20${order.order_number}%20total%20${formatRupiah(order.total_price)}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="track-cod-simple__wa-btn"
@@ -1318,7 +1329,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </button>
 
                                     <a
-                                        href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20sudah%20transfer%20bank%20${getBankDetails(selectedBank).name}%20untuk%20pesanan%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
+                                        href={`https://wa.me/6283897887135?text=Halo%20FloristGo,%20saya%20sudah%20transfer%20bank%20${getBankDetails(selectedBank).name}%20untuk%20pesanan%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="track-pay-wa-btn"
@@ -1414,7 +1425,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </button>
 
                                     <a
-                                        href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20sudah%20membayar%20pesanan%20dengan%20kode%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
+                                        href={`https://wa.me/6283897887135?text=Halo%20FloristGo,%20saya%20sudah%20membayar%20pesanan%20dengan%20kode%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="track-pay-wa-btn"
@@ -1571,7 +1582,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 </div>
 
                 <a
-                    href={`https://wa.me/6281383187998?text=Halo%20FloristGo,%20saya%20ingin%20menanyakan%20status%20pesanan%20dengan%20kode%20${order.order_number}`}
+                    href={`https://wa.me/6283897887135?text=Halo%20FloristGo,%20saya%20ingin%20menanyakan%20status%20pesanan%20dengan%20kode%20${order.order_number}`}
                     target="_blank"
                     rel="noreferrer"
                     className="track-contact-btn"

@@ -4,10 +4,10 @@ import Footer from '../../Components/Template/Footer';
 import CheckoutForm from './CheckoutFormUser';
 import QrisCountdownTimer from '../../Components/Common/QrisCountdownTimer';
 import DynamicQrisCard from '../../Components/Common/DynamicQrisCard';
-import '../../../css/common/app.css';
-import '../../../css/common/navbar.css';
-import '../../../css/common/footer.css';
-import '../../../css/user/cart.css';
+import '../../../css/common/App.css';
+import '../../../css/common/Navbar.css';
+import '../../../css/common/Footer.css';
+import '../../../css/user/CartUser.css';
 import { getCart, updateQuantity, removeFromCart, removeItemsFromCart } from '../../utils/cart';
 import { formatRupiah } from '../../data/products';
 
@@ -347,7 +347,7 @@ export default function Cart({ isAuth = false, user = null }) {
         }
         msg += `Mohon konfirmasi dan kirimkan foto rangkaian bunga sebelum dikirim ya. Terima kasih!`;
 
-        return `https://wa.me/62895385832576?text=${encodeURIComponent(msg)}`;
+        return `https://wa.me/6283897887135?text=${encodeURIComponent(msg)}`;
     }
 
     return (

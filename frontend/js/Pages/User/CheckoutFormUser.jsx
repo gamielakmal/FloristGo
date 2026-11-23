@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../css/user/checkout.css';
+import '../../../css/user/CheckoutFormUser.css';
 
 const BANK_OPTIONS = [
     { id: 'bca', name: 'Bank BCA', logo: '/images/icons/bca.webp', badge: 'BCA', badgeColor: '#0060af' },

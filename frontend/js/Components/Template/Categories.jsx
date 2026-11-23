@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../css/guest/categories.css';
+import '../../../css/guest/Categories.css';
 
 const CATEGORIES = [
     {

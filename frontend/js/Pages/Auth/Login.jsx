@@ -1,6 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import React, { useState, useEffect } from 'react';
-import '../../../css/common/login.css';
+import '../../../css/common/Login.css';
 
 export default function Login({ status, canResetPassword, errors: serverErrors = {}, error }) {
     const { auth } = usePage().props;

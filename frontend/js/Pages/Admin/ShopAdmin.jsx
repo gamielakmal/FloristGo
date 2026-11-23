@@ -2,8 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
-import '../../../css/common/app.css';
-import '../../../css/admin/shop.css';
+import '../../../css/common/App.css';
+import '../../../css/admin/ShopAdmin.css';
 
 // Format Rupiah
 function formatRupiah(amount) {

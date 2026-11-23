@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
-import '../../../css/common/app.css';
-import '../../../css/user/shop.css';
-import '../../../css/user/product-detail.css';
+import '../../../css/common/App.css';
+import '../../../css/user/ShopUser.css';
+import '../../../css/user/ProductDetailUser.css';
 
 // Format Rupiah
 function formatRupiah(amount) {
@@ -297,7 +297,7 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                                         <h4 className="prod-custom-consultation-title">Layanan Request Custom via WhatsApp</h4>
                                                     </div>
                                                     <p className="prod-custom-consultation-desc">
-                                                        Produk ini melayani pesanan custom sesuai permintaan pelanggan dengan konsultasi spesifikasi lanjutan via WhatsApp Sari Florist (0895-3858-32576).
+                                                        Produk ini melayani pesanan custom sesuai permintaan pelanggan dengan konsultasi spesifikasi lanjutan via WhatsApp Sari Florist (0838-9788-7135).
                                                     </p>
                                                 </div>
                                             )}

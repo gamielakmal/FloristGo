@@ -7,8 +7,8 @@ import AdminSalesChart from '../../Components/Admin/AdminSalesChart';
 import AdminStoreGoals from '../../Components/Admin/AdminStoreGoals';
 import AdminOrderCard from '../../Components/Admin/AdminOrderCard';
 import AdminFooter from '../../Components/Admin/AdminFooter';
-import '../../../css/common/app.css';
-import '../../../css/admin/dashboard.css';
+import '../../../css/common/App.css';
+import '../../../css/admin/DashboardAdmin.css';
 
 export default function Dashboard({ orders = [], productSales = [] }) {
     const { auth } = usePage().props;

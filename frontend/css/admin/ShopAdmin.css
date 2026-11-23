@@ -1,6 +1,6 @@
 /* Shop Admin */
-@import './navbar.css';
-@import './footer.css';
+@import './AdminNavbar.css';
+@import './AdminFooter.css';
 
 .admin-shop-page {
     min-height: 100vh;

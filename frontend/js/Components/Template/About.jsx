@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../../css/guest/about.css';
+import '../../../css/guest/About.css';
 
 const ABOUT_IMAGE = '/images/icons/logo.png';
 
@@ -18,7 +18,16 @@ const FEATURES = [
     },
 ];
 
-const STORE_ADDRESS = 'Jl. Kemang Raya No. 45B, Mampang Prapatan, Jakarta Selatan';
+const STORE_ADDRESSES = [
+    {
+        title: 'Alamat 1 (Cimahi)',
+        address: 'Kihapit Timur No. 55, Kel. Leuwigajah, Kec. Cimahi Selatan, Kota Cimahi',
+    },
+    {
+        title: 'Alamat 2 (Bandung)',
+        address: 'Pasirluyu Selatan No. 17, Kel. Pasirluyu, Kec. Regol, Kota Bandung',
+    },
+];
 
 export default function About() {
     return (
@@ -85,17 +94,19 @@ export default function About() {
                     </div>
 
                     {/* Alamat Toko */}
-                    <div className="about-actions-strip">
-                        <div className="about-address-simple">
-                            <img
-                                src="/images/icons/lokasi.png"
-                                alt="Lokasi Toko"
-                                className="about-address-icon"
-                            />
-                            <span>
-                                <strong>Alamat Toko:</strong> {STORE_ADDRESS}
-                            </span>
-                        </div>
+                    <div className="about-actions-strip" style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
+                        {STORE_ADDRESSES.map((loc, idx) => (
+                            <div key={idx} className="about-address-simple">
+                                <img
+                                    src="/images/icons/lokasi.png"
+                                    alt="Lokasi Toko"
+                                    className="about-address-icon"
+                                />
+                                <span>
+                                    <strong>{loc.title}:</strong> {loc.address}
+                                </span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>
