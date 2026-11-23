@@ -28,7 +28,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showPresetPicker, setShowPresetPicker] = useState(false);
 
-    // File upload state dari komputer (File Explorer)
+    // State upload file
     const fileInputRef = useRef(null);
     const [imageFile, setImageFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(product?.img || '/images/products/buket-mawar-merah.jpg');
@@ -44,7 +44,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
         description: product?.description || '',
     });
 
-    // Handler upload file dari komputer (File Explorer)
+    // Handler upload file
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -192,12 +192,12 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                 </div>
             )}
 
-            {/* Form Konten Utama yang Tampilannya Persis Halaman Detail */}
+            {/* Form edit produk */}
             <form onSubmit={handleSubmit}>
                 <main className="prod-detail-main">
                     <div className="container">
                         <div className="prod-detail-grid">
-                            {/* Kolom Kiri: Galeri Foto & Fitur Upload File Komputer */}
+                            {/* Galeri & upload foto */}
                             <div className="prod-detail-media">
                                 <div className="prod-detail-main-img-wrap" style={{ position: 'relative' }}>
                                     <img
@@ -215,7 +215,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                     )}
                                 </div>
 
-                                {/* Area Kontrol Akses File & Upload Foto dari Komputer */}
+                                {/* Area upload foto */}
                                 <div style={{ background: '#fdf6fa', border: '1.5px dashed #e91e63', borderRadius: '16px', padding: '16px', textAlign: 'center' }}>
                                     {/* Hidden File Input */}
                                     <input
@@ -347,7 +347,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                 )}
                             </div>
 
-                            {/* Kolom Kanan: Input Form Langsung Edit + Tabs Yang Menyatu */}
+                            {/* Form input & tabs */}
                             <div className="prod-detail-info">
                                 {/* Baris Kategori & Badge */}
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>

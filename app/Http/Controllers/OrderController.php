@@ -12,7 +12,7 @@ class OrderController extends Controller
     // Halaman lacak pesanan
     public function trackView(Request $request): Response
     {
-        // Otomatis batalkan pesanan pending yang sudah melewati batas waktu 24 jam
+        // Auto-cancel pesanan expired
         Order::cancelExpiredPendingOrders();
 
         $code = trim($request->query('code', ''));
@@ -45,7 +45,7 @@ class OrderController extends Controller
     // API lacak pesanan
     public function apiTrack(Request $request)
     {
-        // Otomatis batalkan pesanan pending yang sudah melewati batas waktu 24 jam
+        // Auto-cancel pesanan expired
         Order::cancelExpiredPendingOrders();
 
         $code = strtoupper(trim($request->input('code', $request->query('code', ''))));
@@ -77,7 +77,7 @@ class OrderController extends Controller
     // API konfirmasi pembayaran
     public function apiPayOrder(Request $request)
     {
-        // Otomatis batalkan pesanan pending yang sudah melewati batas waktu 24 jam
+        // Auto-cancel pesanan expired
         Order::cancelExpiredPendingOrders();
 
         $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
@@ -120,7 +120,7 @@ class OrderController extends Controller
         ]);
     }
 
-    // API konfirmasi pesanan diterima oleh pelanggan
+    // Konfirmasi pesanan diterima
     public function apiReceiveOrder(Request $request)
     {
         $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
@@ -247,7 +247,7 @@ class OrderController extends Controller
             ], 404);
         }
 
-        // Hanya pesanan yang dibatalkan yang boleh dihapus
+        // Validasi hapus pesanan
         if ($order->status !== 'cancelled') {
             return response()->json([
                 'success' => false,

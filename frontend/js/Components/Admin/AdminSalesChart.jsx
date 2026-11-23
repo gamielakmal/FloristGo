@@ -43,7 +43,7 @@ export default function AdminSalesChart({ currentRevenue = 0, orders = [] }) {
             }
         });
     } else if (currentRevenue > 0) {
-        // Jika ada currentRevenue langsung, set ke bulan berjalan
+        // Set revenue bulan ini
         bulanTerakhir[bulanTerakhir.length - 1].value = Number(currentRevenue);
     }
 

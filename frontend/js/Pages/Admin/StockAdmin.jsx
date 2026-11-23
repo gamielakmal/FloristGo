@@ -238,7 +238,7 @@ export default function Stock({
             minute: '2-digit',
         });
 
-        // Gunakan data produk saat ini (sesuai filter jika ada, atau seluruh list produk)
+        // Filter list produk
         const dataToPrint = filteredProducts.length > 0 ? filteredProducts : productsList;
 
         const tableRowsHtml = dataToPrint

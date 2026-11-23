@@ -21,7 +21,7 @@ export default function QrisCountdownTimer({ createdAt, orderNumber, variant = '
         if (createdAt && !isNaN(new Date(createdAt).getTime())) {
             expiryTimestamp = new Date(createdAt).getTime() + 24 * 60 * 60 * 1000;
         } else {
-            // Gunakan localStorage berdasarkan kode pesanan agar waktu tetap konsisten saat refresh
+            // Simpan expiry di localStorage
             const storageKey = `floristgo_qris_expiry_${orderNumber || 'temp'}`;
             const stored = localStorage.getItem(storageKey);
             if (stored && !isNaN(parseInt(stored, 10))) {
@@ -99,7 +99,7 @@ export default function QrisCountdownTimer({ createdAt, orderNumber, variant = '
 
     return (
         <div className="checkout-qris-countdown-wrap">
-            {/* Badge Status Berkedip + Teks Sisa Waktu */}
+            {/* Sisa waktu */}
             <div className={variant === 'track' ? 'track-pay-badge' : 'checkout-qris-header-badge'}>
                 <span className={variant === 'track' ? 'track-pay-dot-pulse' : 'checkout-qris-dot-pulse'} />
                 <span>

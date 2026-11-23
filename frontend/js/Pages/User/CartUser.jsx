@@ -67,9 +67,9 @@ export default function Cart({ isAuth = false, user = null }) {
             logo: '/images/icons/bca.webp',
             badge: 'BCA',
             badgeColor: '#0060af',
-            accountNumber: '883019283491',
-            displayNumber: '8830 1928 3491',
-            accountHolder: 'PT FLORISTGO INDONESIA',
+            accountNumber: '1393656526',
+            displayNumber: '1393 6565 26',
+            accountHolder: "SARI'AH",
         },
         mandiri: {
             name: 'Bank Mandiri',
@@ -789,8 +789,7 @@ export default function Cart({ isAuth = false, user = null }) {
                                                 <DynamicQrisCard
                                                     orderNumber={createdOrder.order_number}
                                                     amount={createdOrder.total_price || grandTotal}
-                                                    danaNumber="083870694298"
-                                                    merchantName="FLORISTGO SARI FLORIST"
+                                                    merchantName="SARI'AH"
                                                     variant="checkout"
                                                 />
                                             </div>
@@ -798,7 +797,7 @@ export default function Cart({ isAuth = false, user = null }) {
                                             <div className="checkout-qris-steps">
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">1</span>
-                                                    <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (DANA, GoPay, OVO, ShopeePay).</span>
+                                                    <span>Buka aplikasi m-Banking (BCA mobile, Livin' Mandiri, BRImo, dll) atau e-Wallet (GoPay, OVO, DANA, ShopeePay).</span>
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">2</span>
@@ -806,7 +805,7 @@ export default function Cart({ isAuth = false, user = null }) {
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">3</span>
-                                                    <span>Pastikan nominal pembayaran pas, lalu selesaikan pembayaran dan lacak pesanan Anda.</span>
+                                                    <span>Pastikan nama merchant <strong>SARI'AH</strong> (BCA: 1393656526) dan nominal pembayaran sudah sesuai.</span>
                                                 </div>
                                             </div>
                                         </div>

@@ -3,29 +3,14 @@ import '../../../css/guest/About.css';
 
 const ABOUT_IMAGE = '/images/icons/logo.png';
 
-const FEATURES = [
-    {
-        title: 'Bunga Segar Berkualitas',
-        desc: 'Dipilih segar setiap pagi untuk memastikan kuntum tetap mekar indah dan harum lebih lama.',
-    },
-    {
-        title: 'Rangkaian Eksklusif & Artistik',
-        desc: 'Setiap buket dirangkai oleh florist berpengalaman dengan cita rasa estetika yang tinggi.',
-    },
-    {
-        title: 'Pengiriman Cepat & Aman',
-        desc: 'Kurir khusus penanganan bunga agar pesanan tiba dalam kondisi sempurna dan tepat waktu.',
-    },
-];
-
 const STORE_ADDRESSES = [
     {
         title: 'Alamat 1 (Cimahi)',
-        address: 'Kihapit Timur No. 55, Kel. Leuwigajah, Kec. Cimahi Selatan, Kota Cimahi',
+        desc: 'Kihapit Timur No. 55, Kel. Leuwigajah, Kec. Cimahi Selatan, Kota Cimahi',
     },
     {
         title: 'Alamat 2 (Bandung)',
-        address: 'Pasirluyu Selatan No. 17, Kel. Pasirluyu, Kec. Regol, Kota Bandung',
+        desc: 'Pasirluyu Selatan No. 17, Kel. Pasirluyu, Kec. Regol, Kota Bandung',
     },
 ];
 
@@ -81,30 +66,19 @@ export default function About() {
                         Selamat datang di <strong>FloristGo</strong> (Sari Florist). Kami adalah butik bunga yang berdedikasi untuk menemani setiap perayaan dan momen berharga Anda. Mulai dari buket bunga, bunga papan, standing flower, hingga buket uang istimewa, setiap rangkaian bunga kami persiapkan dengan sentuhan seni dan ketulusan hati.
                     </p>
 
-                    {/* Fitur */}
-                    <div className="about-features-list">
-                        {FEATURES.map((item, idx) => (
-                            <div key={idx} className="about-feature-item">
-                                <div className="about-feature-text">
-                                    <h4 className="about-feature-title">{item.title}</h4>
-                                    <p className="about-feature-desc">{item.desc}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
                     {/* Alamat Toko */}
-                    <div className="about-actions-strip" style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
-                        {STORE_ADDRESSES.map((loc, idx) => (
-                            <div key={idx} className="about-address-simple">
-                                <img
-                                    src="/images/icons/lokasi.png"
-                                    alt="Lokasi Toko"
-                                    className="about-address-icon"
-                                />
-                                <span>
-                                    <strong>{loc.title}:</strong> {loc.address}
-                                </span>
+                    <div className="about-features-list" style={{ marginBottom: 0 }}>
+                        {STORE_ADDRESSES.map((item, idx) => (
+                            <div key={idx} className="about-feature-item">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                    <img
+                                        src="/images/icons/lokasi.png"
+                                        alt="Lokasi"
+                                        style={{ width: '18px', height: '18px', objectFit: 'contain', flexShrink: 0 }}
+                                    />
+                                    <h4 className="about-feature-title" style={{ margin: 0 }}>{item.title}</h4>
+                                </div>
+                                <p className="about-feature-desc">{item.desc}</p>
                             </div>
                         ))}
                     </div>

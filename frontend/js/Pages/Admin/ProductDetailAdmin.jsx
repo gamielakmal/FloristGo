@@ -145,7 +145,7 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                             </div>
                         </div>
 
-                        {/* Kolom Kanan: Informasi Produk & Tabs (Menyatu Sempurna) */}
+                        {/* Info produk & tabs */}
                         <div className="prod-detail-info">
                             <div className="prod-detail-tag-row">
                                 <span className="prod-detail-category">
@@ -257,7 +257,7 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                 </div>
                             </div>
 
-                            {/* Tabs Navigasi & Konten Persis Role User */}
+                            {/* Tabs konten */}
                             <div className="prod-tabs-container">
                                 <div className="prod-tab-nav" role="tablist">
                                     <button

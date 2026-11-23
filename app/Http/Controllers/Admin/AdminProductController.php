@@ -178,7 +178,7 @@ class AdminProductController extends Controller
             Product::query()->update(['is_hero' => false]);
         }
 
-        // Cari ID sekuensial terkecil yang belum terpakai (gap-filling / reuse ID)
+        // Cari ID kosong terkecil
         $existingIds = Product::orderBy('id')->pluck('id')->toArray();
         $nextId = 1;
         while (in_array($nextId, $existingIds)) {
@@ -339,10 +339,10 @@ class AdminProductController extends Controller
         $imgToDelete = $product->img;
         $product->delete();
 
-        // Hapus file fisik gambar jika merupakan gambar yang diunggah
+        // Hapus file gambar
         $this->deleteProductImageFile($imgToDelete, $product->id);
 
-        // Reset auto_increment table produk agar id baru otomatis mengisi kembali ID yang kosong
+        // Reset auto-increment
         $maxId = (int) (Product::max('id') ?: 0);
         try {
             DB::statement('ALTER TABLE products AUTO_INCREMENT = ' . ($maxId + 1));
@@ -404,7 +404,7 @@ class AdminProductController extends Controller
 
         $filename = basename($normalizedPath);
 
-        // Daftar file preset bawaan yang TIDAK BOLEH dihapus
+        // File preset bawaan
         $protectedPresets = [
             'buket-mawar-hati.jpg',
             'buket-mawar-lily-pink.jpg',
@@ -426,7 +426,7 @@ class AdminProductController extends Controller
             return;
         }
 
-        // Cek apakah masih digunakan oleh produk lain
+        // Cek penggunaan gambar
         try {
             $query = Product::where(function ($q) use ($imgPath, $normalizedPath) {
                 $q->where('img', $imgPath)

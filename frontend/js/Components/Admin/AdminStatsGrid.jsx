@@ -11,7 +11,7 @@ export default function AdminStatsGrid({
     completedCount = 0,
     totalRevenue = 0,
 }) {
-    // Hitung tampilan data riil berdasarkan pesanan yang masuk
+    // Hitung statistik pesanan
     const stats = [
         {
             id: 'revenue',

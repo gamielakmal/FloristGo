@@ -84,7 +84,7 @@ export default function AdminShop({ products = [], categories = [], status }) {
         setProductList(products);
     }, [products]);
 
-    // Update toast saat menerima pesan status dari redirect backend
+    // Toast notifikasi
     useEffect(() => {
         if (status) {
             setToast({ type: 'success', message: status });
@@ -224,7 +224,7 @@ export default function AdminShop({ products = [], categories = [], status }) {
                         </p>
                     </div>
 
-                    {/* Tombol Tambah Produk: Navigasi ke Halaman Khusus */}
+                    {/* Tombol tambah produk */}
                     <Link
                         href="/admin/products/create"
                         className="admin-btn-add"
@@ -409,7 +409,7 @@ export default function AdminShop({ products = [], categories = [], status }) {
                                                         {product.description || 'Rangkaian bunga segar berkualitas pilihan florist profesional FloristGo.'}
                                                     </p>
 
-                                                    {/* Tombol ke Halaman Detail, Halaman Edit, dan Hapus */}
+                                                    {/* Aksi produk */}
                                                     <div className="admin-prod-card__actions">
                                                         <Link
                                                             href={`/admin/products/${product.id}`}

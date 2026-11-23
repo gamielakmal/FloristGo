@@ -51,7 +51,7 @@ Route::get('/shop/{id}', function ($id) {
         ->withAvg('reviews', 'rating')
         ->withCount('reviews')
         ->find($id);
-    // Rekomendasi produk (prioritaskan kategori serupa, lengkapi hingga 4 item)
+    // Rekomendasi produk
     $relatedProducts = [];
     if ($product) {
         $sameCategory = Product::with(['category', 'reviews'])
@@ -110,7 +110,7 @@ Route::get('/api/hero-product', function () {
     return response()->json(['success' => true, 'product' => $product]);
 })->name('api.hero-product');
 
-// API Publik untuk Aplikasi Mobile Android (Kotlin / Java)
+// API Mobile Android
 Route::get('/api/products', function () {
     $products = Product::with(['category', 'reviews.user'])
         ->withAvg('reviews', 'rating')
@@ -151,7 +151,7 @@ Route::get('/dashboard', function () {
         return redirect()->route('admin.dashboard');
     }
 
-    // Batalkan pesanan pending yang melewati batas 24 jam
+    // Auto-cancel pesanan expired
     Order::cancelExpiredPendingOrders();
 
     $orders = Order::where('user_id', $user->id)
@@ -205,7 +205,7 @@ Route::middleware(['auth', 'admin', 'prevent.back'])->prefix('admin')->group(fun
     Route::post('/products/{id}/toggle-hero', [AdminProductController::class, 'toggleHero'])->name('admin.products.toggle-hero');
     Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('admin.products.destroy');
 
-    // Manajemen & Report Stok Admin
+    // Stok admin
     Route::get('/stock', [AdminStockController::class, 'index'])->name('admin.stock');
     Route::get('/stok', [AdminStockController::class, 'index']);
     Route::get('/report', [AdminStockController::class, 'index'])->name('admin.report');

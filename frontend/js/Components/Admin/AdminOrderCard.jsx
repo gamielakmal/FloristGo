@@ -173,7 +173,7 @@ export default function AdminOrderCard({ order, isUpdating, onUpdateStatus, onDe
                 </div>
 
                 <div className="admin-order-btn-group">
-                    {/* Tahap 1: Pesanan Dibuat -> Konfirmasi & Mulai Rangkai */}
+                    {/* Tahap 1: Konfirmasi */}
                     {isPending && (
                         <>
                             <button
@@ -197,7 +197,7 @@ export default function AdminOrderCard({ order, isUpdating, onUpdateStatus, onDe
                         </>
                     )}
 
-                    {/* Tahap 2: Dirangkai -> Kirim Pesanan (Serahkan Kurir) */}
+                    {/* Tahap 2: Kirim */}
                     {isProcessing && (
                         <>
                             <button
@@ -221,7 +221,7 @@ export default function AdminOrderCard({ order, isUpdating, onUpdateStatus, onDe
                         </>
                     )}
 
-                    {/* Tahap 3: Dikirim -> Tandai Diterima (Bisa oleh admin ataupun user di track order) */}
+                    {/* Tahap 3: Selesai */}
                     {isShipped && (
                         <>
                             <button

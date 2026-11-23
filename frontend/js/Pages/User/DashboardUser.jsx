@@ -561,7 +561,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                         </div>
 
                         {isGoogleAccount ? (
-                            /* State: Pengguna Terhubung dengan Google OAuth */
+                            /* Login via Google */
                             <div className="db-google-connected-box">
                                 <div className="db-google-icon-badge">
                                     <img src="/images/icons/lock.png" alt="Google Secure" className="db-google-lock-img" />
@@ -579,7 +579,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                 </div>
                             </div>
                         ) : (
-                            /* State: Pengguna Mendaftar Manual Menggunakan Email & Password */
+                            /* Login via Email & Password */
                             <form onSubmit={handlePasswordSubmit} className="db-form">
                                 <div className="db-form-group">
                                     <label htmlFor="current_password" className="db-label">

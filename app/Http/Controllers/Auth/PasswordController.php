@@ -24,7 +24,7 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        // Notifikasi keamanan ke email bahwa password telah diganti
+        // Notifikasi password baru
         try {
             $request->user()->notify(new \App\Notifications\PasswordChangedNotification());
         } catch (\Throwable $e) {

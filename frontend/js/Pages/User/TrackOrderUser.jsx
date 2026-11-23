@@ -11,7 +11,7 @@ import '../../../css/user/TrackOrderUser.css';
 
 // Data rekening resmi FloristGo
 const BANK_DETAILS = {
-    bca: { name: 'Bank BCA', accountNumber: '883019283491', holder: 'PT FloristGo Indonesia' },
+    bca: { name: 'Bank BCA', accountNumber: '1393656526', holder: "SARI'AH" },
     mandiri: { name: 'Bank Mandiri', accountNumber: '1370029384712', holder: 'PT FloristGo Indonesia' },
     bri: { name: 'Bank BRI', accountNumber: '034101002349501', holder: 'PT FloristGo Indonesia' },
     seabank: { name: 'SeaBank', accountNumber: '901239847102', holder: 'PT FloristGo Indonesia' },
@@ -23,7 +23,7 @@ function getBankDetails(bankKey) {
     return BANK_DETAILS[key] || BANK_DETAILS.bca;
 }
 
-// Helper deteksi metode pembayaran pesanan (COD, Bank Transfer, QRIS)
+// Deteksi metode bayar
 function getOrderPaymentMethod(ord) {
     if (!ord) return 'qris';
     const raw = (ord.payment_method || '').toLowerCase();
@@ -31,7 +31,7 @@ function getOrderPaymentMethod(ord) {
     if (raw.startsWith('bank_') || raw === 'bank_transfer') return 'bank_transfer';
     if (raw === 'qris') return 'qris';
 
-    // Fallback baca catatan internal jika kolom accessor belum terbaca
+    // Fallback catatan internal
     const notes = (ord.notes || '').toUpperCase();
     if (notes.includes('[METODE PEMBAYARAN: COD]') || notes.includes('PEMBAYARAN: COD')) return 'cod';
     if (notes.includes('[METODE PEMBAYARAN: BANK_') || notes.includes('BANK_TRANSFER')) return 'bank_transfer';
@@ -99,13 +99,13 @@ function parseCustomerNotes(rawNotes) {
     return { greetingCard, addressNote, promoNote, generalNote };
 }
 
-// Helper periksa apakah waktu pembayaran pesanan sudah habis (> 24 jam)
+// Cek expiry 24 jam
 function isOrderExpired(ord) {
     if (!ord) return false;
     if (ord.status === 'cancelled') return ord.isExpired || false;
     if (ord.status !== 'pending') return false;
 
-    // Pesanan COD tidak dibatalkan otomatis oleh timer kedaluwarsa QRIS
+    // Abaikan expiry untuk COD
     if (getOrderPaymentMethod(ord) === 'cod') return false;
 
     if (ord.created_at) {
@@ -403,13 +403,13 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
         );
     };
 
-    // Pembatalan otomatis ketika batas waktu 24 jam terlewati
+    // Auto-cancel setelah 24 jam
     const autoCancelledRef = useRef(new Set());
     const handleAutoCancelExpired = async (targetOrderNumber) => {
         if (!targetOrderNumber || autoCancelledRef.current.has(targetOrderNumber)) return;
         autoCancelledRef.current.add(targetOrderNumber);
 
-        // Update state lokal seketika agar UI langsung berubah menjadi Dibatalkan
+        // Update state lokal
         setOrdersList((prev) =>
             prev.map((ord) => (ord.order_number === targetOrderNumber ? { ...ord, status: 'cancelled', isExpired: true } : ord))
         );
@@ -444,7 +444,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
         }
     };
 
-    // Auto-cancel pesanan yang kedaluwarsa saat dimuat
+    // Auto-cancel pesanan expired
     useEffect(() => {
         ordersList.forEach((ord) => {
             if (isOrderExpired(ord)) {
@@ -456,7 +456,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
         }
     }, [ordersList, searchedOrder]);
 
-    // Hitung tab dengan memperhitungkan status kedaluwarsa
+    // Hitung item per tab
     const allCount = ordersList.length;
     const unpaidCount = ordersList.filter((ord) => ord.status === 'pending' && !isOrderExpired(ord)).length;
     const processingCount = ordersList.filter((ord) => ['paid', 'processing', 'shipped'].includes(ord.status)).length;
@@ -1122,7 +1122,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 </div>
             )}
 
-            {/* Tahap 3: Sedang dikirim (Dengan Tombol Konfirmasi Pesanan Diterima oleh User) */}
+            {/* Tahap 3: Dikirim */}
             {order.status === 'shipped' && (
                 <div className="track-shipped-callout">
                     <div className="track-shipped-icon" style={{ background: '#10b981' }}>
@@ -1170,7 +1170,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                         </div>
                     </div>
 
-                    {/* Section Beri Rating & Ulasan Kepuasan Produk */}
+                    {/* Form review */}
                     <OrderReviewSection
                         order={order}
                         onReviewSuccess={onReviewSuccess}
@@ -1179,7 +1179,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             )}
 
             {/* KONTEN PEMBAYARAN KETIKA PENDING */}
-            {/* 1. Opsi COD (Bayar di Tempat) - Tampilan Simpel & Bersih */}
+            {/* Opsi COD */}
             {effectiveStatus === 'pending' && paymentMethod === 'cod' && (
                 <div className="track-order-pay-section">
                     <div className="track-cod-simple">
@@ -1355,7 +1355,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                 </div>
             )}
 
-            {/* 3. Opsi QRIS (E-Wallet & QRIS Nasional) */}
+            {/* Opsi QRIS */}
             {effectiveStatus === 'pending' && paymentMethod === 'qris' && (
                 <div className="track-order-pay-section">
                     <div className="track-pay-box">
@@ -1377,8 +1377,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                             <DynamicQrisCard
                                 orderNumber={order.order_number}
                                 amount={order.total_price}
-                                danaNumber="083870694298"
-                                merchantName="FLORISTGO SARI FLORIST"
+                                merchantName="SARI'AH"
                                 variant="track"
                             />
 
@@ -1388,7 +1387,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 <div className="track-pay-steps">
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">1</span>
-                                        <span>Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (DANA, GoPay, OVO, ShopeePay).</span>
+                                        <span>Buka aplikasi m-Banking (BCA mobile, Livin' Mandiri, BRImo, dll) atau e-Wallet (GoPay, OVO, DANA, ShopeePay).</span>
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">2</span>
@@ -1396,7 +1395,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">3</span>
-                                        <span>Pastikan nominal pembayaran <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai pas.</span>
+                                        <span>Pastikan nama merchant penerima <strong>SARI'AH</strong> (BCA: 1393656526) dan nominal <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai pas.</span>
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">4</span>

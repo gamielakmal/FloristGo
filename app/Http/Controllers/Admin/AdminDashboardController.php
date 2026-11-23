@@ -15,7 +15,7 @@ class AdminDashboardController extends Controller
     // Dashboard admin
     public function index(): Response
     {
-        // Otomatis batalkan pesanan pending yang melewati batas 24 jam
+        // Auto-cancel pesanan expired
         Order::cancelExpiredPendingOrders();
 
         // Data pesanan
@@ -106,7 +106,7 @@ class AdminDashboardController extends Controller
             ->where('order_number', strtoupper($orderNumber))
             ->firstOrFail();
 
-        // Pesanan yang sudah selesai & diterima tidak dapat diubah statusnya lagi
+        // Cegah ubah pesanan selesai
         if ($order->status === 'completed') {
             return response()->json([
                 'success' => false,
@@ -125,7 +125,7 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    // Hapus data pesanan (hanya untuk pesanan yang dibatalkan)
+    // Hapus pesanan dibatalkan
     public function deleteOrder(string $orderNumber)
     {
         $order = Order::where('order_number', strtoupper($orderNumber))->firstOrFail();

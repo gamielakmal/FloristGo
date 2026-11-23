@@ -45,7 +45,7 @@ class PasswordResetLinkController extends Controller
         // Buat token reset password yang sah
         $token = Password::getRepository()->create($user);
 
-        // Jika mode email lokal (log), langsung arahkan ke form reset password
+        // Mode log email
         if (config('mail.default') === 'log') {
             return redirect()->route('password.reset', [
                 'token' => $token,
@@ -53,7 +53,7 @@ class PasswordResetLinkController extends Controller
             ])->with('status', 'Silakan buat password baru untuk akun Anda di bawah ini.');
         }
 
-        // Jika SMTP email eksternal aktif, kirim link via email
+        // Mode SMTP email
         $status = Password::sendResetLink(
             $request->only('email')
         );

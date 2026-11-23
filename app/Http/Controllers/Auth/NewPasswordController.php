@@ -52,7 +52,7 @@ class NewPasswordController extends Controller
 
                 event(new PasswordReset($user));
 
-                // Notifikasi keamanan ke email bahwa password telah diganti
+                // Notifikasi password baru
                 try {
                     $user->notify(new \App\Notifications\PasswordChangedNotification());
                 } catch (\Throwable $e) {

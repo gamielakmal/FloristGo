@@ -66,7 +66,7 @@ class ErrorBoundary extends React.Component {
     }
 }
 
-// Tangani sesi/token CSRF kedaluwarsa tanpa memunculkan modal error
+// Handle token CSRF expired
 router.on('invalid', (event) => {
     if (event.detail.response?.status === 419) {
         event.preventDefault();

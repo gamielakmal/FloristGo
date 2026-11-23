@@ -262,7 +262,7 @@ export default function ProductDetail({
                                 </button>
                             </div>
 
-                            {/* Banner WhatsApp Khusus Pesanan Custom */}
+                            {/* Banner WA custom */}
                             {(product.badge === 'Custom' || (product.name && product.name.toLowerCase().includes('custom'))) && (
                                 <div style={{
                                     display: 'flex',
@@ -339,7 +339,7 @@ export default function ProductDetail({
                                                 {product.deskripsi}
                                             </p>
 
-                                            {/* Kartu Konsultasi WhatsApp Khusus Produk Custom atau Request */}
+                                            {/* Konsultasi WA */}
                                             {(product.badge === 'Custom' || (product.name && product.name.toLowerCase().includes('custom'))) && (
                                                 <div className="prod-custom-consultation-card">
                                                     <div className="prod-custom-consultation-header">

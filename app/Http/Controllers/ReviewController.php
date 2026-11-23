@@ -40,7 +40,7 @@ class ReviewController extends Controller
             ], 422);
         }
 
-        // Pastikan produk benar-benar dibeli dalam pesanan ini
+        // Validasi produk dibeli
         $isItemInOrder = $order->items->contains('product_id', $validated['product_id']);
         if (!$isItemInOrder) {
             return response()->json([

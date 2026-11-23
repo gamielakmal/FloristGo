@@ -16,7 +16,7 @@ class PreventBackHistory
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Jika user sudah login sebagai admin dan mencoba membuka halaman login via tombol Back/URL
+        // Cegah login ulang jika sudah admin
         if ($request->is('login') && auth()->check() && auth()->user()->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }

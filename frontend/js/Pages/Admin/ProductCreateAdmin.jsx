@@ -26,7 +26,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const fileInputRef = useRef(null);
 
-    // File upload state dari komputer (File Explorer)
+    // State upload file
     const [imageFile, setImageFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState('/images/products/buket-mawar-merah.jpg');
     const [showPresetPicker, setShowPresetPicker] = useState(false);
@@ -317,7 +317,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
 
                     <div style={{ height: '1px', background: '#f0e4ec', margin: '32px 0' }} />
 
-                    {/* Bagian 2: Akses Upload File Foto dari Komputer */}
+                    {/* Upload file */}
                     <div style={{ marginBottom: '24px' }}>
                         <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#2d1724', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <span style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#e91e63', color: '#fff', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>2</span>

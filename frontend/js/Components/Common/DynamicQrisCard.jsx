@@ -20,27 +20,24 @@ function crc16(str) {
 }
 
 /**
- * Payload QRIS
+ * Payload QRIS BCA Merchant SARI'AH (Rek BCA 1393656526)
  */
 function buildDynamicQrisString({ orderNumber, amount }) {
-    // Header & Merchant
-    const part1 = '00020101021240560011ID.DANA.WWW01189360091539802102910215NAZHRIL ILHAM S520448295303360';
+    // Header & Merchant BCA (SARI'AH)
+    const part1 = '00020101021240530013ID.CO.BCA.WWW011893600014113936565202101393656526520448295303360';
 
-    // Nominal
+    // Nominal (Tag 54)
     const cleanAmount = String(Math.round(Number(amount) || 0));
     const tag54 = cleanAmount && cleanAmount !== '0'
         ? '54' + String(cleanAmount.length).padStart(2, '0') + cleanAmount
         : '';
 
-    // Merchant Detail
-    const part2 = '5802ID5921NAZHRIL ILHAM SAPUTRA6011Kota Cimahi610512790';
+    // Data merchant
+    const part2 = '5802ID5907SARI\'AH6013Jakarta Pusat610510310';
 
-    // Referensi Pesanan
-    const cleanOrder = String(orderNumber || 'FLG-ORDER').replace(/[^A-Za-z0-9]/g, '').substring(0, 20);
-    const sub01 = cleanOrder ? '01' + String(cleanOrder.length).padStart(2, '0') + cleanOrder : '';
-    const sub08 = '0804DMCT';
-    const tag62Content = sub08 + sub01;
-    const tag62 = '62' + String(tag62Content.length).padStart(2, '0') + tag62Content;
+    // Reference & BCA transaction tag
+    const baseSub62 = '0804DMCT993500020001251393656526001795397549748';
+    const tag62 = '62' + String(baseSub62.length).padStart(2, '0') + baseSub62;
 
     const basePayload = part1 + tag54 + part2 + tag62 + '6304';
     const checksum = crc16(basePayload);
@@ -50,7 +47,7 @@ function buildDynamicQrisString({ orderNumber, amount }) {
 export default function DynamicQrisCard({
     orderNumber,
     amount,
-    merchantName = 'NAZHRIL ILHAM SAPUTRA',
+    merchantName = "SARI'AH",
     variant = 'track',
 }) {
     const [qrDataUrl, setQrDataUrl] = useState('');
@@ -132,7 +129,7 @@ export default function DynamicQrisCard({
                     {merchantName}
                 </span>
                 <span className={`${nmidClass} dynamic-qris-nmid`}>
-                    NMID: ID1020304050607
+                    BCA: 1393656526
                 </span>
             </div>
         </div>
