@@ -24,6 +24,9 @@ export function saveCart(items) {
 }
 
 export function addToCart(product, size, quantity = 1) {
+    if (product?.stock !== undefined && product?.stock !== null && Number(product.stock) <= 0) {
+        return getCart();
+    }
     const cart = getCart();
     const sizeMultiplier = size?.multiplier || 1.0;
     const unitPrice = size?.price !== undefined ? Number(size.price) : Math.round(product.harga * sizeMultiplier);

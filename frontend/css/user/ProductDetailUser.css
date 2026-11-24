@@ -218,6 +218,46 @@ html:has(.prod-detail-page) {
     border: 1px solid #c8e6c9;
 }
 
+.prod-detail-tag--outofstock {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1.5px solid #fca5a5;
+    font-weight: 800;
+}
+
+.prod-detail-out-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: #e11d48;
+    color: #ffffff;
+    font-family: 'Poppins', var(--font-body, sans-serif);
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    z-index: 10;
+}
+
+.prod-detail-status-banner--danger {
+    background: #fef2f2 !important;
+    border: 1.5px solid #fecaca !important;
+    color: #991b1b !important;
+}
+
+.prod-detail-status-banner--danger svg {
+    color: #dc2626 !important;
+}
+
+.prod-qty-stock-hint--danger {
+    color: #dc2626 !important;
+    font-weight: 700 !important;
+}
+
 .prod-detail-tag--featured {
     background: #fff8e1;
     color: #b78103;
@@ -436,6 +476,24 @@ html:has(.prod-detail-page) {
     background: #c2185b;
     transform: translateY(-2px);
     box-shadow: 0 12px 30px rgba(233, 30, 99, 0.45);
+}
+
+.prod-add-cart-btn:disabled,
+.prod-add-cart-btn--disabled {
+    background: #f1ecf0 !important;
+    color: #8c8289 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+    transform: none !important;
+    border: 1.5px solid #e2dce1 !important;
+}
+
+.prod-add-cart-btn:disabled:hover,
+.prod-add-cart-btn--disabled:hover {
+    background: #f1ecf0 !important;
+    color: #8c8289 !important;
+    box-shadow: none !important;
+    transform: none !important;
 }
 
 .prod-add-cart-btn:active {
@@ -866,4 +924,28 @@ html:has(.prod-detail-page) {
     .prod-cart-modal__actions {
         flex-direction: column;
     }
+}
+
+/* Typography Poppins Khusus Formulir Tambah & Edit Produk Admin */
+.prod-detail-page input,
+.prod-detail-page select,
+.prod-detail-page textarea,
+.prod-detail-page button,
+.prod-detail-page label,
+.admin-form-poppins,
+.admin-form-poppins input,
+.admin-form-poppins select,
+.admin-form-poppins textarea,
+.admin-form-poppins button,
+.admin-form-poppins label {
+    font-family: 'Poppins', 'Segoe UI', sans-serif !important;
+}
+
+.prod-detail-page input[type="number"],
+.admin-form-poppins input[type="number"],
+.prod-detail-page input[type="text"],
+.admin-form-poppins input[type="text"] {
+    font-family: 'Poppins', 'Segoe UI', sans-serif !important;
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
 }

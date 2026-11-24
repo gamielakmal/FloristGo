@@ -214,45 +214,86 @@
 }
 
 /* --------------------------------------------------------------------------
+   Section Header (Inventaris Fisik)
+   -------------------------------------------------------------------------- */
+.stock-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    margin-top: 8px;
+}
+
+.stock-section-header__info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stock-section-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #be185d;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #fce7f3;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid #fbcfe8;
+    font-family: 'Poppins', sans-serif;
+}
+
+.stock-section-title {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #2d1724;
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* --------------------------------------------------------------------------
    Filter & Toolbar
    -------------------------------------------------------------------------- */
 .stock-toolbar {
     background: #ffffff;
     border: 1px solid #ede8ec;
     border-radius: 14px;
-    padding: 16px 20px;
+    padding: 14px 18px;
     margin-bottom: 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 12px;
     box-shadow: 0 2px 8px rgba(45, 23, 36, 0.02);
 }
 
 .stock-toolbar__left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex: 1;
-    min-width: 280px;
+    min-width: 0;
 }
 
 .stock-search {
     position: relative;
     width: 100%;
-    max-width: 340px;
+    max-width: 250px;
+    min-width: 150px;
+    flex: 1 1 auto;
 }
 
 .stock-search__input {
     width: 100%;
-    padding: 9px 14px 9px 38px;
-    border-radius: 10px;
+    padding: 8px 12px 8px 36px;
+    border-radius: 9px;
     border: 1px solid #e2dce1;
     background: #faf8f9;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #2d1724;
     transition: all 0.2s ease;
+    height: 38px;
+    box-sizing: border-box;
 }
 
 .stock-search__input:focus {
@@ -264,53 +305,170 @@
 
 .stock-search__icon {
     position: absolute;
-    left: 12px;
+    left: 11px;
     top: 50%;
     transform: translateY(-50%);
     color: #9c9198;
     pointer-events: none;
 }
 
+/* Filter Status Segmented Pills Container */
 .stock-filter-pills {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 3px;
+    background: #f5edf2;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid #ecdfeb;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    flex-shrink: 0;
+    height: 38px;
+    box-sizing: border-box;
 }
 
 .stock-filter-pill {
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-size: 0.82rem;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.78rem;
     font-weight: 600;
-    border: 1px solid #ede6eb;
-    background: #ffffff;
-    color: #6d626a;
+    border: none;
+    background: transparent;
+    color: #635360;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
 }
 
-.stock-filter-pill:hover {
-    background: #faf6f8;
-    border-color: #ddcad3;
+.stock-filter-pill:hover:not(.stock-filter-pill--active) {
+    background: rgba(255, 255, 255, 0.65);
     color: #2d1724;
 }
 
 .stock-filter-pill--active {
-    background: #2d1724;
-    border-color: #2d1724;
-    color: #ffffff;
+    background: #ffffff !important;
+    color: #2d1724 !important;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(45, 23, 36, 0.12);
 }
 
-.stock-filter-pill--active:hover {
-    background: #23121d;
+.stock-filter-pill__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.stock-filter-pill__dot--safe {
+    background: #16a34a;
+}
+
+.stock-filter-pill__dot--low {
+    background: #ea580c;
+}
+
+.stock-filter-pill__dot--out {
+    background: #e11d48;
+}
+
+.stock-filter-pill__count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 9999px;
+    background: rgba(45, 23, 36, 0.08);
+    color: inherit;
+    line-height: 1.25;
+}
+
+.stock-filter-pill--active .stock-filter-pill__count {
+    background: #2d1724;
     color: #ffffff;
 }
 
 .stock-toolbar__right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.stock-select {
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid #e2dce1;
+    background: #faf8f9;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #2d1724;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    height: 38px;
+    box-sizing: border-box;
+}
+
+.stock-select:focus {
+    border-color: #2d1724;
+    box-shadow: 0 0 0 3px rgba(45, 23, 36, 0.08);
+}
+
+@media (max-width: 1080px) {
+    .stock-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .stock-toolbar__left {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .stock-search {
+        max-width: none;
+    }
+    .stock-toolbar__right {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+.stock-btn-pdf-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #be185d 0%, #9f1239 100%);
+    color: #ffffff;
+    font-family: 'Poppins', var(--font-body, 'Inter', sans-serif);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(159, 18, 57, 0.22);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 38px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.stock-btn-pdf-toolbar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(159, 18, 57, 0.35);
+    background: linear-gradient(135deg, #9f1239 0%, #881337 100%);
+}
+
+.stock-btn-pdf-toolbar:active {
+    transform: translateY(0);
 }
 
 .stock-select {

@@ -1126,7 +1126,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
             {order.status === 'shipped' && (
                 <div className="track-shipped-callout">
                     <div className="track-shipped-icon" style={{ background: '#10b981' }}>
-                        <img src="/images/icons/delivery1.png" alt="Kurir" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
+                        <img src="/images/icons/delivery2.png" alt="Kurir" style={{ width: '28px', height: '28px', objectFit: 'contain' }} />
                     </div>
                     <div className="track-shipped-content">
                         <h4>Tahap 3: Buket Bunga Sedang Dikirim</h4>

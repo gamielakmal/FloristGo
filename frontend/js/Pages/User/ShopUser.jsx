@@ -25,8 +25,14 @@ function badgeClass(badge) {
 
 // Komponen kartu produk
 function ProductCard({ product }) {
+    const isOutOfStock = (product.stock !== undefined && product.stock !== null) ? Number(product.stock) <= 0 : false;
+
     return (
-        <a href={`/shop/${product.id}`} className="prod-card" aria-label={product.name}>
+        <a
+            href={`/shop/${product.id}`}
+            className={`prod-card ${isOutOfStock ? 'prod-card--out-of-stock' : ''}`}
+            aria-label={product.name}
+        >
             <div className="prod-card__img-wrap">
                 {product.img ? (
                     <img
@@ -41,11 +47,36 @@ function ProductCard({ product }) {
                 {product.badge && (
                     <span className={badgeClass(product.badge)}>{product.badge}</span>
                 )}
+                {isOutOfStock && (
+                    <div className="prod-card__stock-overlay">
+                        <span className="prod-card__stock-badge">Stok Habis</span>
+                    </div>
+                )}
             </div>
             <div className="prod-card__info">
-                <span className="prod-card__cat">{product.kategori}</span>
+                <div className="prod-card__header-meta">
+                    <span className="prod-card__cat">{product.kategori}</span>
+                    {isOutOfStock && (
+                        <span className="prod-card__status-tag prod-card__status-tag--out">
+                            Stok Habis
+                        </span>
+                    )}
+                </div>
                 <span className="prod-card__name">{product.name}</span>
-                <span className="prod-card__price">{formatRupiah(product.harga)}</span>
+                <div className="prod-card__bottom-row">
+                    <span className={`prod-card__price ${isOutOfStock ? 'prod-card__price--out' : ''}`}>
+                        {formatRupiah(product.harga)}
+                    </span>
+                    {isOutOfStock ? (
+                        <span className="prod-card__buy-hint prod-card__buy-hint--disabled">
+                            Habis
+                        </span>
+                    ) : (
+                        <span className="prod-card__buy-hint">
+                            Beli &rarr;
+                        </span>
+                    )}
+                </div>
             </div>
         </a>
     );
@@ -118,7 +149,7 @@ export default function Shop({ isAuth, user, initialProducts = null, initialCate
                 name: p.name,
                 kategori: p.category?.name || p.kategori || 'Buket Bunga',
                 harga: Number(p.harga || 0),
-                stock: p.stock ?? 10,
+                stock: p.stock !== undefined && p.stock !== null ? Number(p.stock) : 10,
                 img: p.img || '/images/products/classic-mawar.jpg',
                 badge: p.badge || null,
                 shortDesc: p.description || '',

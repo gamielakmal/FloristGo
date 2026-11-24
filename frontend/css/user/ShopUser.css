@@ -257,12 +257,102 @@
     overflow: hidden;
     box-shadow: var(--shadow-card);
     border: 1px solid #f2eff4;
-    transition: transform 0.28s ease, box-shadow 0.28s ease;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
     display: flex;
     flex-direction: column;
     cursor: pointer;
     text-decoration: none;
     color: inherit;
+    position: relative;
+}
+
+/* Out of Stock Card */
+.prod-card--out-of-stock {
+    border-color: #fca5a5;
+    background: #faf8f9;
+}
+
+.prod-card--out-of-stock .prod-card__img {
+    filter: grayscale(45%) contrast(90%);
+    opacity: 0.85;
+}
+
+.prod-card__stock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 15, 25, 0.45);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+}
+
+.prod-card__stock-badge {
+    background: #e11d48;
+    color: #ffffff;
+    font-family: 'Poppins', var(--font-body, sans-serif);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+}
+
+.prod-card__header-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.prod-card__status-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+}
+
+.prod-card__status-tag--out {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+.prod-card__bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    gap: 8px;
+}
+
+.prod-card__price--out {
+    color: #8c7885;
+}
+
+.prod-card__buy-hint {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #e91e63;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.prod-card__buy-hint--disabled {
+    color: #9c9198;
+    font-weight: 600;
+    background: #f1ecf0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
 }
 
 .prod-card:hover {

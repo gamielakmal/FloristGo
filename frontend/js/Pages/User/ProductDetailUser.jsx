@@ -44,7 +44,7 @@ export default function ProductDetail({
                 name: initialProduct.name,
                 kategori: initialProduct.category?.name || initialProduct.kategori || fallbackProduct.kategori || 'Buket Bunga',
                 harga: Number(initialProduct.harga || fallbackProduct.harga || 0),
-                stock: initialProduct.stock ?? fallbackProduct.stock ?? 10,
+                stock: initialProduct.stock !== undefined && initialProduct.stock !== null ? Number(initialProduct.stock) : (fallbackProduct.stock ?? 10),
                 img: initialProduct.img || fallbackProduct.img || '/images/products/classic-mawar.jpg',
                 badge: initialProduct.badge || fallbackProduct.badge,
                 deskripsi: initialProduct.description || fallbackProduct.deskripsi || '',
@@ -66,6 +66,7 @@ export default function ProductDetail({
                 name: p.name,
                 kategori: p.category?.name || p.kategori || 'Buket Bunga',
                 harga: Number(p.harga || 0),
+                stock: p.stock !== undefined && p.stock !== null ? Number(p.stock) : 10,
                 img: p.img || '/images/products/classic-mawar.jpg',
                 badge: p.badge,
             }));
@@ -100,9 +101,14 @@ export default function ProductDetail({
         }
     }, [availableSizes]);
 
+    // Cek stok habis
+    const isOutOfStock = useMemo(() => {
+        return (product.stock !== undefined && product.stock !== null) ? Number(product.stock) <= 0 : false;
+    }, [product.stock]);
+
     // Selected state
     const [selectedImage, setSelectedImage] = useState(product.img || '/images/products/classic-mawar.jpg');
-    const [quantity, setQuantity] = useState(1);
+    const [quantity, setQuantity] = useState(product.stock > 0 ? 1 : 0);
     const [activeTab, setActiveTab] = useState('deskripsi');
 
     // Notifications & Modals
@@ -113,7 +119,7 @@ export default function ProductDetail({
     useEffect(() => {
         if (product) {
             setSelectedImage(product.img || '/images/products/classic-mawar.jpg');
-            setQuantity(1);
+            setQuantity(Number(product.stock ?? 1) > 0 ? 1 : 0);
         }
     }, [product]);
 
@@ -139,6 +145,7 @@ export default function ProductDetail({
     }, [selectedSize, product.harga]);
 
     function handleQtyChange(delta) {
+        if (isOutOfStock) return;
         setQuantity((prev) => {
             const next = prev + delta;
             if (next < 1) return 1;
@@ -148,6 +155,14 @@ export default function ProductDetail({
     }
 
     function handleAddToCart() {
+        if (isOutOfStock) {
+            setToast({
+                type: 'warning',
+                message: 'Mohon maaf, stok bunga ini sedang habis sehingga belum dapat dipesan.'
+            });
+            return;
+        }
+
         if (!isAuth) {
             // Cek login
             setToast({
@@ -206,6 +221,7 @@ export default function ProductDetail({
                                     alt={product.name}
                                     className="prod-detail-main-img"
                                     onError={(e) => { e.currentTarget.src = '/images/products/classic-mawar.jpg'; }}
+                                    style={isOutOfStock ? { filter: 'grayscale(35%) contrast(95%)' } : {}}
                                 />
                                 {product.badge && (
                                     <span className={`prod-detail-badge ${product.badge === 'Promo' ? 'prod-detail-badge--promo' :
@@ -213,6 +229,11 @@ export default function ProductDetail({
                                         }`}>
                                         {product.badge}
                                     </span>
+                                )}
+                                {isOutOfStock && (
+                                    <div className="prod-detail-out-badge">
+                                        Stok Habis
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -224,9 +245,15 @@ export default function ProductDetail({
                                 <span className="prod-detail-category">
                                     — {product.kategori}
                                 </span>
-                                <span className="prod-detail-tag prod-detail-tag--ready">
-                                    Ready Stock
-                                </span>
+                                {isOutOfStock ? (
+                                    <span className="prod-detail-tag prod-detail-tag--outofstock">
+                                        ● Stok Habis
+                                    </span>
+                                ) : (
+                                    <span className="prod-detail-tag prod-detail-tag--ready">
+                                        Ready Stock
+                                    </span>
+                                )}
                                 <span className="prod-detail-tag prod-detail-tag--featured">
                                     Featured Florist
                                 </span>
@@ -248,10 +275,21 @@ export default function ProductDetail({
                             </div>
 
                             {/* Status Alert Box */}
-                            <div className="prod-detail-status-banner">
-                                <img src="/images/icons/guarantee.png" alt="" style={{ width: '20px', height: '20px', flexShrink: 0 }} />
-                                <span>Garansi Bunga Segar • Tersedia Pengiriman Hari Ini (Same Day Delivery)</span>
-                            </div>
+                            {isOutOfStock ? (
+                                <div className="prod-detail-status-banner prod-detail-status-banner--danger">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                    <span><strong>Stok Habis:</strong> Rangkaian bunga ini sedang tidak tersedia untuk dipesan sementara waktu. Silakan cek kembali nanti atau hubungi kami via WhatsApp.</span>
+                                </div>
+                            ) : (
+                                <div className="prod-detail-status-banner">
+                                    <img src="/images/icons/guarantee.png" alt="" style={{ width: '20px', height: '20px', flexShrink: 0 }} />
+                                    <span>Garansi Bunga Segar • Tersedia Pengiriman Hari Ini (Same Day Delivery)</span>
+                                </div>
+                            )}
 
                             {/* Pilihan Ukuran Produk */}
                             {availableSizes && availableSizes.length > 0 && (
@@ -315,25 +353,31 @@ export default function ProductDetail({
                                             type="button"
                                             className="prod-qty-btn"
                                             onClick={() => handleQtyChange(-1)}
-                                            disabled={quantity <= 1}
+                                            disabled={isOutOfStock || quantity <= 1}
                                             aria-label="Kurangi jumlah"
                                         >
                                             –
                                         </button>
-                                        <span className="prod-qty-val">{quantity}</span>
+                                        <span className="prod-qty-val">{isOutOfStock ? 0 : quantity}</span>
                                         <button
                                             type="button"
                                             className="prod-qty-btn"
                                             onClick={() => handleQtyChange(1)}
-                                            disabled={quantity >= product.stock}
+                                            disabled={isOutOfStock || quantity >= product.stock}
                                             aria-label="Tambah jumlah"
                                         >
                                             +
                                         </button>
                                     </div>
-                                    <span className="prod-qty-stock-hint">
-                                        Tersedia {product.stock} stok buket segar
-                                    </span>
+                                    {isOutOfStock ? (
+                                        <span className="prod-qty-stock-hint prod-qty-stock-hint--danger">
+                                            ● Stok sedang habis (0 tersisa)
+                                        </span>
+                                    ) : (
+                                        <span className="prod-qty-stock-hint">
+                                            Tersedia {product.stock} stok buket segar
+                                        </span>
+                                    )}
                                 </div>
                             </div>
 
@@ -341,15 +385,29 @@ export default function ProductDetail({
                             <div className="prod-actions-row">
                                 <button
                                     type="button"
-                                    className="prod-add-cart-btn"
+                                    className={`prod-add-cart-btn ${isOutOfStock ? 'prod-add-cart-btn--disabled' : ''}`}
                                     onClick={handleAddToCart}
+                                    disabled={isOutOfStock}
+                                    title={isOutOfStock ? 'Stok produk sedang habis' : 'Masukkan ke Keranjang'}
                                 >
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="9" cy="21" r="1" />
-                                        <circle cx="20" cy="21" r="1" />
-                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                                    </svg>
-                                    <span>Masukkan ke Keranjang</span>
+                                    {isOutOfStock ? (
+                                        <>
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                                            </svg>
+                                            <span>Stok Habis (Belum Bisa Dipesan)</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                                <circle cx="9" cy="21" r="1" />
+                                                <circle cx="20" cy="21" r="1" />
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                            </svg>
+                                            <span>Masukkan ke Keranjang</span>
+                                        </>
+                                    )}
                                 </button>
 
                                 <button
@@ -584,31 +642,59 @@ export default function ProductDetail({
                             <span>Mungkin Anda Juga Suka</span>
                         </h3>
                         <div className="prod-related-grid">
-                            {related.map((item) => (
-                                <a
-                                    key={item.id}
-                                    href={`/shop/${item.id}`}
-                                    className="prod-card"
-                                    aria-label={item.name}
-                                >
-                                    <div className="prod-card__img-wrap">
-                                        <img
-                                            src={item.img}
-                                            alt={item.name}
-                                            className="prod-card__img"
-                                            loading="lazy"
-                                        />
-                                        {item.badge && (
-                                            <span className="prod-card__badge">{item.badge}</span>
-                                        )}
-                                    </div>
-                                    <div className="prod-card__info">
-                                        <span className="prod-card__cat">{item.kategori}</span>
-                                        <span className="prod-card__name">{item.name}</span>
-                                        <span className="prod-card__price">{formatRupiah(item.harga)}</span>
-                                    </div>
-                                </a>
-                            ))}
+                            {related.map((item) => {
+                                const itemOutOfStock = (item.stock !== undefined && item.stock !== null) ? Number(item.stock) <= 0 : false;
+                                return (
+                                    <a
+                                        key={item.id}
+                                        href={`/shop/${item.id}`}
+                                        className={`prod-card ${itemOutOfStock ? 'prod-card--out-of-stock' : ''}`}
+                                        aria-label={item.name}
+                                    >
+                                        <div className="prod-card__img-wrap">
+                                            <img
+                                                src={item.img}
+                                                alt={item.name}
+                                                className="prod-card__img"
+                                                loading="lazy"
+                                            />
+                                            {item.badge && (
+                                                <span className="prod-card__badge">{item.badge}</span>
+                                            )}
+                                            {itemOutOfStock && (
+                                                <div className="prod-card__stock-overlay">
+                                                    <span className="prod-card__stock-badge">Stok Habis</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="prod-card__info">
+                                            <div className="prod-card__header-meta">
+                                                <span className="prod-card__cat">{item.kategori}</span>
+                                                {itemOutOfStock && (
+                                                    <span className="prod-card__status-tag prod-card__status-tag--out">
+                                                        Stok Habis
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <span className="prod-card__name">{item.name}</span>
+                                            <div className="prod-card__bottom-row">
+                                                <span className={`prod-card__price ${itemOutOfStock ? 'prod-card__price--out' : ''}`}>
+                                                    {formatRupiah(item.harga)}
+                                                </span>
+                                                {itemOutOfStock ? (
+                                                    <span className="prod-card__buy-hint prod-card__buy-hint--disabled">
+                                                        Habis
+                                                    </span>
+                                                ) : (
+                                                    <span className="prod-card__buy-hint">
+                                                        Beli &rarr;
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </a>
+                                );
+                            })}
                         </div>
                     </section>
                 </div>

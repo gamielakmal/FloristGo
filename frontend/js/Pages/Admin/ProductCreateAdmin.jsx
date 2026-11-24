@@ -170,8 +170,8 @@ export default function ProductCreateAdmin({ categories = [] }) {
             </header>
 
             {/* Formulir Sederhana & Mudah */}
-            <main className="container" style={{ flex: 1, padding: '40px 20px', maxWidth: '880px', width: '100%', boxSizing: 'border-box' }}>
-                <form onSubmit={handleSubmit} style={{ background: '#ffffff', borderRadius: '24px', padding: '36px', boxShadow: '0 10px 30px rgba(0,0,0,0.06)', border: '1px solid #ebdbe5' }}>
+            <main className="container admin-form-poppins" style={{ flex: 1, padding: '40px 20px', maxWidth: '880px', width: '100%', boxSizing: 'border-box', fontFamily: "'Poppins', sans-serif" }}>
+                <form onSubmit={handleSubmit} style={{ background: '#ffffff', borderRadius: '24px', padding: '36px', boxShadow: '0 10px 30px rgba(0,0,0,0.06)', border: '1px solid #ebdbe5', fontFamily: "'Poppins', sans-serif" }}>
                     {/* Bagian 1: Informasi Dasar */}
                     <div style={{ marginBottom: '24px' }}>
                         <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#2d1724', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -186,7 +186,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                         {/* Nama Produk */}
                         <div>
-                            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px' }}>
+                            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px', fontFamily: "'Poppins', sans-serif" }}>
                                 Nama Rangkaian Bunga <span style={{ color: '#e91e63' }}>*</span>
                             </label>
                             <input
@@ -195,20 +195,20 @@ export default function ProductCreateAdmin({ categories = [] }) {
                                 onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                                 placeholder="Contoh: Buket Mawar Pink Romantis Elegance"
                                 required
-                                style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '1.05rem', fontWeight: 600, boxSizing: 'border-box' }}
+                                style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '1.05rem', fontWeight: 600, boxSizing: 'border-box', fontFamily: "'Poppins', sans-serif" }}
                             />
                         </div>
 
                         {/* Kategori, Harga & Stok */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px' }}>
+                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px', fontFamily: "'Poppins', sans-serif" }}>
                                     Kategori Toko <span style={{ color: '#e91e63' }}>*</span>
                                 </label>
                                 <select
                                     value={formData.category_id}
                                     onChange={(e) => setFormData((prev) => ({ ...prev, category_id: e.target.value }))}
-                                    style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '0.95rem', background: '#fff', boxSizing: 'border-box' }}
+                                    style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '0.95rem', background: '#fff', boxSizing: 'border-box', fontFamily: "'Poppins', sans-serif" }}
                                     required
                                 >
                                     {categories.map((cat) => (
@@ -220,7 +220,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px' }}>
+                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px', fontFamily: "'Poppins', sans-serif" }}>
                                     Harga Jual (Rp) <span style={{ color: '#e91e63' }}>*</span>
                                 </label>
                                 <input
@@ -230,12 +230,12 @@ export default function ProductCreateAdmin({ categories = [] }) {
                                     placeholder="250000"
                                     required
                                     min="0"
-                                    style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '1rem', fontWeight: 700, color: '#e91e63', boxSizing: 'border-box' }}
+                                    style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '1.15rem', fontWeight: 700, color: '#e91e63', boxSizing: 'border-box', fontFamily: "'Poppins', sans-serif", letterSpacing: '0.02em' }}
                                 />
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px' }}>
+                                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#333', marginBottom: '6px', fontFamily: "'Poppins', sans-serif" }}>
                                     Jumlah Stok Awal <span style={{ color: '#e91e63' }}>*</span>
                                 </label>
                                 <input
@@ -245,7 +245,7 @@ export default function ProductCreateAdmin({ categories = [] }) {
                                     placeholder="10"
                                     required
                                     min="0"
-                                    style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '1rem', fontWeight: 700, boxSizing: 'border-box' }}
+                                    style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1.5px solid #d4c0ce', fontSize: '1.15rem', fontWeight: 700, boxSizing: 'border-box', fontFamily: "'Poppins', sans-serif", letterSpacing: '0.02em' }}
                                 />
                             </div>
                         </div>

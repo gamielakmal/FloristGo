@@ -564,7 +564,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
 
                                 {/* Input Nama Produk */}
                                 <div style={{ marginBottom: '16px' }}>
-                                    <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4a293d', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                                    <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: '0.78rem', fontWeight: 700, color: '#4a293d', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                                         Nama Rangkaian Bunga
                                     </label>
                                     <input
@@ -573,12 +573,13 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                         onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                                         required
                                         style={{
+                                            fontFamily: "'Poppins', sans-serif",
                                             width: '100%',
                                             padding: '12px 16px',
                                             borderRadius: '12px',
                                             border: '2px solid #e91e63',
-                                            fontSize: '1.35rem',
-                                            fontWeight: 800,
+                                            fontSize: '1.25rem',
+                                            fontWeight: 700,
                                             color: '#1a1a1a',
                                             background: '#ffffff'
                                         }}
@@ -588,7 +589,7 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                 {/* Input Harga & Stok */}
                                 <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px', marginBottom: '20px' }}>
                                     <div>
-                                        <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#8c2d58', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                                        <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: '0.78rem', fontWeight: 700, color: '#8c2d58', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                                             Harga Produk (Rp)
                                         </label>
                                         <input
@@ -598,20 +599,22 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                             required
                                             min="0"
                                             style={{
+                                                fontFamily: "'Poppins', sans-serif",
                                                 width: '100%',
                                                 padding: '12px 16px',
                                                 borderRadius: '10px',
                                                 border: '1.5px solid #d4c0ce',
-                                                fontSize: '1.2rem',
-                                                fontWeight: 800,
+                                                fontSize: '1.25rem',
+                                                fontWeight: 700,
                                                 color: '#e91e63',
-                                                background: '#ffffff'
+                                                background: '#ffffff',
+                                                letterSpacing: '0.02em'
                                             }}
                                         />
                                     </div>
 
                                     <div>
-                                        <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#8c2d58', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                                        <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: '0.78rem', fontWeight: 700, color: '#8c2d58', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                                             Stok Tersedia
                                         </label>
                                         <input
@@ -621,14 +624,16 @@ export default function ProductEditAdmin({ product, categories = [], status }) {
                                             required
                                             min="0"
                                             style={{
+                                                fontFamily: "'Poppins', sans-serif",
                                                 width: '100%',
                                                 padding: '12px 16px',
                                                 borderRadius: '10px',
                                                 border: '1.5px solid #d4c0ce',
-                                                fontSize: '1.2rem',
-                                                fontWeight: 800,
+                                                fontSize: '1.25rem',
+                                                fontWeight: 700,
                                                 color: '#2d1724',
-                                                background: '#ffffff'
+                                                background: '#ffffff',
+                                                letterSpacing: '0.02em'
                                             }}
                                         />
                                     </div>

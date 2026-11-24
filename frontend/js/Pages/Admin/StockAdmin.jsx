@@ -517,22 +517,6 @@ export default function Stock({
                             Pantau jumlah ketersediaan bunga FloristGo secara detail, sesuaikan kuantitas stok realtime, dan unduh laporan inventori ke PDF.
                         </p>
                     </div>
-
-                    <div className="stock-hero__actions">
-                        <button
-                            type="button"
-                            onClick={handleDownloadStockPDF}
-                            className="stock-btn-pdf"
-                            title="Unduh laporan stok produk ke PDF"
-                        >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 10 12 15 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                            <span>Unduh PDF</span>
-                        </button>
-                    </div>
                 </div>
             </section>
 
@@ -590,6 +574,13 @@ export default function Stock({
                         <AdminProductSalesTable initialProductSales={productSales} orders={orders} />
                     </div>
 
+                    {/* Header Bagian Inventaris Stok */}
+                    <div className="stock-section-header">
+                        <div className="stock-section-header__info">
+                            <h2 className="stock-section-title">Daftar Stok Produk Bunga</h2>
+                        </div>
+                    </div>
+
                     {/* Filter & Pencarian */}
                     <div className="stock-toolbar">
                         <div className="stock-toolbar__left">
@@ -609,34 +600,41 @@ export default function Stock({
                             </div>
 
                             {/* Filter Status Pills */}
-                            <div className="stock-filter-pills">
+                            <div className="stock-filter-pills" role="tablist" aria-label="Filter status stok">
                                 <button
                                     type="button"
                                     className={`stock-filter-pill ${statusFilter === 'all' ? 'stock-filter-pill--active' : ''}`}
                                     onClick={() => setStatusFilter('all')}
                                 >
-                                    Semua ({productsList.length})
+                                    <span>Semua</span>
+                                    <span className="stock-filter-pill__count">{productsList.length}</span>
                                 </button>
                                 <button
                                     type="button"
-                                    className={`stock-filter-pill ${statusFilter === 'safe' ? 'stock-filter-pill--active' : ''}`}
+                                    className={`stock-filter-pill stock-filter-pill--safe ${statusFilter === 'safe' ? 'stock-filter-pill--active' : ''}`}
                                     onClick={() => setStatusFilter('safe')}
                                 >
-                                    Aman ({currentStats.inStock})
+                                    <span className="stock-filter-pill__dot stock-filter-pill__dot--safe" />
+                                    <span>Aman</span>
+                                    <span className="stock-filter-pill__count">{currentStats.inStock}</span>
                                 </button>
                                 <button
                                     type="button"
-                                    className={`stock-filter-pill ${statusFilter === 'low' ? 'stock-filter-pill--active' : ''}`}
+                                    className={`stock-filter-pill stock-filter-pill--low ${statusFilter === 'low' ? 'stock-filter-pill--active' : ''}`}
                                     onClick={() => setStatusFilter('low')}
                                 >
-                                    Menipis ({currentStats.lowStock})
+                                    <span className="stock-filter-pill__dot stock-filter-pill__dot--low" />
+                                    <span>Menipis</span>
+                                    <span className="stock-filter-pill__count">{currentStats.lowStock}</span>
                                 </button>
                                 <button
                                     type="button"
-                                    className={`stock-filter-pill ${statusFilter === 'out' ? 'stock-filter-pill--active' : ''}`}
+                                    className={`stock-filter-pill stock-filter-pill--out ${statusFilter === 'out' ? 'stock-filter-pill--active' : ''}`}
                                     onClick={() => setStatusFilter('out')}
                                 >
-                                    Habis ({currentStats.outOfStock})
+                                    <span className="stock-filter-pill__dot stock-filter-pill__dot--out" />
+                                    <span>Habis</span>
+                                    <span className="stock-filter-pill__count">{currentStats.outOfStock}</span>
                                 </button>
                             </div>
                         </div>
@@ -668,6 +666,21 @@ export default function Stock({
                                 <option value="price_desc">Harga: Tertinggi &rarr; Terendah</option>
                                 <option value="price_asc">Harga: Terendah &rarr; Tertinggi</option>
                             </select>
+
+                            {/* Unduh PDF Stok */}
+                            <button
+                                type="button"
+                                onClick={handleDownloadStockPDF}
+                                className="stock-btn-pdf-toolbar"
+                                title="Unduh laporan inventaris stok produk ke format PDF"
+                            >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                <span>Unduh PDF Stok</span>
+                            </button>
                         </div>
                     </div>
 
