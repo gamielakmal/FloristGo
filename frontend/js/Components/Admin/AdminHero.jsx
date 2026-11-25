@@ -31,8 +31,8 @@ export default function AdminHero({ user }) {
                         <a href="/admin/shop" className="hero-showcase__btn-secondary">
                             Katalog Toko
                         </a>
-                        <a href="/admin/stock" className="hero-showcase__btn-secondary">
-                            Kelola Stok
+                        <a href="/admin/report" className="hero-showcase__btn-secondary">
+                            Laporan &amp; Stok
                         </a>
                     </div>
                 </div>

@@ -2,13 +2,17 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminProductController;
-use App\Http\Controllers\Admin\AdminStockController;
+use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -107,24 +111,25 @@ Route::get('/api/hero-product', function () {
         ->orderByDesc('is_hero')
         ->latest('updated_at')
         ->first();
+
     return response()->json(['success' => true, 'product' => $product]);
 })->name('api.hero-product');
 
 // API Mobile Android
-Route::post('/api/login', function (\Illuminate\Http\Request $request) {
+Route::post('/api/login', function (Request $request) {
     $credentials = $request->validate([
         'email' => 'required|email',
         'password' => 'required',
     ]);
 
-    if (!\Illuminate\Support\Facades\Auth::attempt($credentials)) {
+    if (! Auth::attempt($credentials)) {
         return response()->json([
             'success' => false,
             'message' => 'Email atau kata sandi tidak cocok.',
         ], 401);
     }
 
-    $user = \Illuminate\Support\Facades\Auth::user();
+    $user = Auth::user();
 
     return response()->json([
         'success' => true,
@@ -140,7 +145,7 @@ Route::post('/api/login', function (\Illuminate\Http\Request $request) {
     ]);
 })->name('api.login');
 
-Route::post('/api/register', function (\Illuminate\Http\Request $request) {
+Route::post('/api/register', function (Request $request) {
     $validated = $request->validate([
         'name' => 'required|string|max:255',
         'email' => 'required|string|email|max:255|unique:users',
@@ -149,10 +154,10 @@ Route::post('/api/register', function (\Illuminate\Http\Request $request) {
         'address' => 'nullable|string',
     ]);
 
-    $user = \App\Models\User::create([
+    $user = User::create([
         'name' => $validated['name'],
         'email' => $validated['email'],
-        'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+        'password' => Hash::make($validated['password']),
         'phone' => $validated['phone'] ?? null,
         'address' => $validated['address'] ?? null,
         'role' => 'user',
@@ -173,10 +178,11 @@ Route::post('/api/register', function (\Illuminate\Http\Request $request) {
 })->name('api.register');
 
 Route::get('/api/user/{id}', function ($id) {
-    $user = \App\Models\User::find($id);
-    if (!$user) {
+    $user = User::find($id);
+    if (! $user) {
         return response()->json(['success' => false, 'message' => 'Pengguna tidak ditemukan'], 404);
     }
+
     return response()->json([
         'success' => true,
         'user' => [
@@ -192,7 +198,7 @@ Route::get('/api/user/{id}', function ($id) {
 
 // Riwayat pesanan untuk akun di mobile
 Route::get('/api/orders/user/{userId}', function ($userId) {
-    $orders = \App\Models\Order::with(['items.product', 'reviews'])
+    $orders = Order::with(['items.product', 'reviews'])
         ->where('user_id', $userId)
         ->latest('id')
         ->get();
@@ -211,6 +217,7 @@ Route::get('/api/products', function () {
         ->latest('id')
         ->get();
     $categories = Category::all();
+
     return response()->json([
         'success' => true,
         'products' => $products,
@@ -224,7 +231,7 @@ Route::get('/api/products/{id}', function ($id) {
         ->withCount('reviews')
         ->find($id);
 
-    if (!$product) {
+    if (! $product) {
         return response()->json(['success' => false, 'message' => 'Produk tidak ditemukan'], 404);
     }
 
@@ -297,12 +304,12 @@ Route::middleware(['auth', 'admin', 'prevent.back'])->prefix('admin')->group(fun
     Route::post('/products/{id}/toggle-hero', [AdminProductController::class, 'toggleHero'])->name('admin.products.toggle-hero');
     Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('admin.products.destroy');
 
-    // Stok admin
-    Route::get('/stock', [AdminStockController::class, 'index'])->name('admin.stock');
-    Route::get('/stok', [AdminStockController::class, 'index']);
-    Route::get('/report', [AdminStockController::class, 'index'])->name('admin.report');
-    Route::patch('/stock/{id}', [AdminStockController::class, 'updateStock'])->name('admin.stock.update');
-    Route::post('/stock/batch', [AdminStockController::class, 'batchUpdate'])->name('admin.stock.batch');
+    // Report & Stok admin
+    Route::get('/report', [AdminReportController::class, 'index'])->name('admin.report');
+    Route::get('/stock', [AdminReportController::class, 'index'])->name('admin.stock');
+    Route::get('/stok', [AdminReportController::class, 'index']);
+    Route::patch('/stock/{id}', [AdminReportController::class, 'updateStock'])->name('admin.stock.update');
+    Route::post('/stock/batch', [AdminReportController::class, 'batchUpdate'])->name('admin.stock.batch');
 });
 
 Route::middleware('auth')->group(function () {

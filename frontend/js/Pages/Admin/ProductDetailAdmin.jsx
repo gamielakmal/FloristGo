@@ -285,7 +285,7 @@ export default function ProductDetailAdmin({ product, relatedProducts = [], stat
                                     </Link>
 
                                     <Link
-                                        href="/admin/stock"
+                                        href="/admin/report"
                                         style={{
                                             display: 'inline-flex',
                                             alignItems: 'center',

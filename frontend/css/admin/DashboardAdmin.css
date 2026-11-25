@@ -613,6 +613,234 @@
     transition: background-color 0.3s ease;
 }
 
+/* Store Insights Component (Produk Terlaris & Metode Pembayaran) */
+.admin-insights-card {
+    height: 100%;
+    justify-content: space-between;
+}
+
+.admin-insights-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-insights-section--bordered {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed #ede5ec;
+}
+
+.admin-insights-subtitle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #5d5761;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.admin-insights-link {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #e91e63;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.admin-insights-link:hover {
+    text-decoration: underline;
+}
+
+.admin-insights-count-muted {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #8a848e;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.admin-top-products {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.admin-top-prod-item {
+    padding: 10px 12px;
+    background: #faf7f9;
+    border: 1px solid #efe8ee;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-top-prod-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-top-rank {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    background: #ede5ec;
+    color: #5d5761;
+}
+
+.admin-top-rank--1 {
+    background: #e91e63;
+    color: #ffffff;
+}
+
+.admin-top-rank--2 {
+    background: #2d1724;
+    color: #ffffff;
+}
+
+.admin-top-rank--3 {
+    background: #fce7f3;
+    color: #be185d;
+}
+
+.admin-top-prod-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 1px solid #e5dde4;
+    flex-shrink: 0;
+}
+
+.admin-top-prod-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-top-prod-name {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #2d1724;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-top-prod-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #6e6770;
+    margin-top: 1px;
+}
+
+.admin-top-stock-low {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.admin-top-prod-rev {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #2d1724;
+    white-space: nowrap;
+}
+
+.admin-top-bar-bg {
+    width: 100%;
+    height: 5px;
+    background: #ebe4ea;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.admin-top-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e91e63 0%, #f472b6 100%);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
+.admin-insights-empty {
+    padding: 20px 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #8a848e;
+    background: #faf7f9;
+    border: 1px dashed #e5dde4;
+    border-radius: 12px;
+}
+
+/* Payment Method Stacked Bar & Legend */
+.admin-pay-stacked-bar {
+    display: flex;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 2px;
+    background: #f3eff3;
+}
+
+.admin-pay-stacked-seg {
+    height: 100%;
+    transition: width 0.4s ease;
+}
+
+.admin-pay-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.admin-pay-legend-item {
+    background: #faf7f9;
+    border: 1px solid #efe8ee;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-pay-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-bottom: 2px;
+}
+
+.admin-pay-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #6e6770;
+}
+
+.admin-pay-val {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #2d1724;
+}
+
+.admin-pay-val small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #8a848e;
+}
+
 /* Quick Florist Tip Card */
 .admin-tip-card {
     background: #ffffff;
@@ -1233,4 +1461,99 @@
 .admin-order-track-link:hover {
     color: #e91e63;
     text-decoration: underline;
+}
+
+/* ==========================================================================
+   4. Pagination Riwayat Transaksi Admin (Sama Persis seperti di Shop)
+   ========================================================================== */
+.admin-orders-pagination-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 28px 32px;
+    border-top: 1px solid #f5edf4;
+    background: #ffffff;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-orders-pagination-wrap .shop-pagination {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    clear: both !important;
+}
+
+.admin-orders-pagination-wrap .page-btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1.5px solid #e5dde4;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #2c2a2e;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.admin-orders-pagination-wrap .page-btn:hover:not(:disabled):not(.page-btn--active) {
+    border-color: #e91e63;
+    color: #e91e63;
+    background: #fff0f5;
+}
+
+.admin-orders-pagination-wrap .page-btn--active {
+    background: #E91E63 !important;
+    border-color: #E91E63 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(233, 30, 99, 0.35);
+    font-weight: 700;
+}
+
+.admin-orders-pagination-wrap .page-btn--active:hover {
+    background: #2d1724 !important;
+    border-color: #2d1724 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(45, 23, 36, 0.45);
+    cursor: default;
+}
+
+.admin-orders-pagination-wrap .page-btn--ellipsis {
+    border: none;
+    background: transparent;
+    cursor: default;
+    color: #8a848e;
+}
+
+.admin-orders-pagination-wrap .page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: #ffffff;
+    border-color: #e5dde4;
+    color: #8a848e;
+}
+
+.admin-orders-page-summary {
+    font-size: 0.84rem;
+    color: #8a848e;
+    margin-top: 14px;
+    text-align: center;
+    font-family: 'Poppins', var(--font-body, 'Inter', sans-serif);
+}
+
+.admin-orders-page-summary strong {
+    color: #2d1724;
+    font-weight: 700;
 }

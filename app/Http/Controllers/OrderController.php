@@ -74,11 +74,19 @@ class OrderController extends Controller
         ]);
     }
 
-    // API konfirmasi pembayaran
+    // API konfirmasi pembayaran (Hanya Admin)
     public function apiPayOrder(Request $request)
     {
         // Auto-cancel pesanan expired
         Order::cancelExpiredPendingOrders();
+
+        // Verifikasi hak akses: hanya admin yang dapat mengonfirmasi pembayaran
+        if (!auth()->check() || (auth()->user()->role !== 'admin' && !auth()->user()->is_admin)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Admin yang berwenang untuk mengonfirmasi pembayaran pesanan.',
+            ], 403);
+        }
 
         $code = strtoupper(trim($request->input('order_number', $request->input('code', ''))));
 

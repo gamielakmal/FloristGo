@@ -5,9 +5,9 @@ import AdminFooter from '../../Components/Admin/AdminFooter';
 import AdminProductSalesTable from '../../Components/Admin/AdminProductSalesTable';
 import '../../../css/common/App.css';
 import '../../../css/admin/DashboardAdmin.css';
-import '../../../css/admin/StockAdmin.css';
+import '../../../css/admin/ReportAdmin.css';
 
-export default function Stock({
+export default function ReportAdmin({
     products = [],
     categories = [],
     stats: initialStats = {},

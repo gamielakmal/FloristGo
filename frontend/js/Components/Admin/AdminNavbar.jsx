@@ -91,7 +91,7 @@ export default function AdminNavbar({ user }) {
     const navItems = [
         { label: 'Dashboard', href: '/admin' },
         { label: 'Shop', href: '/admin/shop' },
-        { label: 'Report', href: '/admin/stock' },
+        { label: 'Report', href: '/admin/report' },
     ];
 
     const handleLogout = () => {

@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Admin Stock & Inventory Management - FloristGo Professional Clean Styling
-   ========================================================================== */
-
+/* ADMIN STOK*/
 .stock-page {
     min-height: 100vh;
     background-color: #faf7f8;
@@ -16,9 +13,7 @@
     padding: 36px 0 64px;
 }
 
-/* --------------------------------------------------------------------------
-   Header / Hero Minimalist Banner (Disamakan dengan Tampilan Shop Admin)
-   -------------------------------------------------------------------------- */
+/* Header */
 .stock-hero {
     background-color: #2d1724;
     color: #ffffff;
@@ -131,9 +126,7 @@
     transform: rotate(180deg);
 }
 
-/* --------------------------------------------------------------------------
-   KPI / Stat Summary Cards
-   -------------------------------------------------------------------------- */
+/* Stats */
 .stock-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -213,9 +206,7 @@
     font-weight: 600;
 }
 
-/* --------------------------------------------------------------------------
-   Section Header (Inventaris Fisik)
-   -------------------------------------------------------------------------- */
+/* Inventaris Fisik */
 .stock-section-header {
     display: flex;
     align-items: center;
@@ -251,9 +242,7 @@
     font-family: 'Poppins', sans-serif;
 }
 
-/* --------------------------------------------------------------------------
-   Filter & Toolbar
-   -------------------------------------------------------------------------- */
+/* Filter & Toolbar */
 .stock-toolbar {
     background: #ffffff;
     border: 1px solid #ede8ec;
@@ -427,13 +416,16 @@
         align-items: stretch;
         gap: 12px;
     }
+
     .stock-toolbar__left {
         width: 100%;
         justify-content: space-between;
     }
+
     .stock-search {
         max-width: none;
     }
+
     .stock-toolbar__right {
         width: 100%;
         justify-content: flex-end;
@@ -488,9 +480,7 @@
     border-color: #2d1724;
 }
 
-/* --------------------------------------------------------------------------
-   Table Card & Layout
-   -------------------------------------------------------------------------- */
+/* Table Card & Layout */
 .stock-card {
     background: #ffffff;
     border: 1px solid #ede8ec;
@@ -704,6 +694,7 @@
     background: #e8f5e9;
     color: #1b5e20;
 }
+
 .stock-status-pill--safe .stock-status-dot {
     background: #2e7d32;
 }
@@ -712,6 +703,7 @@
     background: #fff8e1;
     color: #b78103;
 }
+
 .stock-status-pill--warning .stock-status-dot {
     background: #f59e0b;
 }
@@ -720,6 +712,7 @@
     background: #fce4ec;
     color: #c2185b;
 }
+
 .stock-status-pill--danger .stock-status-dot {
     background: #e11d48;
 }
@@ -781,9 +774,7 @@
     margin: 0;
 }
 
-/* --------------------------------------------------------------------------
-   Modal Detail Stok
-   -------------------------------------------------------------------------- */
+/* Modal Detail Stok */
 .stock-modal-overlay {
     position: fixed;
     top: 0;
@@ -1011,18 +1002,37 @@
 }
 
 @keyframes stockModalFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes stockModalScaleIn {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 @keyframes stockToastIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Responsive */
@@ -1036,18 +1046,22 @@
     .stock-stats {
         grid-template-columns: 1fr;
     }
+
     .stock-hero__inner {
         flex-direction: column;
         align-items: flex-start;
     }
+
     .stock-toolbar {
         flex-direction: column;
         align-items: stretch;
     }
+
     .stock-toolbar__left {
         flex-direction: column;
         align-items: stretch;
     }
+
     .stock-search {
         max-width: 100%;
     }

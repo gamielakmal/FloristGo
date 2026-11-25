@@ -23,13 +23,21 @@ export function saveCart(items) {
     }
 }
 
+export function getSizePrice(basePrice, size) {
+    const base = Number(basePrice || 0);
+    if (!size) return base;
+    if (size.price !== undefined) return Number(size.price);
+    const mult = Number(size.multiplier || 1.0);
+    if (mult === 1) return base;
+    return Math.max(50000, Math.round((base * mult) / 50000) * 50000);
+}
+
 export function addToCart(product, size, quantity = 1) {
     if (product?.stock !== undefined && product?.stock !== null && Number(product.stock) <= 0) {
         return getCart();
     }
     const cart = getCart();
-    const sizeMultiplier = size?.multiplier || 1.0;
-    const unitPrice = size?.price !== undefined ? Number(size.price) : Math.round(product.harga * sizeMultiplier);
+    const unitPrice = getSizePrice(product.harga, size);
     const cartItemId = `${product.id}-${size?.id || 'standard'}`;
 
     const existingIndex = cart.findIndex((item) => item.cartItemId === cartItemId);

@@ -1,14 +1,81 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Head, usePage } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminHero from '../../Components/Admin/AdminHero';
 import AdminStatsGrid from '../../Components/Admin/AdminStatsGrid';
 import AdminSalesChart from '../../Components/Admin/AdminSalesChart';
-import AdminStoreGoals from '../../Components/Admin/AdminStoreGoals';
+import AdminStoreInsights from '../../Components/Admin/AdminStoreInsights';
 import AdminOrderCard from '../../Components/Admin/AdminOrderCard';
 import AdminFooter from '../../Components/Admin/AdminFooter';
 import '../../../css/common/App.css';
 import '../../../css/admin/DashboardAdmin.css';
+
+const ORDERS_PER_PAGE = 5;
+
+// Komponen Paginasi (Sama persis seperti di Shop)
+function Pagination({ current, total, onChange }) {
+    if (total <= 1) return null;
+
+    const pages = [];
+    for (let i = 1; i <= total; i++) {
+        if (i === 1 || i === total || Math.abs(i - current) <= 1) {
+            pages.push(i);
+        } else if (pages[pages.length - 1] !== '...') {
+            pages.push('...');
+        }
+    }
+
+    return (
+        <nav className="shop-pagination" aria-label="Paginasi riwayat transaksi">
+            <button
+                type="button"
+                className="page-btn"
+                onClick={() => {
+                    onChange(current - 1);
+                    document.getElementById('admin-orders-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                disabled={current === 1}
+                aria-label="Halaman sebelumnya"
+            >
+                ‹
+            </button>
+
+            {pages.map((p, idx) =>
+                p === '...' ? (
+                    <span key={`ellipsis-${idx}`} className="page-btn page-btn--ellipsis">
+                        …
+                    </span>
+                ) : (
+                    <button
+                        key={p}
+                        type="button"
+                        className={`page-btn ${current === p ? 'page-btn--active' : ''}`}
+                        onClick={() => {
+                            onChange(p);
+                            document.getElementById('admin-orders-section')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        aria-current={current === p ? 'page' : undefined}
+                    >
+                        {p}
+                    </button>
+                )
+            )}
+
+            <button
+                type="button"
+                className="page-btn"
+                onClick={() => {
+                    onChange(current + 1);
+                    document.getElementById('admin-orders-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                disabled={current === total}
+                aria-label="Halaman berikutnya"
+            >
+                ›
+            </button>
+        </nav>
+    );
+}
 
 export default function Dashboard({ orders = [], productSales = [] }) {
     const { auth } = usePage().props;
@@ -19,6 +86,12 @@ export default function Dashboard({ orders = [], productSales = [] }) {
     const [searchQuery, setSearchQuery] = useState('');
     const [updatingOrderNumber, setUpdatingOrderNumber] = useState(null);
     const [alertNotice, setAlertNotice] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+
+    // Reset pagination ketika filter tab atau search berubah
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeTab, searchQuery]);
 
     // Alert Timer
     useEffect(() => {
@@ -43,24 +116,41 @@ export default function Dashboard({ orders = [], productSales = [] }) {
         .reduce((sum, o) => sum + Number(o.total_price || 0), 0);
 
     // Filter Pesanan
-    const filteredOrders = ordersList.filter((o) => {
-        let matchesTab = true;
-        if (activeTab === 'pending') matchesTab = o.status === 'pending';
-        else if (activeTab === 'dirangkai') matchesTab = ['paid', 'processing'].includes(o.status);
-        else if (activeTab === 'shipped') matchesTab = o.status === 'shipped';
-        else if (activeTab === 'completed') matchesTab = o.status === 'completed';
-        else if (activeTab === 'cancelled') matchesTab = o.status === 'cancelled';
+    const filteredOrders = useMemo(() => {
+        return ordersList.filter((o) => {
+            let matchesTab = true;
+            if (activeTab === 'pending') matchesTab = o.status === 'pending';
+            else if (activeTab === 'dirangkai') matchesTab = ['paid', 'processing'].includes(o.status);
+            else if (activeTab === 'shipped') matchesTab = o.status === 'shipped';
+            else if (activeTab === 'completed') matchesTab = o.status === 'completed';
+            else if (activeTab === 'cancelled') matchesTab = o.status === 'cancelled';
 
-        if (!matchesTab) return false;
+            if (!matchesTab) return false;
 
-        if (!searchQuery.trim()) return true;
-        const q = searchQuery.toLowerCase();
-        const orderNum = (o.order_number || '').toLowerCase();
-        const custName = (o.customer_name || '').toLowerCase();
-        const custPhone = (o.customer_phone || '').toLowerCase();
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            const orderNum = (o.order_number || '').toLowerCase();
+            const custName = (o.customer_name || '').toLowerCase();
+            const custPhone = (o.customer_phone || '').toLowerCase();
 
-        return orderNum.includes(q) || custName.includes(q) || custPhone.includes(q);
-    });
+            return orderNum.includes(q) || custName.includes(q) || custPhone.includes(q);
+        });
+    }, [ordersList, activeTab, searchQuery]);
+
+    const totalPages = Math.ceil(filteredOrders.length / ORDERS_PER_PAGE);
+
+    // Validasi currentPage tidak melebihi totalPages
+    useEffect(() => {
+        if (currentPage > totalPages && totalPages > 0) {
+            setCurrentPage(totalPages);
+        }
+    }, [totalPages, currentPage]);
+
+    // Data pesanan per halaman
+    const paginatedOrders = useMemo(() => {
+        const start = (currentPage - 1) * ORDERS_PER_PAGE;
+        return filteredOrders.slice(start, start + ORDERS_PER_PAGE);
+    }, [filteredOrders, currentPage]);
 
     const handleUpdateStatus = async (orderNumber, newStatus) => {
         if (!orderNumber || updatingOrderNumber) return;
@@ -175,10 +265,9 @@ export default function Dashboard({ orders = [], productSales = [] }) {
                             <AdminSalesChart currentRevenue={totalRevenue} orders={ordersList} />
                         </div>
                         <div className="admin-analytics-grid__side">
-                            <AdminStoreGoals
-                                totalRevenue={totalRevenue}
-                                allCount={allCount}
-                                completedCount={completedCount}
+                            <AdminStoreInsights
+                                productSales={productSales}
+                                orders={ordersList}
                             />
                         </div>
                     </div>
@@ -285,8 +374,8 @@ export default function Dashboard({ orders = [], productSales = [] }) {
 
                             {/* Daftar Pesanan */}
                             <div className="admin-orders-list">
-                                {filteredOrders.length > 0 ? (
-                                    filteredOrders.map((ord) => (
+                                {paginatedOrders.length > 0 ? (
+                                    paginatedOrders.map((ord) => (
                                         <AdminOrderCard
                                             key={ord.id}
                                             order={ord}
@@ -307,6 +396,20 @@ export default function Dashboard({ orders = [], productSales = [] }) {
                                     </div>
                                 )}
                             </div>
+
+                            {/* Paginasi Riwayat Transaksi (Sama persis seperti di Shop) */}
+                            {totalPages > 1 && (
+                                <div className="admin-orders-pagination-wrap">
+                                    <Pagination
+                                        current={currentPage}
+                                        total={totalPages}
+                                        onChange={(p) => setCurrentPage(p)}
+                                    />
+                                    <div className="admin-orders-page-summary">
+                                        Menampilkan <strong>{Math.min((currentPage - 1) * ORDERS_PER_PAGE + 1, filteredOrders.length)}–{Math.min(currentPage * ORDERS_PER_PAGE, filteredOrders.length)}</strong> dari <strong>{filteredOrders.length}</strong> transaksi
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

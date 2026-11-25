@@ -117,11 +117,6 @@ export default function Cart({ isAuth = false, user = null }) {
         }
     };
 
-    // State voucher promo
-    const [voucherCode, setVoucherCode] = useState('');
-    const [appliedDiscount, setAppliedDiscount] = useState(0);
-    const [voucherMessage, setVoucherMessage] = useState(null);
-
     // State kartu ucapan
     const [greeting, setGreeting] = useState({
         to: '',
@@ -191,9 +186,8 @@ export default function Cart({ isAuth = false, user = null }) {
     const selectedSubtotal = selectedItems.reduce((acc, item) => acc + (item.subtotal || 0), 0);
     const selectedCount = selectedItems.reduce((acc, item) => acc + (item.quantity || 0), 0);
 
-    const discountAmount = Math.round(selectedSubtotal * appliedDiscount);
-    const shippingFee = 0;
-    const grandTotal = Math.max(0, selectedSubtotal - discountAmount + shippingFee);
+    const shippingFee = selectedItems.length > 0 ? 25000 : 0;
+    const grandTotal = Math.max(0, selectedSubtotal + shippingFee);
 
     // Batasi COD maks Rp 500.000
     useEffect(() => {
@@ -201,21 +195,6 @@ export default function Cart({ isAuth = false, user = null }) {
             setPaymentMethod('qris');
         }
     }, [grandTotal, paymentMethod]);
-
-    // Voucher
-    function handleApplyVoucher(e) {
-        if (e) e.preventDefault();
-        const code = voucherCode.trim().toUpperCase();
-        if (code === 'FLORIST10') {
-            setAppliedDiscount(0.10);
-            setVoucherMessage({ type: 'success', text: 'Kupon FLORIST10 berhasil digunakan! Hemat 10%.' });
-        } else if (code === 'BUNGASEGAR') {
-            setAppliedDiscount(0.15);
-            setVoucherMessage({ type: 'success', text: 'Kupon BUNGASEGAR berhasil digunakan! Hemat 15%.' });
-        } else {
-            setVoucherMessage({ type: 'error', text: 'Kode promo tidak valid atau sudah kadaluarsa.' });
-        }
-    }
 
     // Proses pesanan / checkout
     async function handleSubmitOrder(e) {
@@ -259,9 +238,6 @@ export default function Cart({ isAuth = false, user = null }) {
             combinedNotes.push(
                 `Kartu Ucapan: To [${greeting.to?.trim() || '-'}] From [${greeting.from?.trim() || '-'}] Pesan: "${greeting.message.trim()}" (Tgl Kirim: ${greeting.deliveryDate?.trim() || 'Segera'})`
             );
-        }
-        if (appliedDiscount > 0) {
-            combinedNotes.push(`Promo Digunakan: ${voucherCode} (Diskon ${appliedDiscount * 100}%)`);
         }
 
         const finalMethod = paymentMethod === 'bank_transfer' ? `bank_${selectedBank}` : paymentMethod;
@@ -605,7 +581,7 @@ export default function Cart({ isAuth = false, user = null }) {
 
                                         <div className="cart-summary-line">
                                             <span>Biaya Pengiriman</span>
-                                            <span style={{ color: '#16a34a', fontWeight: '700' }}>GRATIS (Promo Florist)</span>
+                                            <strong>{selectedItems.length > 0 ? formatRupiah(shippingFee) : 'Rp 25.000'}</strong>
                                         </div>
                                     </div>
 
@@ -613,7 +589,7 @@ export default function Cart({ isAuth = false, user = null }) {
 
                                     <div className="cart-summary-total-row">
                                         <span className="cart-summary-total-label">Total Sementara</span>
-                                        <span className="cart-summary-total-val">{formatRupiah(selectedSubtotal)}</span>
+                                        <span className="cart-summary-total-val">{formatRupiah(selectedItems.length > 0 ? selectedSubtotal + shippingFee : 0)}</span>
                                     </div>
 
                                     {/* Tombol ke checkout */}
@@ -699,14 +675,8 @@ export default function Cart({ isAuth = false, user = null }) {
                             setPaymentMethod={setPaymentMethod}
                             selectedBank={selectedBank}
                             setSelectedBank={setSelectedBank}
-                            voucherCode={voucherCode}
-                            setVoucherCode={setVoucherCode}
-                            handleApplyVoucher={handleApplyVoucher}
-                            voucherMessage={voucherMessage}
                             selectedCount={selectedCount}
                             selectedSubtotal={selectedSubtotal}
-                            appliedDiscount={appliedDiscount}
-                            discountAmount={discountAmount}
                             grandTotal={grandTotal}
                             checkoutError={checkoutError}
                             submitting={submitting}

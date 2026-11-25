@@ -4,7 +4,7 @@ import '../../../css/admin/AdminFooter.css';
 const QUICK_LINKS = [
     { label: 'Admin Portal', href: '/admin' },
     { label: 'Katalog Toko', href: '/admin/shop' },
-    { label: 'Stok Barang', href: '/admin/stock' },
+    { label: 'Report & Stok', href: '/admin/report' },
 ];
 
 export default function AdminFooter() {

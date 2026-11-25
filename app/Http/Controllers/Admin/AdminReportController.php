@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AdminStockController extends Controller
+class AdminReportController extends Controller
 {
     /**
      * Tampilkan halaman manajemen stok inventaris admin
@@ -96,7 +96,7 @@ class AdminStockController extends Controller
             ]);
         }
 
-        return Inertia::render('Admin/StockAdmin', [
+        return Inertia::render('Admin/ReportAdmin', [
             'products' => $products,
             'categories' => $categories,
             'stats' => $stats,

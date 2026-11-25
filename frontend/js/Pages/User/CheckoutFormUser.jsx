@@ -25,14 +25,8 @@ export default function CheckoutForm({
     setPaymentMethod,
     selectedBank = 'bca',
     setSelectedBank,
-    voucherCode,
-    setVoucherCode,
-    handleApplyVoucher,
-    voucherMessage,
     selectedCount,
     selectedSubtotal,
-    appliedDiscount,
-    discountAmount,
     grandTotal,
     checkoutError,
     submitting,
@@ -171,7 +165,7 @@ export default function CheckoutForm({
                                         ✓ Langsung Diantar
                                     </span>
                                     <span className="checkout-shipping-free">
-                                        Ongkir: GRATIS
+                                        Ongkir: Rp 25.000
                                     </span>
                                 </div>
                                 <p className="checkout-shipping-time-note">
@@ -326,48 +320,15 @@ export default function CheckoutForm({
                 <div className="cart-summary-card">
                     <h3 className="cart-summary-title">Ringkasan Pembayaran</h3>
 
-                    {/* Promo */}
-                    <div className="checkout-voucher-section">
-                        <div className="checkout-voucher-header">
-                            <img src="/images/icons/voucher.png" alt="Promo" className="checkout-voucher-icon" />
-                            <span>Punya Kode Promo?</span>
-                        </div>
-                        <div className="cart-voucher-box">
-                            <input
-                                type="text"
-                                className="cart-voucher-input"
-                                placeholder="Kode Promo (cth: FLORIST10)"
-                                value={voucherCode}
-                                onChange={(e) => setVoucherCode(e.target.value)}
-                            />
-                            <button type="button" className="cart-voucher-btn" onClick={handleApplyVoucher}>
-                                Gunakan
-                            </button>
-                        </div>
-
-                        {voucherMessage && (
-                            <div className={`checkout-voucher-msg ${voucherMessage.type === 'success' ? 'checkout-voucher-msg--success' : 'checkout-voucher-msg--error'}`}>
-                                {voucherMessage.text}
-                            </div>
-                        )}
-                    </div>
-
                     <div className="cart-summary-lines">
                         <div className="cart-summary-line">
                             <span>Subtotal ({selectedCount} Item)</span>
                             <strong>{formatRupiah(selectedSubtotal)}</strong>
                         </div>
 
-                        {appliedDiscount > 0 && (
-                            <div className="cart-summary-line cart-summary-line--discount">
-                                <span>Diskon Kupon</span>
-                                <span>-{formatRupiah(discountAmount)}</span>
-                            </div>
-                        )}
-
                         <div className="cart-summary-line">
                             <span>Biaya Pengiriman</span>
-                            <span className="checkout-free-badge">GRATIS (Promo)</span>
+                            <strong>Rp 25.000</strong>
                         </div>
 
                         <div className="cart-summary-line">

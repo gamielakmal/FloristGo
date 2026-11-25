@@ -195,6 +195,56 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
         }
     }, [errorMessage]);
 
+    // Polling otomatis setiap 8 detik untuk memperbarui status pesanan saat pending
+    useEffect(() => {
+        const hasPending = (searchedOrder && searchedOrder.status === 'pending') ||
+                           ordersList.some((o) => o.status === 'pending');
+        if (!hasPending) return;
+
+        const interval = setInterval(async () => {
+            // Polling pesanan yang sedang dicari
+            if (searchedOrder && searchedOrder.status === 'pending') {
+                try {
+                    const res = await fetch(`/api/track-order?code=${encodeURIComponent(searchedOrder.order_number)}`, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    const data = await res.json();
+                    if (data.success && data.order && data.order.status !== searchedOrder.status) {
+                        setSearchedOrder(data.order);
+                        setOrdersList((prev) =>
+                            prev.map((o) => (o.order_number === data.order.order_number ? data.order : o))
+                        );
+                    }
+                } catch (e) {
+                    // Ignore silent network failure
+                }
+            }
+
+            // Polling pesanan pada riwayat user terdaftar
+            const pendingList = ordersList.filter((o) => o.status === 'pending');
+            for (const po of pendingList) {
+                try {
+                    const res = await fetch(`/api/track-order?code=${encodeURIComponent(po.order_number)}`, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    const data = await res.json();
+                    if (data.success && data.order && data.order.status !== po.status) {
+                        setOrdersList((prev) =>
+                            prev.map((o) => (o.order_number === data.order.order_number ? data.order : o))
+                        );
+                        if (searchedOrder && searchedOrder.order_number === data.order.order_number) {
+                            setSearchedOrder(data.order);
+                        }
+                    }
+                } catch (e) {
+                    // Ignore
+                }
+            }
+        }, 8000);
+
+        return () => clearInterval(interval);
+    }, [searchedOrder, ordersList]);
+
     const handleSearch = async (e) => {
         if (e) e.preventDefault();
         const codeToSearch = orderCode.trim();
@@ -933,6 +983,8 @@ function OrderReviewSection({ order, onReviewSuccess }) {
 
 // Komponen Kartu Pesanan
 function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, onAutoCancelExpired, onReceiveOrder, isReceiving, onDeleteOrder, isDeleting, onReviewSuccess }) {
+    const { auth } = usePage().props;
+    const isAdmin = !!(auth?.user && (auth.user.role === 'admin' || auth.user.is_admin));
     const [copied, setCopied] = useState(false);
 
     const expired = isOrderExpired(order);
@@ -1185,7 +1237,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                     <div className="track-cod-simple">
                         <div className="track-cod-simple__top">
                             <div className="track-cod-simple__badge">
-                                <span>Bayar Tunai di Tempat (COD)</span>
+                                <span>Cash On Delivery (COD)</span>
                             </div>
 
                             <div className="track-cod-simple__amount">
@@ -1309,24 +1361,26 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                 </div>
 
                                 <div className="track-pay-actions">
-                                    <button
-                                        type="button"
-                                        className="track-pay-submit-btn"
-                                        disabled={isPaying}
-                                        onClick={() => onPayOrder && onPayOrder(order.order_number)}
-                                    >
-                                        {isPaying ? (
-                                            <>
-                                                <span className="track-pay-spinner" />
-                                                <span>Memverifikasi Pembayaran...</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span>⚡</span>
-                                                <span>Saya Sudah Transfer / Konfirmasi Pembayaran</span>
-                                            </>
-                                        )}
-                                    </button>
+                                    {isAdmin && (
+                                        <button
+                                            type="button"
+                                            className="track-pay-submit-btn"
+                                            disabled={isPaying}
+                                            onClick={() => onPayOrder && onPayOrder(order.order_number)}
+                                        >
+                                            {isPaying ? (
+                                                <>
+                                                    <span className="track-pay-spinner" />
+                                                    <span>Memverifikasi Pembayaran...</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span>⚡</span>
+                                                    <span>Saya Sudah Transfer / Konfirmasi Pembayaran (Admin)</span>
+                                                </>
+                                            )}
+                                        </button>
+                                    )}
 
                                     <a
                                         href={`https://wa.me/6283897887135?text=Halo%20FloristGo,%20saya%20sudah%20transfer%20bank%20${getBankDetails(selectedBank).name}%20untuk%20pesanan%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
@@ -1399,29 +1453,35 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">4</span>
-                                        <span>Setelah bayar, klik tombol <strong>Konfirmasi Pembayaran</strong> di bawah.</span>
+                                        {isAdmin ? (
+                                            <span>Setelah bayar, klik tombol <strong>Konfirmasi Pembayaran</strong> di bawah.</span>
+                                        ) : (
+                                            <span>Kirimkan bukti bayar ke WhatsApp CS agar pembayaran segera diverifikasi admin.</span>
+                                        )}
                                     </div>
                                 </div>
 
                                 <div className="track-pay-actions">
-                                    <button
-                                        type="button"
-                                        className="track-pay-submit-btn"
-                                        disabled={isPaying}
-                                        onClick={() => onPayOrder && onPayOrder(order.order_number)}
-                                    >
-                                        {isPaying ? (
-                                            <>
-                                                <span className="track-pay-spinner" />
-                                                <span>Memverifikasi Pembayaran...</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span>⚡</span>
-                                                <span>Saya Sudah Bayar / Konfirmasi Pembayaran</span>
-                                            </>
-                                        )}
-                                    </button>
+                                    {isAdmin && (
+                                        <button
+                                            type="button"
+                                            className="track-pay-submit-btn"
+                                            disabled={isPaying}
+                                            onClick={() => onPayOrder && onPayOrder(order.order_number)}
+                                        >
+                                            {isPaying ? (
+                                                <>
+                                                    <span className="track-pay-spinner" />
+                                                    <span>Memverifikasi Pembayaran...</span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span>⚡</span>
+                                                    <span>Saya Sudah Bayar / Konfirmasi Pembayaran (Admin)</span>
+                                                </>
+                                            )}
+                                        </button>
+                                    )}
 
                                     <a
                                         href={`https://wa.me/6283897887135?text=Halo%20FloristGo,%20saya%20sudah%20membayar%20pesanan%20dengan%20kode%20${order.order_number}%20sebesar%20${formatRupiah(order.total_price)}`}
@@ -1445,9 +1505,15 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </div>
                                 </div>
 
-                                <div className="track-pay-auto-note">
-                                    💡 Setelah menekan tombol <strong>Konfirmasi Pembayaran</strong>, status pesanan akan langsung otomatis diperbarui ke <strong>Diproses &amp; Dirangkai</strong>.
-                                </div>
+                                {isAdmin ? (
+                                    <div className="track-pay-auto-note">
+                                        💡 <strong>(Mode Admin):</strong> Setelah menekan tombol <strong>Konfirmasi Pembayaran</strong>, status pesanan akan langsung otomatis diperbarui ke <strong>Diproses &amp; Dirangkai</strong>.
+                                    </div>
+                                ) : (
+                                    <div className="track-pay-auto-note">
+                                        💡 Pesanan akan segera dikonfirmasi dan dirangkai florist setelah bukti pembayaran diverifikasi oleh Admin.
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -1492,7 +1558,7 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                         <p>
                             <strong>
                                 {paymentMethod === 'cod'
-                                    ? 'Bayar Tunai di Tempat (COD)'
+                                    ? 'Cash On Delivery (COD)'
                                     : paymentMethod === 'bank_transfer'
                                         ? `Transfer Bank (${getBankDetails(selectedBank).name})`
                                         : 'QRIS (Semua E-Wallet & Bank)'}

@@ -48,6 +48,11 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
     const [visibleStatus, setVisibleStatus] = useState(status || null);
     const [visiblePasswordSuccess, setVisiblePasswordSuccess] = useState(false);
 
+    // Toggle lihat password
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
     useEffect(() => {
         if (status) {
             setVisibleStatus(status);
@@ -301,7 +306,7 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                 <div className="db-info-item">
                                     <div className="db-info-item__label">Nomor WhatsApp / Telepon</div>
                                     <div className={`db-info-item__value ${!user.phone ? 'db-info-item__value--muted' : ''}`}>
-                                        {user.phone || 'Belum ditambahkan (klik Ubah Data)'}
+                                        {user.phone || 'Belum ditambahkan'}
                                     </div>
                                 </div>
 
@@ -585,15 +590,35 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                     <label htmlFor="current_password" className="db-label">
                                         Password Saat Ini <span>*</span>
                                     </label>
-                                    <input
-                                        id="current_password"
-                                        type="password"
-                                        value={passwordData.current_password}
-                                        onChange={(e) => setPasswordData('current_password', e.target.value)}
-                                        className="db-input"
-                                        placeholder="Masukkan password saat ini"
-                                        required
-                                    />
+                                    <div className="db-password-wrap">
+                                        <input
+                                            id="current_password"
+                                            type={showCurrentPassword ? 'text' : 'password'}
+                                            value={passwordData.current_password}
+                                            onChange={(e) => setPasswordData('current_password', e.target.value)}
+                                            className="db-input db-input--has-toggle"
+                                            placeholder="Masukkan password saat ini"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            className="db-password-toggle-btn"
+                                            aria-label={showCurrentPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                                            onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                            tabIndex="-1"
+                                        >
+                                            {showCurrentPassword ? (
+                                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                </svg>
+                                            ) : (
+                                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                                </svg>
+                                            )}
+                                        </button>
+                                    </div>
                                     {passwordErrors.current_password && (
                                         <span className="db-field-error">{passwordErrors.current_password}</span>
                                     )}
@@ -604,15 +629,35 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                         <label htmlFor="password" className="db-label">
                                             Password Baru <span>*</span>
                                         </label>
-                                        <input
-                                            id="password"
-                                            type="password"
-                                            value={passwordData.password}
-                                            onChange={(e) => setPasswordData('password', e.target.value)}
-                                            className="db-input"
-                                            placeholder="Minimal 8 karakter"
-                                            required
-                                        />
+                                        <div className="db-password-wrap">
+                                            <input
+                                                id="password"
+                                                type={showNewPassword ? 'text' : 'password'}
+                                                value={passwordData.password}
+                                                onChange={(e) => setPasswordData('password', e.target.value)}
+                                                className="db-input db-input--has-toggle"
+                                                placeholder="Minimal 8 karakter"
+                                                required
+                                            />
+                                            <button
+                                                type="button"
+                                                className="db-password-toggle-btn"
+                                                aria-label={showNewPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                                                onClick={() => setShowNewPassword(!showNewPassword)}
+                                                tabIndex="-1"
+                                            >
+                                                {showNewPassword ? (
+                                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                    </svg>
+                                                ) : (
+                                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                                    </svg>
+                                                )}
+                                            </button>
+                                        </div>
                                         {passwordErrors.password && (
                                             <span className="db-field-error">{passwordErrors.password}</span>
                                         )}
@@ -622,15 +667,35 @@ export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrd
                                         <label htmlFor="password_confirmation" className="db-label">
                                             Konfirmasi Password Baru <span>*</span>
                                         </label>
-                                        <input
-                                            id="password_confirmation"
-                                            type="password"
-                                            value={passwordData.password_confirmation}
-                                            onChange={(e) => setPasswordData('password_confirmation', e.target.value)}
-                                            className="db-input"
-                                            placeholder="Ulangi password baru"
-                                            required
-                                        />
+                                        <div className="db-password-wrap">
+                                            <input
+                                                id="password_confirmation"
+                                                type={showConfirmPassword ? 'text' : 'password'}
+                                                value={passwordData.password_confirmation}
+                                                onChange={(e) => setPasswordData('password_confirmation', e.target.value)}
+                                                className="db-input db-input--has-toggle"
+                                                placeholder="Ulangi password baru"
+                                                required
+                                            />
+                                            <button
+                                                type="button"
+                                                className="db-password-toggle-btn"
+                                                aria-label={showConfirmPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                tabIndex="-1"
+                                            >
+                                                {showConfirmPassword ? (
+                                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                    </svg>
+                                                ) : (
+                                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                                    </svg>
+                                                )}
+                                            </button>
+                                        </div>
                                         {passwordErrors.password_confirmation && (
                                             <span className="db-field-error">{passwordErrors.password_confirmation}</span>
                                         )}

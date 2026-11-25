@@ -9,7 +9,7 @@ const SOCIAL_LINKS = [
     },
     {
         name: 'Email / Kontak',
-        href: 'mailto:gamielakmal2024@gmail.com',
+        href: 'mailto:floristgo2026@gmail.com',
         icon: '/images/icons/gmail.jpg',
     },
 ];

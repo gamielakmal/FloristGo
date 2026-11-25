@@ -7,7 +7,7 @@ import '../../../css/common/Footer.css';
 import '../../../css/user/ShopUser.css';
 import '../../../css/user/ProductDetailUser.css';
 import { SEMUA_PRODUK, getProductById, getRelatedProducts, formatRupiah } from '../../data/products';
-import { addToCart } from '../../utils/cart';
+import { addToCart, getSizePrice } from '../../utils/cart';
 
 // Pilihan ukuran khusus untuk produk Custom Request
 const CUSTOM_PRODUCT_SIZES = [
@@ -131,17 +131,9 @@ export default function ProductDetail({
         }
     }, [toast]);
 
-    // Harga produk dinamis berdasarkan ukuran
+    // Harga produk dinamis berdasarkan ukuran (dibulatkan per Rp 50.000)
     const currentPrice = useMemo(() => {
-        if (selectedSize) {
-            if (selectedSize.price !== undefined) {
-                return selectedSize.price;
-            }
-            if (selectedSize.multiplier !== undefined) {
-                return Math.round(Number(product.harga || 0) * selectedSize.multiplier);
-            }
-        }
-        return Number(product.harga || 0);
+        return getSizePrice(product.harga, selectedSize);
     }, [selectedSize, product.harga]);
 
     function handleQtyChange(delta) {
@@ -307,7 +299,7 @@ export default function ProductDetail({
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
                                         {availableSizes.map((s) => {
                                             const isSelected = selectedSize?.id === s.id;
-                                            const sPrice = s.price !== undefined ? s.price : Math.round(product.harga * (s.multiplier || 1));
+                                            const sPrice = getSizePrice(product.harga, s);
                                             return (
                                                 <button
                                                     key={s.id}
