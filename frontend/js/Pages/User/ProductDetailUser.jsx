@@ -131,7 +131,7 @@ export default function ProductDetail({
         }
     }, [toast]);
 
-    // Harga produk dinamis berdasarkan ukuran (dibulatkan per Rp 50.000)
+    // Harga sesuai ukuran (bulat per Rp 50.000)
     const currentPrice = useMemo(() => {
         return getSizePrice(product.harga, selectedSize);
     }, [selectedSize, product.harga]);

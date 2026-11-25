@@ -967,10 +967,10 @@ export default function ReportAdmin({
 
                         <div className="stock-modal-footer">
                             <a
-                                href="/admin/shop"
+                                href={`/admin/products/${detailProduct.id}/edit`}
                                 className="stock-hero__btn-secondary stock-btn-modal-cancel"
                             >
-                                Edit Produk Lengkap di Katalog &rarr;
+                                Edit Produk Lengkap &rarr;
                             </a>
                             <button
                                 type="button"

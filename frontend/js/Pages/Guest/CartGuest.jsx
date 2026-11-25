@@ -1,7 +1,5 @@
 import CartUser from '../User/CartUser';
 
-/**
- * Halaman Keranjang Belanja untuk Pengunjung (Guest / Belum Login)
- */
+// Halaman keranjang guest
 export default CartUser;
 

@@ -384,10 +384,7 @@ class AdminProductController extends Controller
             : "Produk \"{$product->name}\" dilepas dari Banner Hero.");
     }
 
-    /**
-     * Hapus file fisik gambar produk dari public/images/products jika merupakan file upload custom,
-     * tidak termasuk preset bawaan/seeder, dan tidak dipakai oleh produk lain.
-     */
+    // Hapus gambar custom lama jika tidak dipakai produk lain
     protected function deleteProductImageFile(?string $imgPath, $excludeProductId = null): void
     {
         if (empty($imgPath)) {

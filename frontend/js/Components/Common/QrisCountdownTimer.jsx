@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-/**
- * Komponen Hitung Mundur 24 Jam untuk Pembayaran QRIS FloristGo
- * Menghitung waktu mundur 24 jam secara real-time dari saat pesanan dibuat.
- */
+// Hitung mundur 24 jam QRIS
 export default function QrisCountdownTimer({ createdAt, orderNumber, variant = 'checkout', onExpire }) {
     const hasExpiredRef = useRef(false);
     const [timeLeft, setTimeLeft] = useState({

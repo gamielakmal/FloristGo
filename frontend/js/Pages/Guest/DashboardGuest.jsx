@@ -7,9 +7,7 @@ import Categories from '../../Components/Template/Categories';
 import Footer from '../../Components/Template/Footer';
 import '../../../css/common/App.css';
 
-/**
- * Dashboard untuk pengunjung yang belum login (Guest / Landing Page)
- */
+// Halaman utama (Home / Landing Page)
 export default function DashboardGuest({ isAuth = false, user = null, heroProduct = null }) {
     return (
         <>

@@ -8,12 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PreventBackHistory
 {
-    /**
-     * Handle an incoming request.
-     * Mencegah browser menyimpan cache halaman setelah login agar tidak bisa ditekan tombol "Back".
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
+    // Nonaktifkan cache browser setelah login
     public function handle(Request $request, Closure $next): Response
     {
         // Cegah login ulang jika sudah admin

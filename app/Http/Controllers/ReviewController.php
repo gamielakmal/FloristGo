@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
-    /**
-     * Simpan atau perbarui rating & ulasan dari pesanan yang sudah diterima (completed).
-     */
+    // Simpan/perbarui ulasan pesanan selesai
     public function store(Request $request)
     {
         $validated = $request->validate([

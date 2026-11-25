@@ -80,7 +80,7 @@ class OrderController extends Controller
         // Auto-cancel pesanan expired
         Order::cancelExpiredPendingOrders();
 
-        // Verifikasi hak akses: hanya admin yang dapat mengonfirmasi pembayaran
+        // Khusus admin
         if (!auth()->check() || (auth()->user()->role !== 'admin' && !auth()->user()->is_admin)) {
             return response()->json([
                 'success' => false,

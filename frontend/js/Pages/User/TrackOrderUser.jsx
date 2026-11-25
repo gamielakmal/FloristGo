@@ -195,7 +195,7 @@ export default function TrackOrder({ userOrders = [], initialSearchedOrder = nul
         }
     }, [errorMessage]);
 
-    // Polling otomatis setiap 8 detik untuk memperbarui status pesanan saat pending
+    // Auto-polling status pending setiap 8 detik
     useEffect(() => {
         const hasPending = (searchedOrder && searchedOrder.status === 'pending') ||
                            ordersList.some((o) => o.status === 'pending');
