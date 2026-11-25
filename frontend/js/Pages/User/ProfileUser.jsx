@@ -3,7 +3,7 @@ import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 import Navbar from '../../Components/Template/Navbar';
 import Footer from '../../Components/Template/Footer';
 import '../../../css/common/App.css';
-import '../../../css/user/DashboardUser.css';
+import '../../../css/user/ProfileUser.css';
 
 export default function Dashboard({ orders = [], activeOrdersCount = 0, totalOrdersCount = 0, heroProduct = null, status }) {
     const { auth, errors: serverErrors = {} } = usePage().props;

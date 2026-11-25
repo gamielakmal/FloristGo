@@ -277,7 +277,7 @@ Route::get('/dashboard', function () {
         ->latest('updated_at')
         ->first();
 
-    return Inertia::render('User/DashboardUser', [
+    return Inertia::render('User/ProfileUser', [
         'orders' => $orders,
         'activeOrdersCount' => $activeOrdersCount,
         'totalOrdersCount' => $totalOrdersCount,
