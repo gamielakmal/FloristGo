@@ -281,6 +281,7 @@ export default function Cart({ isAuth = false, user = null }) {
                     ...data.order,
                     selectedBank: selectedBank,
                     payment_method: finalMethod,
+                    qris_string: data.qris_string || null,
                 });
                 setStep('success');
             } else {
@@ -771,7 +772,9 @@ export default function Cart({ isAuth = false, user = null }) {
                                                 <DynamicQrisCard
                                                     orderNumber={createdOrder.order_number}
                                                     amount={createdOrder.total_price || grandTotal}
-                                                    merchantName="SARI'AH"
+                                                    qrString={createdOrder.qris_string}
+                                                    orderNotes={createdOrder.notes}
+                                                    merchantName="FloristGo"
                                                     variant="checkout"
                                                 />
                                             </div>
@@ -787,7 +790,7 @@ export default function Cart({ isAuth = false, user = null }) {
                                                 </div>
                                                 <div className="checkout-qris-step-item">
                                                     <span className="checkout-qris-step-num">3</span>
-                                                    <span>Pastikan nama merchant <strong>SARI'AH</strong> (BCA: 1393656526) dan nominal pembayaran sudah sesuai.</span>
+                                                    <span>Pastikan nama merchant <strong>FloristGo</strong> dan nominal pembayaran sudah sesuai. Pembayaran akan diverifikasi otomatis.</span>
                                                 </div>
                                             </div>
                                         </div>

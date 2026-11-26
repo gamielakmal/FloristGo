@@ -44,20 +44,30 @@ function buildDynamicQrisString({ orderNumber, amount }) {
     return basePayload + checksum;
 }
 
+function extractMidtransQrFromNotes(notes) {
+    if (!notes) return null;
+    const match = notes.match(/\[MidtransQR:\s*([^\]]+)\]/i);
+    return match ? match[1].trim() : null;
+}
+
 export default function DynamicQrisCard({
     orderNumber,
     amount,
-    merchantName = "SARI'AH",
+    qrString = null,
+    orderNotes = '',
+    merchantName = 'FloristGo',
     variant = 'track',
 }) {
     const [qrDataUrl, setQrDataUrl] = useState('');
     const [generating, setGenerating] = useState(true);
 
+    const resolvedQrString = qrString || extractMidtransQrFromNotes(orderNotes);
+
     useEffect(() => {
         let isMounted = true;
         setGenerating(true);
 
-        const payload = buildDynamicQrisString({
+        const payload = resolvedQrString || buildDynamicQrisString({
             orderNumber,
             amount,
         });
@@ -85,7 +95,7 @@ export default function DynamicQrisCard({
         return () => {
             isMounted = false;
         };
-    }, [orderNumber, amount]);
+    }, [orderNumber, amount, resolvedQrString]);
 
     const cardClass = variant === 'checkout' ? 'checkout-qris-card' : 'track-qris-card';
     const topClass = variant === 'checkout' ? 'checkout-qris-card-top' : 'track-qris-card-top';
@@ -129,7 +139,7 @@ export default function DynamicQrisCard({
                     {merchantName}
                 </span>
                 <span className={`${nmidClass} dynamic-qris-nmid`}>
-                    BCA: 1393656526
+                    {resolvedQrString ? 'Smart Payment QRIS • Midtrans' : 'BCA: 1393656526'}
                 </span>
             </div>
         </div>

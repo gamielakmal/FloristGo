@@ -57,6 +57,8 @@ function parseCustomerNotes(rawNotes) {
         .replace(/\[Bank:[^\]]*\]/gi, '')
         .replace(/\[Estimasi Pengiriman:[^\]]*\]/gi, '')
         .replace(/\[Pengiriman:[^\]]*\]/gi, '')
+        .replace(/\[MidtransQR:[^\]]*\]/gi, '')
+        .replace(/\[MidtransQRUrl:[^\]]*\]/gi, '')
         .trim();
     if (!cleaned) return null;
 
@@ -1431,7 +1433,8 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                             <DynamicQrisCard
                                 orderNumber={order.order_number}
                                 amount={order.total_price}
-                                merchantName="SARI'AH"
+                                orderNotes={order.notes}
+                                merchantName="FloristGo"
                                 variant="track"
                             />
 
@@ -1449,14 +1452,14 @@ function OrderCard({ order, onPayOrder, isPaying, onCancelOrder, isCancelling, o
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">3</span>
-                                        <span>Pastikan nama merchant penerima <strong>SARI'AH</strong> (BCA: 1393656526) dan nominal <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai pas.</span>
+                                        <span>Pastikan nama merchant penerima <strong>FloristGo</strong> dan nominal <strong>{formatRupiah(order.total_price)}</strong> sudah sesuai pas.</span>
                                     </div>
                                     <div className="track-pay-step-item">
                                         <span className="track-pay-step-num">4</span>
                                         {isAdmin ? (
                                             <span>Setelah bayar, klik tombol <strong>Konfirmasi Pembayaran</strong> di bawah.</span>
                                         ) : (
-                                            <span>Kirimkan bukti bayar ke WhatsApp CS agar pembayaran segera diverifikasi admin.</span>
+                                            <span>Setelah berhasil dibayar, status pesanan akan otomatis terverifikasi ke <strong>Dirangkai</strong>.</span>
                                         )}
                                     </div>
                                 </div>

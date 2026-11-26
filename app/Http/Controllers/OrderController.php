@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,6 +23,9 @@ class OrderController extends Controller
             $searchedOrder = Order::with(['items.product', 'reviews'])
                 ->where('order_number', strtoupper($code))
                 ->first();
+            if ($searchedOrder) {
+                $this->syncMidtransStatus($searchedOrder);
+            }
         }
 
         $userOrders = [];
@@ -33,6 +37,12 @@ class OrderController extends Controller
                 })
                 ->latest()
                 ->get();
+
+            foreach ($userOrders as $uo) {
+                if ($uo->status === 'pending') {
+                    $this->syncMidtransStatus($uo);
+                }
+            }
         }
 
         return Inertia::render('User/TrackOrderUser', [
@@ -67,6 +77,8 @@ class OrderController extends Controller
                 'message' => 'Pesanan dengan kode "' . $code . '" tidak ditemukan. Pastikan format penulisan sudah benar (contoh: FLG-2026-1024).',
             ], 404);
         }
+
+        $this->syncMidtransStatus($order);
 
         return response()->json([
             'success' => true,
@@ -353,11 +365,176 @@ class OrderController extends Controller
 
         $order->load(['items.product', 'reviews']);
 
+        $qrisData = null;
+        $methodLower = strtolower($validated['payment_method'] ?? 'qris');
+        if ($methodLower === 'qris' && !empty(config('midtrans.server_key'))) {
+            $qrisData = $this->ensureMidtransQris($order);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Pesanan berhasil dibuat!',
             'order_number' => $orderNumber,
-            'order' => $order,
+            'order' => $order->fresh(['items.product', 'reviews']),
+            'qris_string' => $qrisData['qr_string'] ?? null,
+            'qris_url' => $qrisData['qr_url'] ?? null,
         ], 201);
+    }
+
+    // Webhook notifikasi otomatis dari Midtrans
+    public function midtransCallback(Request $request)
+    {
+        $serverKey = config('midtrans.server_key');
+        if (empty($serverKey)) {
+            return response()->json(['message' => 'Midtrans not configured'], 400);
+        }
+
+        $orderId = $request->input('order_id');
+        $statusCode = $request->input('status_code');
+        $grossAmount = $request->input('gross_amount');
+        $signatureKey = $request->input('signature_key');
+
+        $expectedSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $serverKey);
+        if (!hash_equals($expectedSignature, (string) $signatureKey)) {
+            return response()->json(['message' => 'Invalid signature'], 403);
+        }
+
+        $order = Order::with('items.product')->where('order_number', $orderId)->first();
+        if (!$order) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+
+        $this->applyMidtransTransactionStatus($order, $request->input('transaction_status'), $request->input('fraud_status'));
+
+        return response()->json(['message' => 'OK']);
+    }
+
+    // Helper: buat / ambil QRIS Midtrans Core API untuk pesanan QRIS pending
+    protected function ensureMidtransQris(Order $order): ?array
+    {
+        $notes = $order->notes ?? '';
+        if (preg_match('/\[MidtransQR:\s*([^\]]+)\]/i', $notes, $m)) {
+            preg_match('/\[MidtransQRUrl:\s*([^\]]+)\]/i', $notes, $u);
+            return ['qr_string' => trim($m[1]), 'qr_url' => isset($u[1]) ? trim($u[1]) : null];
+        }
+
+        $serverKey = config('midtrans.server_key');
+        if (empty($serverKey) || $order->status !== 'pending') {
+            return null;
+        }
+
+        $isProd = (bool) config('midtrans.is_production', false);
+        $chargeUrl = $isProd
+            ? 'https://api.midtrans.com/v2/charge'
+            : 'https://api.sandbox.midtrans.com/v2/charge';
+
+        $grossAmount = max(1, (int) round((float) $order->total_price));
+
+        try {
+            $response = Http::withBasicAuth($serverKey, '')
+                ->acceptJson()
+                ->timeout(10)
+                ->post($chargeUrl, [
+                    'payment_type' => 'qris',
+                    'transaction_details' => [
+                        'order_id' => $order->order_number,
+                        'gross_amount' => $grossAmount,
+                    ],
+                    'customer_details' => [
+                        'first_name' => $order->customer_name,
+                        'email' => $order->customer_email ?: 'floristgo2026@gmail.com',
+                        'phone' => $order->customer_phone,
+                    ],
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $qrString = $data['qr_string'] ?? null;
+                $qrUrl = $data['actions'][0]['url'] ?? null;
+
+                if ($qrString) {
+                    $extra = "[MidtransQR: {$qrString}]";
+                    if ($qrUrl) {
+                        $extra .= " [MidtransQRUrl: {$qrUrl}]";
+                    }
+                    $order->notes = trim(($order->notes ? $order->notes . ' ' : '') . $extra);
+                    $order->save();
+
+                    return ['qr_string' => $qrString, 'qr_url' => $qrUrl];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silent fallback
+        }
+
+        return null;
+    }
+
+    // Helper: cek status Midtrans langsung (penting untuk localhost tanpa webhook)
+    protected function syncMidtransStatus(Order $order): void
+    {
+        if ($order->status !== 'pending') {
+            return;
+        }
+
+        $notesUpper = strtoupper($order->notes ?? '');
+        if (str_contains($notesUpper, 'PEMBAYARAN: COD')) {
+            return;
+        }
+
+        if (str_contains($notesUpper, 'PEMBAYARAN: QRIS') && !str_contains($notesUpper, '[MIDTRANSQR:')) {
+            $this->ensureMidtransQris($order);
+        }
+
+        $serverKey = config('midtrans.server_key');
+        if (empty($serverKey)) {
+            return;
+        }
+
+        $isProd = (bool) config('midtrans.is_production', false);
+        $statusUrl = ($isProd ? 'https://api.midtrans.com/v2/' : 'https://api.sandbox.midtrans.com/v2/')
+            . urlencode($order->order_number) . '/status';
+
+        try {
+            $res = Http::withBasicAuth($serverKey, '')
+                ->acceptJson()
+                ->timeout(3)
+                ->get($statusUrl);
+
+            if ($res->successful()) {
+                $data = $res->json();
+                if (!empty($data['transaction_status'])) {
+                    $this->applyMidtransTransactionStatus(
+                        $order,
+                        $data['transaction_status'],
+                        $data['fraud_status'] ?? null
+                    );
+                }
+            }
+        } catch (\Throwable $e) {
+            // Abaikan timeout agar halaman tetap cepat
+        }
+    }
+
+    // Helper: perbarui status order & pulihkan stok jika gagal
+    protected function applyMidtransTransactionStatus(Order $order, ?string $txStatus, ?string $fraudStatus): void
+    {
+        if ($txStatus === 'settlement' || ($txStatus === 'capture' && $fraudStatus !== 'challenge')) {
+            if ($order->status === 'pending') {
+                $order->status = 'processing';
+                $order->save();
+            }
+        } elseif (in_array($txStatus, ['expire', 'cancel', 'deny'], true)) {
+            if ($order->status === 'pending') {
+                $order->status = 'cancelled';
+                $order->save();
+
+                foreach ($order->items as $item) {
+                    if ($item->product) {
+                        $item->product->increment('stock', $item->quantity);
+                    }
+                }
+            }
+        }
     }
 }

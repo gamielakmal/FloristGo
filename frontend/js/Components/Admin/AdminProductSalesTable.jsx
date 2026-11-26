@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { escapeHtml, openPrintPdfWindow, PRINT_TOOLBAR_CSS, PRINT_TOOLBAR_HTML } from '../../utils/printPdfHelper';
 
 function formatRupiah(amount) {
     return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
@@ -79,12 +80,6 @@ export default function AdminProductSalesTable({ initialProductSales = [], order
 
     // Unduh PDF
     const handleDownloadPDF = () => {
-        const printWindow = window.open('', '_blank', 'width=950,height=750');
-        if (!printWindow) {
-            alert('Mohon izinkan popup di browser Anda untuk mengunduh laporan PDF.');
-            return;
-        }
-
         const now = new Date();
         const formattedDate = now.toLocaleDateString('id-ID', {
             weekday: 'long',
@@ -105,10 +100,10 @@ export default function AdminProductSalesTable({ initialProductSales = [], order
                 <tr style="background-color: ${isEven ? '#ffffff' : '#faf7f9'}; border-bottom: 1px solid #ede5ec;">
                     <td style="padding: 10px 12px; font-size: 12px; text-align: center; color: #64748b;">${index + 1}</td>
                     <td style="padding: 10px 12px; font-size: 13px; font-weight: 600; color: #1e293b;">
-                        ${item.name}
+                        ${escapeHtml(item.name)}
                     </td>
                     <td style="padding: 10px 12px; font-size: 12px; color: #64748b;">
-                        ${item.category}
+                        ${escapeHtml(item.category)}
                     </td>
                     <td style="padding: 10px 12px; font-size: 12px; text-align: right; color: #475569;">
                         ${formatRupiah(item.price)}
@@ -243,9 +238,11 @@ export default function AdminProductSalesTable({ initialProductSales = [], order
                             padding: 0;
                         }
                     }
+                    ${PRINT_TOOLBAR_CSS}
                 </style>
             </head>
             <body>
+                ${PRINT_TOOLBAR_HTML}
                 <div class="header">
                     <div>
                         <div class="brand">FLORISTGO</div>
@@ -306,21 +303,11 @@ export default function AdminProductSalesTable({ initialProductSales = [], order
                     </div>
                 </div>
 
-                <script>
-                    window.onload = function() {
-                        setTimeout(function() {
-                            window.print();
-                        }, 250);
-                    };
-                </script>
             </body>
             </html>
         `;
 
-        printWindow.document.open();
-        printWindow.document.write(htmlContent);
-        printWindow.document.close();
-        printWindow.focus();
+        openPrintPdfWindow(htmlContent);
     };
 
     return (

@@ -3,6 +3,7 @@ import { Head, usePage } from '@inertiajs/react';
 import AdminNavbar from '../../Components/Admin/AdminNavbar';
 import AdminFooter from '../../Components/Admin/AdminFooter';
 import AdminProductSalesTable from '../../Components/Admin/AdminProductSalesTable';
+import { escapeHtml, openPrintPdfWindow, PRINT_TOOLBAR_CSS, PRINT_TOOLBAR_HTML } from '../../utils/printPdfHelper';
 import '../../../css/common/App.css';
 import '../../../css/admin/DashboardAdmin.css';
 import '../../../css/admin/ReportAdmin.css';
@@ -220,12 +221,6 @@ export default function ReportAdmin({
 
     // Fungsi unduh PDF laporan stok
     const handleDownloadStockPDF = () => {
-        const printWindow = window.open('', '_blank', 'width=950,height=750');
-        if (!printWindow) {
-            alert('Mohon izinkan popup di browser Anda untuk mengunduh laporan PDF.');
-            return;
-        }
-
         const now = new Date();
         const formattedDate = now.toLocaleDateString('id-ID', {
             weekday: 'long',
@@ -267,10 +262,10 @@ export default function ReportAdmin({
                 <tr style="background-color: ${isEven ? '#ffffff' : '#faf7f9'}; border-bottom: 1px solid #ede5ec;">
                     <td style="padding: 10px 12px; font-size: 12px; text-align: center; color: #64748b;">${index + 1}</td>
                     <td style="padding: 10px 12px; font-size: 13px; font-weight: 600; color: #1e293b;">
-                        ${item.name}
+                        ${escapeHtml(item.name)}
                     </td>
                     <td style="padding: 10px 12px; font-size: 12px; color: #64748b;">
-                        ${catName}
+                        ${escapeHtml(catName)}
                     </td>
                     <td style="padding: 10px 12px; font-size: 12px; text-align: right; color: #475569;">
                         ${formatRp(price)}
@@ -293,6 +288,9 @@ export default function ReportAdmin({
 
         const totalStockQty = dataToPrint.reduce((acc, p) => acc + Number(p.stock || 0), 0);
         const totalStockVal = dataToPrint.reduce((acc, p) => acc + Number(p.stock || 0) * Number(p.harga || 0), 0);
+        const printedInStock = dataToPrint.filter((p) => Number(p.stock || 0) > 10).length;
+        const printedLowStock = dataToPrint.filter((p) => Number(p.stock || 0) > 0 && Number(p.stock || 0) <= 10).length;
+        const printedOutOfStock = dataToPrint.filter((p) => Number(p.stock || 0) <= 0).length;
 
         const htmlContent = `
             <!DOCTYPE html>
@@ -413,9 +411,11 @@ export default function ReportAdmin({
                             padding: 0;
                         }
                     }
+                    ${PRINT_TOOLBAR_CSS}
                 </style>
             </head>
             <body>
+                ${PRINT_TOOLBAR_HTML}
                 <div class="header">
                     <div>
                         <div class="brand">FLORISTGO</div>
@@ -444,7 +444,7 @@ export default function ReportAdmin({
                     <div class="summary-card">
                         <div class="summary-card__label">Kondisi Stok</div>
                         <div class="summary-card__value" style="font-size: 13px; margin-top: 6px;">
-                            ${currentStats.inStock} Aman / ${currentStats.lowStock} Menipis / ${currentStats.outOfStock} Habis
+                            ${printedInStock} Aman / ${printedLowStock} Menipis / ${printedOutOfStock} Habis
                         </div>
                     </div>
                 </div>
@@ -484,21 +484,11 @@ export default function ReportAdmin({
                     </div>
                 </div>
 
-                <script>
-                    window.onload = function() {
-                        setTimeout(function() {
-                            window.print();
-                        }, 250);
-                    };
-                </script>
             </body>
             </html>
         `;
 
-        printWindow.document.open();
-        printWindow.document.write(htmlContent);
-        printWindow.document.close();
-        printWindow.focus();
+        openPrintPdfWindow(htmlContent);
     };
 
     return (
@@ -951,7 +941,7 @@ export default function ReportAdmin({
                                 <div className="stock-detail-item">
                                     <div className="stock-detail-item__label">Status Etalase</div>
                                     <div className="stock-detail-item__val">
-                                        {detailProduct.is_active ? 'Aktif (Tampil di Toko)' : 'Nonaktif'}
+                                        {detailProduct.is_active ? 'Aktif' : 'Nonaktif'}
                                     </div>
                                 </div>
                             </div>

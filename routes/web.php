@@ -100,6 +100,7 @@ Route::get('/track-order', [OrderController::class, 'trackView'])->name('track-o
 Route::get('/pesanan', [OrderController::class, 'trackView'])->name('pesanan');
 Route::match(['get', 'post'], '/api/track-order', [OrderController::class, 'apiTrack'])->name('api.track-order');
 Route::post('/api/checkout', [OrderController::class, 'apiCheckout'])->name('api.checkout');
+Route::post('/api/midtrans/callback', [OrderController::class, 'midtransCallback'])->name('api.midtrans.callback');
 Route::post('/api/orders/pay', [OrderController::class, 'apiPayOrder'])->name('api.orders.pay');
 Route::post('/api/orders/receive', [OrderController::class, 'apiReceiveOrder'])->name('api.orders.receive');
 Route::post('/api/orders/cancel', [OrderController::class, 'apiCancelOrder'])->name('api.orders.cancel');

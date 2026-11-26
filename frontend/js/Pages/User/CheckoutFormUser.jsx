@@ -197,8 +197,8 @@ export default function CheckoutForm({
                                     </div>
                                 </div>
                                 <div className="checkout-method-info">
-                                    <div className="checkout-method-title">QRIS</div>
-                                    <div className="checkout-method-desc">BCA, Mandiri, GoPay, OVO, ShopeePay dll</div>
+                                    <div className="checkout-method-title">Smart Payment (QRIS &amp; E-Wallet)</div>
+                                    <div className="checkout-method-desc">Otomatis verifikasi via Midtrans (QRIS, GoPay, VA)</div>
                                 </div>
                             </div>
 

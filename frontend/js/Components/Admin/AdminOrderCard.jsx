@@ -35,6 +35,8 @@ function parseCustomerNotes(rawNotes) {
         .replace(/\[Bank:[^\]]*\]/gi, '')
         .replace(/\[Estimasi Pengiriman:[^\]]*\]/gi, '')
         .replace(/\[Pengiriman:[^\]]*\]/gi, '')
+        .replace(/\[MidtransQR:[^\]]*\]/gi, '')
+        .replace(/\[MidtransQRUrl:[^\]]*\]/gi, '')
         .trim();
     if (!cleaned) return null;
 
